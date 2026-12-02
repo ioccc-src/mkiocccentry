@@ -778,6 +778,8 @@ check_all_txz_files(void)
 static void
 check_directory(struct txz_file *file, char const *dirname, char const *tarball_path)
 {
+    size_t dirname_len;
+
     /*
      * firewall
      */
@@ -788,7 +790,9 @@ check_directory(struct txz_file *file, char const *dirname, char const *tarball_
 
     if (dirname != NULL && *dirname != '\0')
     {
-	if (strncmp(file->filename, dirname, strlen(dirname))) {
+        dirname_len = strlen(dirname);
+	if (strncmp(file->filename, dirname, dirname_len) ||
+            (file->filename[dirname_len] != '\0' && file->filename[dirname_len] != '/')) {
 	    warn(TXZCHK_BASENAME, "%s: found incorrect top level directory in filename %s", tarball_path, file->filename);
 	    ++tarball.total_feathers;
 	} else {

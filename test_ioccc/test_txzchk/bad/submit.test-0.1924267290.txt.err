@@ -1,0 +1,17 @@
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/extra1
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/.info.json
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/remarks.md
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/.auth.json
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/prog.c
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/extra2
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/Makefile
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/Makefile
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/extra2
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/prog.c
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/.auth.json
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/remarks.md
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/.info.json
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found incorrect top level directory in filename test-0-extra/extra1
+Warning: txzchk: test_ioccc/test_txzchk/bad/submit.test-0.1924267290.txt: found 16 feathers stuck in the tarball

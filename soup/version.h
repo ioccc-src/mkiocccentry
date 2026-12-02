@@ -132,7 +132,7 @@
 /*
  * official txzchk version
  */
-#define TXZCHK_VERSION "2.2.0 2026-10-06"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define TXZCHK_VERSION "2.2.1 2026-12-01"	/* format: major.minor[.patch] YYYY-MM-DD */
 #define MIN_TXZCHK_VERSION TXZCHK_VERSION
 
 /*
