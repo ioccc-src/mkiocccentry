@@ -93,7 +93,7 @@
 #define FLEX_SCANNER
 #define YY_FLEX_MAJOR_VERSION 2
 #define YY_FLEX_MINOR_VERSION 7
-#define YY_FLEX_SUBMINOR_VERSION 11
+#define YY_FLEX_SUBMINOR_VERSION 14
 #if YY_FLEX_SUBMINOR_VERSION > 0
 #define FLEX_BETA
 #endif
@@ -730,10 +730,11 @@ typedef int yy_state_type;
  * We assume the stdio library has already
  * chosen a fit size foe whatever platform
  * we're running on.  Some freestanding environments
- * have no BUFSIZ, so fall back to a fixed size there.
+ * have no BUFSIZ, and some libraries define a small one (1024 in musl
+ * and the BSDs), so use at least 8192, as flex 2.6.4 did.
  */
 #ifndef YY_READ_BUF_SIZE
-#ifdef BUFSIZ
+#if defined(BUFSIZ) && BUFSIZ >= 8192
 #define YY_READ_BUF_SIZE BUFSIZ
 #else
 #define YY_READ_BUF_SIZE 8192
@@ -1037,7 +1038,7 @@ static YY_BUFFER_STATE bs;
 				} \
 			    } \
 			}
-#line 987 "jparse.c"
+#line 988 "jparse.c"
 /*
  * Section 1 - Patterns (regular expressions) and actions.
  */
@@ -1107,7 +1108,7 @@ static YY_BUFFER_STATE bs;
  * JSON_COMMA		","
  */
 /* Actions. */
-#line 1057 "jparse.c"
+#line 1058 "jparse.c"
 
 #define INITIAL 0
 
@@ -1426,7 +1427,7 @@ YY_DECL {
 /* %% [4.0] user's declarations go here */
 #line 214 "./jparse.l"
 
-#line 1376 "jparse.c"
+#line 1377 "jparse.c"
 
 		while ( /*CONSTCOND*/1 ) {		/* loops until end-of-file is reached */
 
@@ -1556,7 +1557,7 @@ YY_RULE_SETUP
 			    (void) json_dbg(JSON_DBG_VVHIGH, __func__, "\nignoring %d whitespace%s\n",
 							     (int)yyleng, yyleng==1?"":"s");
 			}
-#line 1506 "jparse.c"
+#line 1507 "jparse.c"
 	YY_BREAK
 	case 2:
 /* rule 2 can match eol */
@@ -1570,7 +1571,7 @@ YY_RULE_SETUP
                              */
 			    yycolumn = 1;
 			}
-#line 1520 "jparse.c"
+#line 1521 "jparse.c"
 	YY_BREAK
 	case 3:
 YY_RULE_SETUP
@@ -1582,7 +1583,7 @@ YY_RULE_SETUP
                              */
 			    return JSON_STRING;
 			}
-#line 1532 "jparse.c"
+#line 1533 "jparse.c"
 	YY_BREAK
 	case 4:
 YY_RULE_SETUP
@@ -1594,7 +1595,7 @@ YY_RULE_SETUP
                              */
 			    return JSON_NUMBER;
 			}
-#line 1544 "jparse.c"
+#line 1545 "jparse.c"
 	YY_BREAK
 	case 5:
 YY_RULE_SETUP
@@ -1606,7 +1607,7 @@ YY_RULE_SETUP
                              */
 			    return JSON_NULL;
 			}
-#line 1556 "jparse.c"
+#line 1557 "jparse.c"
 	YY_BREAK
 	case 6:
 YY_RULE_SETUP
@@ -1618,7 +1619,7 @@ YY_RULE_SETUP
                              */
 			    return JSON_TRUE;
 			}
-#line 1568 "jparse.c"
+#line 1569 "jparse.c"
 	YY_BREAK
 	case 7:
 YY_RULE_SETUP
@@ -1633,7 +1634,7 @@ YY_RULE_SETUP
                              */
 			    return JSON_FALSE;
 			}
-#line 1583 "jparse.c"
+#line 1584 "jparse.c"
 	YY_BREAK
 	case 8:
 YY_RULE_SETUP
@@ -1645,7 +1646,7 @@ YY_RULE_SETUP
                              */
 			    return JSON_OPEN_BRACE;
 			}
-#line 1595 "jparse.c"
+#line 1596 "jparse.c"
 	YY_BREAK
 	case 9:
 YY_RULE_SETUP
@@ -1657,7 +1658,7 @@ YY_RULE_SETUP
                              */
 			    return JSON_CLOSE_BRACE;
 			}
-#line 1607 "jparse.c"
+#line 1608 "jparse.c"
 	YY_BREAK
 	case 10:
 YY_RULE_SETUP
@@ -1669,7 +1670,7 @@ YY_RULE_SETUP
                              */
 			    return JSON_OPEN_BRACKET;
 			}
-#line 1619 "jparse.c"
+#line 1620 "jparse.c"
 	YY_BREAK
 	case 11:
 YY_RULE_SETUP
@@ -1681,7 +1682,7 @@ YY_RULE_SETUP
                              */
 			    return JSON_CLOSE_BRACKET;
 			}
-#line 1631 "jparse.c"
+#line 1632 "jparse.c"
 	YY_BREAK
 	case 12:
 YY_RULE_SETUP
@@ -1693,7 +1694,7 @@ YY_RULE_SETUP
                              */
 			    return JSON_COLON;
 			}
-#line 1643 "jparse.c"
+#line 1644 "jparse.c"
 	YY_BREAK
 	case 13:
 YY_RULE_SETUP
@@ -1705,7 +1706,7 @@ YY_RULE_SETUP
                              */
 			    return JSON_COMMA;
 			}
-#line 1655 "jparse.c"
+#line 1656 "jparse.c"
 	YY_BREAK
 	case 14:
 YY_RULE_SETUP
@@ -1746,7 +1747,7 @@ YY_RULE_SETUP
 			     */
 			    return token;
 			}
-#line 1696 "jparse.c"
+#line 1697 "jparse.c"
 	YY_BREAK
 	case 15:
 /* rule 15 can match eol */
@@ -1754,7 +1755,7 @@ YY_RULE_SETUP
 
 YY_FATAL_ERROR("flex scanner jammed");
 	YY_BREAK
-#line 1704 "jparse.c"
+#line 1705 "jparse.c"
 	case YY_STATE_EOF(INITIAL):
 		yyterminate();
 

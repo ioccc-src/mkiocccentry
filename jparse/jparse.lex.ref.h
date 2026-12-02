@@ -97,7 +97,7 @@
 #define FLEX_SCANNER
 #define YY_FLEX_MAJOR_VERSION 2
 #define YY_FLEX_MINOR_VERSION 7
-#define YY_FLEX_SUBMINOR_VERSION 11
+#define YY_FLEX_SUBMINOR_VERSION 14
 #if YY_FLEX_SUBMINOR_VERSION > 0
 #define FLEX_BETA
 #endif
@@ -592,10 +592,11 @@ void yyfree ( void * , yyscan_t yyscanner );
  * We assume the stdio library has already
  * chosen a fit size foe whatever platform
  * we're running on.  Some freestanding environments
- * have no BUFSIZ, so fall back to a fixed size there.
+ * have no BUFSIZ, and some libraries define a small one (1024 in musl
+ * and the BSDs), so use at least 8192, as flex 2.6.4 did.
  */
 #ifndef YY_READ_BUF_SIZE
-#ifdef BUFSIZ
+#if defined(BUFSIZ) && BUFSIZ >= 8192
 #define YY_READ_BUF_SIZE BUFSIZ
 #else
 #define YY_READ_BUF_SIZE 8192
@@ -884,4 +885,4 @@ extern int yylex \
 #line 357 "./jparse.l"
 
 
-#line 834 "jparse.lex.h"
+#line 835 "jparse.lex.h"
