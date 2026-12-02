@@ -97,7 +97,7 @@
 #define FLEX_SCANNER
 #define YY_FLEX_MAJOR_VERSION 2
 #define YY_FLEX_MINOR_VERSION 7
-#define YY_FLEX_SUBMINOR_VERSION 14
+#define YY_FLEX_SUBMINOR_VERSION 15
 #if YY_FLEX_SUBMINOR_VERSION > 0
 #define FLEX_BETA
 #endif
@@ -358,7 +358,9 @@
 #if defined(__STRICT_ANSI__) && !(defined(_POSIX_C_SOURCE) || \
     defined(_XOPEN_SOURCE) || defined(_POSIX_SOURCE))
 # include <stdio.h>
+# ifndef fileno
 extern int fileno(FILE *);
+# endif
 #endif
 #include <stdio.h>
 #include <string.h>
@@ -885,4 +887,4 @@ extern int yylex \
 #line 357 "./jparse.l"
 
 
-#line 835 "jparse.lex.h"
+#line 837 "jparse.lex.h"
