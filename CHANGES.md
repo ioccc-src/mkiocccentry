@@ -1,6 +1,14 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
+## Release 2.12.10 2026-12-02
+
+Fixed txzchk root directory matching.
+
+Changed `TXZCHK_VERSION` to "2.2.1 2026-12-01
+Changed `MKIOCCCENTRY_REPO_VERSION` to "2.12.10 2026-12-02"
+
+
 ## Release 2.12.9 2026-11-27
 
 Updated `jparse/jparse.lex.ref.h` as per `flex(1)` v2.7.11.
