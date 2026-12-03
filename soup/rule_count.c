@@ -76,7 +76,7 @@ char const * const iocccsize_version = IOCCCSIZE_VERSION;
  * these concerns.  Alas, they seem to be a minority.
  *
  * The C standards body as a whole, before they emit yet more mountains of new
- * standardese, might wish consider the option of moth-balling their committee.
+ * standardese, might wish to consider the option of moth-balling their committee.
  * Or if they must produce a new standard, consider naming whatever
  * follows c11 as CNC (C's Not C).  :-)
  */
