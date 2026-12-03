@@ -1,14 +1,27 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
+## Release 2.12.11 2026-12-03
+
+Fixed `shellcheck(1)` nit in `test_ioccc/gen_test_JSON.sh`.
+
+Added to the `soup/rule_count.c` comment.  :-)
+
+Added fileno fix to the `jparse/jparse.lex.ref.h` files as per `flex(1)` v2.7.15.
+Updated `jparse/jparse.ref.c` files as per `flex(1)` v2.7.15.
+
+Changed `VERSION` in ``test_ioccc/gen_test_JSON.sh` to "1.0.5 2026-11-03"
+Changed `MKIOCCCENTRY_REPO_VERSION` to "2.12.11 2026-12-03".
+
+
 ## Release 2.12.10 2026-12-02
 
 Fixed txzchk root directory matching.
 
 Changed `TXZCHK_VERSION` to "2.2.1 2026-12-01
 Changed `MKIOCCCENTRY_REPO_VERSION` to "2.12.10 2026-12-02"
-Updated `jparse/jparse.lex.ref.h` as per `flex(1)` v2.7.15.
-Updated `jparse/jparse.ref.c` as per `flex(1)` v2.7.15.
+Updated `jparse/jparse.lex.ref.h` as per `flex(1)` v2.7.14.
+Updated `jparse/jparse.ref.c` as per `flex(1)` v2.7.14.
 
 
 ## Release 2.12.9 2026-11-27

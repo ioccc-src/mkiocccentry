@@ -5,7 +5,7 @@
 # The template_tree contains JSON files with %%TOKEN%% values that need to
 # be substituted with current values.
 #
-# Copyright (c) 2025 by Landon Curt Noll.  All Rights Reserved.
+# Copyright (c) 2025-2026 by Landon Curt Noll.  All Rights Reserved.
 #
 # Permission to use, copy, modify, and distribute this software and
 # its documentation for any purpose and without fee is hereby granted,
@@ -31,7 +31,7 @@
 
 # setup
 #
-export VERSION="1.0.4 2025-08-28"
+export VERSION="1.0.5 2026-11-03"
 NAME=$(basename "$0")
 export NAME
 export V_FLAG=0
@@ -431,12 +431,12 @@ fi
 # clone the test_JSON tree
 #
 if [[ $V_FLAG -ge 1 ]]; then
-     echo "$0: debug[1]: cp -r $TEMPLATE_TREE $JSON_TREE" 1>&2
+     echo "$0: debug[1]: cp -R $TEMPLATE_TREE $JSON_TREE" 1>&2
 fi
-cp -r "$TEMPLATE_TREE" "$JSON_TREE"
+cp -R "$TEMPLATE_TREE" "$JSON_TREE"
 status="$?"
 if [[ $status -ne 0 ]]; then
-    echo "$0: cp -r $TEMPLATE_TREE $JSON_TREE failed, status: $status" 1>&2
+    echo "$0: cp -R $TEMPLATE_TREE $JSON_TREE failed, status: $status" 1>&2
     exit 1
 fi
 # substitute %%TOKEN%% for TOKEN values in test_JSON tree
