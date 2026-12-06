@@ -1,6 +1,15 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
+## Release 2.12.12 2026-12-06
+
+Sync with the jparse repo.
+
+Updated `jparse/jparse.lex.ref.h` as per `flex(1)` v2.7.16.
+Updated `jparse/jparse.ref.c` as per `flex(1)` v2.7.16.
+Changed `MKIOCCCENTRY_REPO_VERSION` to "2.12.17 2026-12-06".
+
+
 ## Release 2.12.11 2026-12-03
 
 Fixed `shellcheck(1)` nit in `test_ioccc/gen_test_JSON.sh`.
