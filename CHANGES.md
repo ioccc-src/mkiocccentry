@@ -3,7 +3,7 @@
 
 ## Release 2.12.13 2026-12-06
 
-Fixed missing `jprint.o` in `${OTHER_OBJS}` in `jparse/Makefile.
+Fixed missing `jprint.o` in `${OTHER_OBJS}` in `jparse/Makefile`.
 Changed `MKIOCCCENTRY_REPO_VERSION` to "2.12.13 2026-12-06".
 
 
