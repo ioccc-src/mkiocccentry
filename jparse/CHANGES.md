@@ -1,5 +1,20 @@
 # Significant changes in the JSON parser repo
 
+## Release 2.6.4 2026-12-03
+
+Typo fix in jval.c (even though it's a stub) that prevented the `-use-jparse`
+option from working properly.
+
+Changed 'toolset' to 'toolkit' to match other files, in jval.c and jprint.c (did
+not update jprint version, which is also a stub, as no functional changes were
+made).
+
+Updated `JVAL_VERSION` to `"0.1.1 2026-12-03"`.
+
+Updated `JPARSE_LIBRARY_VERSION` to `"2.5.7 2026-12-03"` for recent updates to
+flex.
+
+
 ## Release 2.6.3 2026-11-23
 
 Updated `jparse.lex.ref.h` and `jparse.ref.c` for updated flex(1) (version

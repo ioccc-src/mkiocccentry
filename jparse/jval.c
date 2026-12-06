@@ -74,7 +74,7 @@ static const char * const usage_msg =
     "\t-q\t\tquiet mode: silence msg(), warn(), warnp() if -v 0 (def: loud :-) )\n"
     "\t-V\t\tprint version strings and exit\n"
     "\n"
-    "\t-use-jparse\tDo nothing: verify this tool came from the jparse toolset.\n"
+    "\t-use-jparse\tDo nothing: verify this tool came from the jparse toolkit.\n"
     "\n"
     "\tfile.json\tJSON input file\n"
     "\t\t\tNOTE: if file.json is - (dash) read from standard input.\n"

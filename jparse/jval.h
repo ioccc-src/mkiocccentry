@@ -79,7 +79,7 @@
 /*
  * official jval version
  */
-#define JVAL_VERSION "0.1.0 2026-05-06"	/* format: major.minor YYYY-MM-DD */
+#define JVAL_VERSION "0.1.1 2026-12-03"	/* format: major.minor YYYY-MM-DD */
 
 
 /*

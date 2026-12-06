@@ -72,7 +72,7 @@ static const char * const usage_msg =
     "\t-J level\tset JSON verbosity level (def level: %d)\n"
     "\t-V\t\tprint version string and exit\n"
     "\n"
-    "\t-use-jparse\tDo nothing: this option is a simple way to verify this tool came from the jparse toolset.\n"
+    "\t-use-jparse\tDo nothing: this option is a simple way to verify this tool came from the jparse toolkit.\n"
     "\n"
     "\t-S\t\tReserved for a future print JSON semantic strings facility (def: print values)\n"
     "\n"
