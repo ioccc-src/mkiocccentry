@@ -281,7 +281,7 @@ LIB_OBJS= jparse.o jparse.tab.o json_parse.o json_sem.o json_util.o util.o jstr_
 
 # NOTE: ${OTHER_OBJS} are objects NOT put into a library and ARE removed by make clean
 #
-OTHER_OBJS= verge_main.o jsemtblgen.o jstrdecode.o jstrencode.o jparse_main.o jval.o
+OTHER_OBJS= verge_main.o jsemtblgen.o jstrdecode.o jstrencode.o jparse_main.o jval.o jprint.o
 
 # all intermediate files which are also removed by make clean
 #
@@ -1349,57 +1349,33 @@ depend: ${ALL_CSRC}
 	${S} echo "${OUR_NAME}: make $@ ending"
 
 ### DO NOT CHANGE MANUALLY BEYOND THIS LINE
-jparse.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.c jparse.h jparse.tab.h \
-    json_parse.h json_sem.h json_utf8.h json_util.h util.h
-jparse.ref.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.h jparse.ref.c jparse.tab.h \
-    json_parse.h json_sem.h json_utf8.h json_util.h util.h
-jparse.tab.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.h jparse.lex.h jparse.tab.c \
-    jparse.tab.h json_parse.h json_sem.h json_utf8.h json_util.h util.h \
-    version.h
-jparse.tab.ref.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.h jparse.lex.h jparse.tab.h \
-    jparse.tab.ref.c json_parse.h json_sem.h json_utf8.h json_util.h util.h \
-    version.h
-jparse_main.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.h jparse.tab.h jparse_main.c \
-    jparse_main.h json_parse.h json_sem.h json_utf8.h json_util.h util.h \
-    version.h
-jprint.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.h jparse.tab.h jprint.c \
-    jprint.h json_parse.h json_sem.h json_utf8.h json_util.h util.h \
-    version.h
-jsemtblgen.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.h jparse.tab.h jsemtblgen.c \
-    jsemtblgen.h json_parse.h json_sem.h json_utf8.h json_util.h util.h \
-    version.h
-json_parse.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.h jparse.tab.h json_parse.c \
-    json_parse.h json_sem.h json_utf8.h json_util.h util.h
-json_sem.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.h jparse.tab.h json_parse.h \
-    json_sem.c json_sem.h json_utf8.h json_util.h util.h
-json_util.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.h jparse.tab.h json_parse.h \
-    json_sem.h json_utf8.h json_util.c json_util.h util.h
-jstr_util.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.h jparse.tab.h json_parse.h \
-    json_sem.h json_utf8.h json_util.h jstr_util.c jstr_util.h util.h
-jstrdecode.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.h jparse.tab.h json_parse.h \
-    json_sem.h json_utf8.h json_util.h jstr_util.h jstrdecode.c \
-    jstrdecode.h util.h version.h
-jstrencode.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.h jparse.tab.h json_parse.h \
-    json_sem.h json_utf8.h json_util.h jstr_util.h jstrencode.c \
-    jstrencode.h util.h version.h
-jval.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h jparse.h jparse.tab.h json_parse.h \
-    json_sem.h json_utf8.h json_util.h jval.c jval.h util.h version.h
-util.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h util.c util.h
-verge.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
-    ../dyn_array/dyn_array.h ../pr/pr.h json_utf8.h util.h verge.c verge.h \
-    version.h
+jparse.o: jparse.c jparse.h jparse.tab.h json_parse.h json_sem.h \
+    json_utf8.h json_util.h util.h
+jparse.ref.o: jparse.h jparse.ref.c jparse.tab.h json_parse.h json_sem.h \
+    json_utf8.h json_util.h util.h
+jparse.tab.o: jparse.h jparse.lex.h jparse.tab.c jparse.tab.h json_parse.h \
+    json_sem.h json_utf8.h json_util.h util.h version.h
+jparse.tab.ref.o: jparse.h jparse.lex.h jparse.tab.h jparse.tab.ref.c \
+    json_parse.h json_sem.h json_utf8.h json_util.h util.h version.h
+jparse_main.o: jparse.h jparse.tab.h jparse_main.c jparse_main.h \
+    json_parse.h json_sem.h json_utf8.h json_util.h util.h version.h
+jprint.o: jparse.h jparse.tab.h jprint.c jprint.h json_parse.h json_sem.h \
+    json_utf8.h json_util.h util.h version.h
+jsemtblgen.o: jparse.h jparse.tab.h jsemtblgen.c jsemtblgen.h json_parse.h \
+    json_sem.h json_utf8.h json_util.h util.h version.h
+json_parse.o: jparse.h jparse.tab.h json_parse.c json_parse.h json_sem.h \
+    json_utf8.h json_util.h util.h
+json_sem.o: jparse.h jparse.tab.h json_parse.h json_sem.c json_sem.h \
+    json_utf8.h json_util.h util.h
+json_util.o: jparse.h jparse.tab.h json_parse.h json_sem.h json_utf8.h \
+    json_util.c json_util.h util.h
+jstr_util.o: jparse.h jparse.tab.h json_parse.h json_sem.h json_utf8.h \
+    json_util.h jstr_util.c jstr_util.h util.h
+jstrdecode.o: jparse.h jparse.tab.h json_parse.h json_sem.h json_utf8.h \
+    json_util.h jstr_util.h jstrdecode.c jstrdecode.h util.h version.h
+jstrencode.o: jparse.h jparse.tab.h json_parse.h json_sem.h json_utf8.h \
+    json_util.h jstr_util.h jstrencode.c jstrencode.h util.h version.h
+jval.o: jparse.h jparse.tab.h json_parse.h json_sem.h json_utf8.h \
+    json_util.h jval.c jval.h util.h version.h
+util.o: util.c util.h
+verge.o: json_utf8.h util.h verge.c verge.h version.h
