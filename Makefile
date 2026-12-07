@@ -1337,7 +1337,7 @@ legacy_clobber: legacy_clean dbg/Makefile dyn_array/Makefile jparse/Makefile \
 
 
 ########################################################################
-# external repositories - rules to help incorporate other repositories #
+# internal repositories - rules to help incorporate other repositories #
 ########################################################################
 
 # This repo is designed to be a standalone repo.  Even though we use other
@@ -1349,6 +1349,9 @@ legacy_clobber: legacy_clean dbg/Makefile dyn_array/Makefile jparse/Makefile \
 # repository as clone.repo.  The clone.repo directory is excluded from
 # out repo via the .gitignore file.  We copy clone.repo/ into repo/ and
 # check in those file directly into this repo.
+#
+# We call these private copies of external repos, "internal repos".
+# These "internal repos" reside in sub-directories.
 #
 # The following rules are used by the people who maintain this repo.
 # If you are not someone who maintains this repo, the rules in this section
@@ -1373,28 +1376,29 @@ legacy_clobber: legacy_clean dbg/Makefile dyn_array/Makefile jparse/Makefile \
 	cpath.help cpath.setup cpath.clone cpath.clone_status cpath.update_clone cpath.reload_clone \
 	cpath.update_from_clone cpath.update_into_clone \
 	cpath.diff_cpath_clone cpath.diff_clone_cpath cpath.diff_summary \
+	help \
 	all.help all.setup all.clone all.clone_status all.update_clone all.reload_clone \
 	all.update_from_clone all.update_into_clone \
 	all.diff_all_clone all.diff_clone_all all.diff_summary
 
-# rules to help incorporate the external dbg repo
+# rules to help incorporate the internal dbg repo
 #
 dbg.help:
-	${S} echo "The following rules are used by the people who maintain this repo."
+	${S} echo 'The following rules are used by the people who maintain this repo.'
 	${S} echo
-	${S} echo "Summary of rules to help incorporate the external dbg repo:"
+	${S} echo 'Summary of rules to help incorporate the dbg internal repo:'
 	${S} echo
-	${S} echo "make dbg.help - print this message"
-	${S} echo "make dbg.setup - create or update dbg.clone directory from remote repo"
-	${S} echo "make dbg.clone - create missing dbg.clone directory from remote repo"
-	${S} echo "make dbg.clone_status - git status of dbg.clone directory"
-	${S} echo "make dbg.update_clone - update dbg.clone directory from remote repo"
-	${S} echo "make dbg.recreate_clone - remove then clone dbg.clone directory from remote repo"
-	${S} echo "make dbg.update_from_clone - modify dbg directory from dbg.clone directory"
-	${S} echo "make dbg.update_into_clone - modify dbg.clone directory from dbg directory"
-	${S} echo "make dbg.diff_dbg_clone - compare dbg directory with dbg.clone directory"
-	${S} echo "make dbg.diff_clone_dbg - compare dbg.clone directory with dbg directory"
-	${S} echo "make dbg.diff_summary - summarize differnces between dbg and dbg.clone directories"
+	${S} echo 'make dbg.help               ;: print this message'
+	${S} echo 'make dbg.setup              ;: create or update dbg.clone directory from remote repo'
+	${S} echo 'make dbg.clone              ;: create missing dbg.clone directory from remote repo'
+	${S} echo 'make dbg.clone_status       ;: git status of dbg.clone directory'
+	${S} echo 'make dbg.update_clone       ;: update dbg.clone directory from remote repo'
+	${S} echo 'make dbg.recreate_clone     ;: remove then clone dbg.clone directory from remote repo'
+	${S} echo 'make dbg.update_from_clone  ;: modify dbg directory from dbg.clone directory'
+	${S} echo 'make dbg.update_into_clone  ;: modify dbg.clone directory from dbg directory'
+	${S} echo 'make dbg.diff_dbg_clone     ;: compare dbg directory with dbg.clone directory'
+	${S} echo 'make dbg.diff_clone_dbg     ;: compare dbg.clone directory with dbg directory'
+	${S} echo 'make dbg.diff_summary       ;: summarize differnces between dbg and dbg.clone directories'
 
 dbg.setup:
 	${S} echo
@@ -1481,24 +1485,24 @@ dbg.diff_clone_dbg: dbg/ dbg.clone/ .exclude
 dbg.diff_summary: dbg.clone/ dbg/ .exclude
 	-${E} ${DIFF} -r --brief --exclude-from=.exclude dbg.clone dbg
 
-# rules to help incorporate the external dyn_array repo
+# rules to help incorporate the internal dyn_array repo
 #
 dyn_array.help:
-	${S} echo "The following rules are used by the people who maintain this repo."
+	${S} echo 'The following rules are used by the people who maintain this repo.'
 	${S} echo
-	${S} echo "Summary of rules to help incorporate the external dyn_array repo:"
+	${S} echo 'Summary of rules to help incorporate the dyn_array internal repo:'
 	${S} echo
-	${S} echo "make dyn_array.help - print this message"
-	${S} echo "make dyn_array.setup - create or update dyn_array.clone directory from remote repo"
-	${S} echo "make dyn_array.clone - create missing dyn_array.clone directory from remote repo"
-	${S} echo "make dyn_array.clone_status - git status of dyn_array.clone directory"
-	${S} echo "make dyn_array.update_clone - update dyn_array.clone directory from remote repo"
-	${S} echo "make dyn_array.recreate_clone - remove then clone dyn_array.clone directory from remote repo"
-	${S} echo "make dyn_array.update_from_clone - modify dyn_array directory from dyn_array.clone directory"
-	${S} echo "make dyn_array.update_into_clone - modify dyn_array.clone directory from dyn_array directory"
-	${S} echo "make dyn_array.diff_dyn_array_clone - compare dyn_array directory with dyn_array.clone directory"
-	${S} echo "make dyn_array.diff_clone_dyn_array - compare dyn_array.clone directory with dyn_array directory"
-	${S} echo "make dyn_array.diff_summary - summarize differnces between dyn_array and dyn_array.clone directories"
+	${S} echo 'make dyn_array.help                  ;: print this message'
+	${S} echo 'make dyn_array.setup                 ;: create or update dyn_array.clone directory from remote repo'
+	${S} echo 'make dyn_array.clone                 ;: create missing dyn_array.clone directory from remote repo'
+	${S} echo 'make dyn_array.clone_status          ;: git status of dyn_array.clone directory'
+	${S} echo 'make dyn_array.update_clone          ;: update dyn_array.clone directory from remote repo'
+	${S} echo 'make dyn_array.recreate_clone        ;: remove then clone dyn_array.clone directory from remote repo'
+	${S} echo 'make dyn_array.update_from_clone     ;: modify dyn_array directory from dyn_array.clone directory'
+	${S} echo 'make dyn_array.update_into_clone     ;: modify dyn_array.clone directory from dyn_array directory'
+	${S} echo 'make dyn_array.diff_dyn_array_clone  ;: compare dyn_array directory with dyn_array.clone directory'
+	${S} echo 'make dyn_array.diff_clone_dyn_array  ;: compare dyn_array.clone directory with dyn_array directory'
+	${S} echo 'make dyn_array.diff_summary          ;: summarize differnces between dyn_array and dyn_array.clone directories'
 
 dyn_array.setup:
 	${S} echo
@@ -1522,7 +1526,7 @@ dyn_array.clone:
 	else \
 	    echo "If git clone fails because you do not have the ssh key, try:"; \
 	    echo; \
-	    echo "	${GIT} clone https://github.com/lcn2/dyn_array.git dyn_array.clone"; \
+	    echo "    ${GIT} clone https://github.com/lcn2/dyn_array.git dyn_array.clone"; \
 	    echo; \
 	    ${GIT} clone git@github.com:lcn2/dyn_array.git dyn_array.clone; \
 	fi
@@ -1585,24 +1589,24 @@ dyn_array.diff_clone_dyn_array: dyn_array/ dyn_array.clone/ .exclude
 dyn_array.diff_summary: dyn_array.clone/ dyn_array/ .exclude
 	-${E} ${DIFF} -r --brief --exclude-from=.exclude dyn_array.clone dyn_array
 
-# rules to help incorporate the external jparse repo
+# rules to help incorporate the internal jparse repo
 #
 jparse.help:
-	${S} echo "The following rules are used by the people who maintain this repo."
+	${S} echo 'The following rules are used by the people who maintain this repo.'
 	${S} echo
-	${S} echo "Summary of rules to help incorporate the external jparse repo:"
+	${S} echo 'Summary of rules to help incorporate the jparse internal repo:'
 	${S} echo
-	${S} echo "make jparse.help - print this message"
-	${S} echo "make jparse.setup - create or update jparse.clone directory from remote repo"
-	${S} echo "make jparse.clone - create missing jparse.clone directory from remote repo"
-	${S} echo "make jparse.clone_status - git status of jparse.clone directory"
-	${S} echo "make jparse.update_clone - update jparse.clone directory from remote repo"
-	${S} echo "make jparse.recreate_clone - remove then clone jparse.clone directory from remote repo"
-	${S} echo "make jparse.update_from_clone - modify jparse directory from jparse.clone directory"
-	${S} echo "make jparse.update_into_clone - modify jparse.clone directory from jparse directory"
-	${S} echo "make jparse.diff_jparse_clone - compare jparse directory with jparse.clone directory"
-	${S} echo "make jparse.diff_clone_jparse - compare jparse.clone directory with jparse directory"
-	${S} echo "make jparse.diff_summary - summarize differnces between jparse and jparse.clone directories"
+	${S} echo 'make jparse.help               ;: print this message'
+	${S} echo 'make jparse.setup              ;: create or update jparse.clone directory from remote repo'
+	${S} echo 'make jparse.clone              ;: create missing jparse.clone directory from remote repo'
+	${S} echo 'make jparse.clone_status       ;: git status of jparse.clone directory'
+	${S} echo 'make jparse.update_clone       ;: update jparse.clone directory from remote repo'
+	${S} echo 'make jparse.recreate_clone     ;: remove then clone jparse.clone directory from remote repo'
+	${S} echo 'make jparse.update_from_clone  ;: modify jparse directory from jparse.clone directory'
+	${S} echo 'make jparse.update_into_clone  ;: modify jparse.clone directory from jparse directory'
+	${S} echo 'make jparse.diff_jparse_clone  ;: compare jparse directory with jparse.clone directory'
+	${S} echo 'make jparse.diff_clone_jparse  ;: compare jparse.clone directory with jparse directory'
+	${S} echo 'make jparse.diff_summary       ;: summarize differnces between jparse and jparse.clone directories'
 
 jparse.setup:
 	${S} echo
@@ -1692,24 +1696,24 @@ jparse.diff_clone_jparse: jparse/ jparse.clone/ .exclude
 jparse.diff_summary: jparse.clone/ jparse/ .exclude
 	-${E} ${DIFF} -r --brief --exclude-from=.exclude jparse.clone jparse
 
-# rules to help incorporate the external pr repo
+# rules to help incorporate the internal pr repo
 #
 pr.help:
-	${S} echo "The following rules are used by the people who maintain this repo."
+	${S} echo 'The following rules are used by the people who maintain this repo.'
 	${S} echo
-	${S} echo "Summary of rules to help incorporate the external pr repo:"
+	${S} echo 'Summary of rules to help incorporate the pr internal repo:'
 	${S} echo
-	${S} echo "make pr.help - print this message"
-	${S} echo "make pr.setup - create or update pr.clone directory from remote repo"
-	${S} echo "make pr.clone - create missing pr.clone directory from remote repo"
-	${S} echo "make pr.clone_status - git status of pr.clone directory"
-	${S} echo "make pr.update_clone - update pr.clone directory from remote repo"
-	${S} echo "make pr.recreate_clone - remove then clone pr.clone directory from remote repo"
-	${S} echo "make pr.update_from_clone - modify pr directory from pr.clone directory"
-	${S} echo "make pr.update_into_clone - modify pr.clone directory from pr directory"
-	${S} echo "make pr.diff_pr_clone - compare pr directory with pr.clone directory"
-	${S} echo "make pr.diff_clone_pr - compare pr.clone directory with pr directory"
-	${S} echo "make pr.diff_summary - summarize differnces between pr and pr.clone directories"
+	${S} echo 'make pr.help               ;: print this message'
+	${S} echo 'make pr.setup              ;: create or update pr.clone directory from remote repo'
+	${S} echo 'make pr.clone              ;: create missing pr.clone directory from remote repo'
+	${S} echo 'make pr.clone_status       ;: git status of pr.clone directory'
+	${S} echo 'make pr.update_clone       ;: update pr.clone directory from remote repo'
+	${S} echo 'make pr.recreate_clone     ;: remove then clone pr.clone directory from remote repo'
+	${S} echo 'make pr.update_from_clone  ;: modify pr directory from pr.clone directory'
+	${S} echo 'make pr.update_into_clone  ;: modify pr.clone directory from pr directory'
+	${S} echo 'make pr.diff_pr_clone      ;: compare pr directory with pr.clone directory'
+	${S} echo 'make pr.diff_clone_pr      ;: compare pr.clone directory with pr directory'
+	${S} echo 'make pr.diff_summary       ;: summarize differnces between pr and pr.clone directories'
 
 pr.setup:
 	${S} echo
@@ -1733,7 +1737,7 @@ pr.clone:
 	else \
 	    echo "If git clone fails because you do not have the ssh key, try:"; \
 	    echo; \
-	    echo "	${GIT} clone https://github.com/lcn2/pr.git pr.clone"; \
+	    echo "    ${GIT} clone https://github.com/lcn2/pr.git pr.clone"; \
 	    echo; \
 	    ${GIT} clone https://github.com/lcn2/pr.git pr.clone; \
 	fi
@@ -1799,24 +1803,24 @@ pr.diff_clone_pr: pr/ pr.clone/ .exclude
 pr.diff_summary: pr.clone/ pr/ .exclude
 	-${E} ${DIFF} -r --brief --exclude-from=.exclude pr.clone pr
 
-# rules to help incorporate the external cpath repo
+# rules to help incorporate the internal cpath repo
 #
 cpath.help:
-	${S} echo "The following rules are used by the people who maintain this repo."
+	${S} echo 'The following rules are used by the people who maintain this repo.'
 	${S} echo
-	${S} echo "Summary of rules to help incorporate the external cpath repo:"
+	${S} echo 'Summary of rules to help incorporate the cpath internal repo:'
 	${S} echo
-	${S} echo "make cpath.help - cpathint this message"
-	${S} echo "make cpath.setup - create or update cpath.clone directory from remote repo"
-	${S} echo "make cpath.clone - create missing cpath.clone directory from remote repo"
-	${S} echo "make cpath.clone_status - git status of cpath.clone directory"
-	${S} echo "make cpath.update_clone - update cpath.clone directory from remote repo"
-	${S} echo "make cpath.recreate_clone - remove then clone cpath.clone directory from remote repo"
-	${S} echo "make cpath.update_from_clone - modify cpath directory from cpath.clone directory"
-	${S} echo "make cpath.update_into_clone - modify cpath.clone directory from cpath directory"
-	${S} echo "make cpath.diff_cpath_clone - compare cpath directory with cpath.clone directory"
-	${S} echo "make cpath.diff_clone_cpath - compare cpath.clone directory with cpath directory"
-	${S} echo "make cpath.diff_summary - summarize differnces between cpath and cpath.clone directories"
+	${S} echo 'make cpath.help               ;: cpathint this message'
+	${S} echo 'make cpath.setup              ;: create or update cpath.clone directory from remote repo'
+	${S} echo 'make cpath.clone              ;: create missing cpath.clone directory from remote repo'
+	${S} echo 'make cpath.clone_status       ;: git status of cpath.clone directory'
+	${S} echo 'make cpath.update_clone       ;: update cpath.clone directory from remote repo'
+	${S} echo 'make cpath.recreate_clone     ;: remove then clone cpath.clone directory from remote repo'
+	${S} echo 'make cpath.update_from_clone  ;: modify cpath directory from cpath.clone directory'
+	${S} echo 'make cpath.update_into_clone  ;: modify cpath.clone directory from cpath directory'
+	${S} echo 'make cpath.diff_cpath_clone   ;: compare cpath directory with cpath.clone directory'
+	${S} echo 'make cpath.diff_clone_cpath   ;: compare cpath.clone directory with cpath directory'
+	${S} echo 'make cpath.diff_summary       ;: summarize differnces between cpath and cpath.clone directories'
 
 cpath.setup:
 	${S} echo
@@ -1840,7 +1844,7 @@ cpath.clone:
 	else \
 	    echo "If git clone fails because you do not have the ssh key, try:"; \
 	    echo; \
-	    echo "	${GIT} clone https://github.com/lcn2/cpath.git cpath.clone"; \
+	    echo "    ${GIT} clone https://github.com/lcn2/cpath.git cpath.clone"; \
 	    echo; \
 	    ${GIT} clone https://github.com/lcn2/cpath.git cpath.clone; \
 	fi
@@ -1907,24 +1911,24 @@ cpath.diff_clone_cpath: cpath/ cpath.clone/ .exclude
 cpath.diff_summary: cpath.clone/ cpath/ .exclude
 	-${E} ${DIFF} -r --brief --exclude-from=.exclude cpath.clone cpath
 
-# rules to help incorporate external repos
+# rules to help incorporate internal repos
 #
 all.help:
-	${S} echo "The following rules are used by the people who maintain this repo."
+	${S} echo 'The following rules are used by the people who maintain this repo.'
 	${S} echo
-	${S} echo "Summary of rules to help incorporate external repos:"
+	${S} echo 'Summary of rules to help incorporate all internal repos:'
 	${S} echo
-	${S} echo "make all.help - print this message"
-	${S} echo "make all.setup - create or update clone directories from all remote repos"
-	${S} echo "make all.clone - create missing clone directories from all remote repos"
-	${S} echo "make all.clone_status - git status of all clone directories"
-	${S} echo "make all.update_clone - update clone directories from all remote repos"
-	${S} echo "make all.recreate_clone - remove then clone clone directories from remote repos"
-	${S} echo "make all.update_from_clone - modify repo directories from clone directories"
-	${S} echo "make all.update_into_clone - modify clone directories from repo directories"
-	${S} echo "make all.diff_dir_clone - compare repo directories with clone directories"
-	${S} echo "make all.diff_clone_dir - compare clone directories with repo directories"
-	${S} echo "make all.diff_summary - summarize differnces between directories and clone directories"
+	${S} echo 'make all.help               ;: print this message'
+	${S} echo 'make all.setup              ;: create or update clone directories from all remote repos'
+	${S} echo 'make all.clone              ;: create missing clone directories from all remote repos'
+	${S} echo 'make all.clone_status       ;: git status of all clone directories'
+	${S} echo 'make all.update_clone       ;: update clone directories from all remote repos'
+	${S} echo 'make all.recreate_clone     ;: remove then clone clone directories from remote repos'
+	${S} echo 'make all.update_from_clone  ;: modify repo directories from clone directories'
+	${S} echo 'make all.update_into_clone  ;: modify clone directories from repo directories'
+	${S} echo 'make all.diff_dir_clone     ;: compare repo directories with clone directories'
+	${S} echo 'make all.diff_clone_dir     ;: compare clone directories with repo directories'
+	${S} echo 'make all.diff_summary       ;: summarize differnces between directories and clone directories'
 
 all.setup:
 	${S} echo
@@ -2058,6 +2062,17 @@ all.diff_summary:
 	${S} echo
 	${S} echo "${OUR_NAME}: make $@ ending"
 
+# add help "alias" for those looking for help
+#
+help: all.help
+	${S} echo
+	${S} echo 'For specific internal repo help try:'
+	${S} echo
+	${S} echo 'make dbg.help        ;: help for the info, debug, warning, error, usage facility internal repo'
+	${S} echo 'make dyn_array.help  ;: help for the dynamic array facility internal repo'
+	${S} echo 'make jparse.help     ;: help for the JSON parse internal repo'
+	${S} echo 'make pr.help         ;: help for the stdio helper internal repo'
+	${S} echo 'make cpath.help      ;: help for the canonicalize paths internal repo'
 
 ###################################
 # standard Makefile utility rules #

@@ -1,6 +1,15 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
+## Release 2.12.15 2026-12-07
+
+Added `make help` to the top level `Makefile`.
+Clarified "internal repos" (under sub-directories) vs. external repos.
+Improved the format of various help rules in top level `Makefile`.
+
+Changed `MKIOCCCENTRY_REPO_VERSION` to "2.12.15 2026-12-07".
+
+
 ## Release 2.12.14 2026-12-06
 
 Sync with the jparse repo.
