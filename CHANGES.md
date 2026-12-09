@@ -17,6 +17,9 @@ Fix issue #1444 - FD leak in copyfile().
 
 Fix issue #1448 - illegal option `-E` in mkiocccentry.
 
+Lock in minimum versions of critical version numbers for **IOCCC30**
+so that existing users as well as submissions remain valid.
+
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.2 2026-12-09"`.
 Changed `MIN_MKIOCCCENTRY_VERSION` to `"2.5.1 2026-11-18"`.
 Changed `SOUP_VERSION` to `"2.4.6 2026-12-09"`.
