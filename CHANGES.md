@@ -1,6 +1,27 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
+## Release 2.12.16 2026-12-09
+
+**IMPORTANT NOTE**:
+
+While you are **NOT** required to use this release in order to submit to
+**IOCCC30**, we do **RECOMMEND** that you use and install this release of the
+mkiocccentry toolkit.
+
+Fix (critical) issue #1446 where `mkiocccentry -U uuidstr` aborted after use.
+This was because it was not strdup()d and then it was free()d in `free_info()`.
+We cannot not free() it because in some cases it is allocated dynamically.
+
+Fix issue #1444 - FD leak in copyfile().
+
+Fix issue #1448 - illegal option `-E` in mkiocccentry.
+
+Changed `MKIOCCCENTRY_VERSION` to `"2.5.2 2026-12-09"`.
+Changed `MIN_MKIOCCCENTRY_VERSION` to `"2.5.1 2026-11-18"`.
+Changed `SOUP_VERSION` to `"2.4.6 2026-12-09"`.
+
+
 ## Release 2.12.15 2026-12-07
 
 Added `make help` to the top level `Makefile`.
