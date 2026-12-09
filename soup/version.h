@@ -85,24 +85,32 @@
  *
  * NOTE: This should match the latest Release string in CHANGES.md
  */
-#define MKIOCCCENTRY_REPO_VERSION "2.12.15 2026-12-07"	/* special release format: major.minor[.patch] YYYY-MM-DD */
+#define MKIOCCCENTRY_REPO_VERSION "2.12.16 2026-12-09"	/* special release format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official soup version (aka recipe :-) )
  */
-#define SOUP_VERSION "2.4.5 2026-11-18"		/* format: major.minor[.patch] YYYY-MM-DD */
+#define SOUP_VERSION "2.4.7 2026-12-09"		/* format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official iocccsize version
  */
 #define IOCCCSIZE_VERSION "29.1.0 2025-11-18"	/* format: major.minor[.patch] YYYY-MM-DD */
+#if 0 /* change for IOCCC31 */
 #define MIN_IOCCCSIZE_VERSION IOCCCSIZE_VERSION
+#else
+#define MIN_IOCCCSIZE_VERSION "29.1.0 2025-11-18"   /* freeze for IOCCC30 */
+#endif
 
 /*
  * official mkiocccentry versions (mkiocccentry itself and answers)
  */
-#define MKIOCCCENTRY_VERSION "2.5.1 2026-11-18"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define MKIOCCCENTRY_VERSION "2.5.2 2026-12-09"	/* format: major.minor[.patch] YYYY-MM-DD */
+#if 0 /* change for IOCCC31 */
 #define MIN_MKIOCCCENTRY_VERSION MKIOCCCENTRY_VERSION
+#else
+#define MIN_MKIOCCCENTRY_VERSION "2.5.1 2026-11-18" /* freeze for IOCCC30 */
+#endif
 #define MKIOCCCENTRY_ANSWERS_VERSION "MKIOCCCENTRY_ANSWERS_IOCCC-1.0" /* answers file version */
 #define MKIOCCCENTRY_ANSWERS_EOF "ANSWERS_EOF" /* answers file EOF marker */
 
@@ -115,49 +123,81 @@
  * Version of info for JSON the .info.json file.
  */
 #define INFO_VERSION "1.19 2025-11-03"		/* format: major.minor[.patch] YYYY-MM-DD */
+#if 0 /* change for IOCCC31 */
 #define MIN_INFO_VERSION INFO_VERSION
+#else
+#define MIN_INFO_VERSION "1.19 2025-11-03"	/* freeze for IOCCC30 */
+#endif
 
 /*
  * Version of info for JSON the .auth.json file.
  */
 #define AUTH_VERSION "1.24 2025-08-28"		/* format: major.minor[.patch] YYYY-MM-DD */
+#if 0 /* change for IOCCC31 */
 #define MIN_AUTH_VERSION AUTH_VERSION
+#else
+#define MIN_AUTH_VERSION "1.24 2025-08-28"	/* freeze for IOCCC30 */
+#endif
 
 /*
  * official fnamchk version
  */
 #define FNAMCHK_VERSION "2.3.0 2026-10-06"	/* format: major.minor[.patch] YYYY-MM-DD */
+#if 0 /* change for IOCCC31 */
 #define MIN_FNAMCHK_VERSION FNAMCHK_VERSION
+#else
+#define MIN_FNAMCHK_VERSION "2.3.0 2026-10-06"	/* freeze for IOCCC30 */
+#endif
 
 /*
  * official txzchk version
  */
 #define TXZCHK_VERSION "2.2.1 2026-12-01"	/* format: major.minor[.patch] YYYY-MM-DD */
+#if 0 /* change for IOCCC31 */
 #define MIN_TXZCHK_VERSION TXZCHK_VERSION
+#else
+#define MIN_TXZCHK_VERSION "2.2.1 2026-12-01"	/* freeze for IOCCC30 */
+#endif
 
 /*
  * official chkentry version
  */
 #define CHKENTRY_VERSION "2.4.1 2026-11-18"	/* format: major.minor[.patch] YYYY-MM-DD */
+#if 0 /* change for IOCCC31 */
 #define MIN_CHKENTRY_VERSION CHKENTRY_VERSION
+#else
+#define MIN_CHKENTRY_VERSION "2.4.1 2026-11-18"	/* freeze for IOCCC30 */
+#endif
 
 /*
  * official chksubmit version
  */
 #define CHKSUBMIT_VERSION "2.2.1 2026-11-18"	/* format: major.minor[.patch] YYYY-MM-DD */
+#if 0 /* change for IOCCC31 */
 #define MIN_CHKSUBMIT_VERSION CHKSUBMIT_VERSION
+#else
+#define MIN_CHKSUBMIT_VERSION "2.2.1 2026-11-18"    /* freeze for IOCCC30 */
+#endif
 
 /*
  * Version of info for JSON the .entry.json files.
  */
 #define ENTRY_VERSION "1.2 2024-09-25"		/* format: major.minor[.patch] YYYY-MM-DD */
+#if 0 /* change for IOCCC31 */
 #define MIN_ENTRY_VERSION ENTRY_VERSION
+#else
+#define MIN_ENTRY_VERSION "1.2 2024-09-25"    /* freeze for IOCCC30 */
+#endif
 
 /*
  * Version of info for JSON the author_handle.json files.
  */
 #define AUTHOR_VERSION "1.1 2024-02-11"		/* format: major.minor[.patch] YYYY-MM-DD */
+#if 0 /* change for IOCCC31 */
 #define MIN_AUTHOR_VERSION AUTHOR_VERSION
+#else
+#define MIN_AUTHOR_VERSION "1.1 2024-02-11"    /* freeze for IOCCC30 */
+#endif
 
 /*
  * test_file_util - test common utility functions for file operations

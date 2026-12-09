@@ -378,7 +378,7 @@ main(int argc, char *argv[])
      */
     input_stream = stdin;	/* default to reading from standard in */
     program = argv[0];
-    while ((i = getopt(argc, argv, ":hv:J:qVt:l:a:i:A:WT:ef:F:C:yYds:m:I:u:U:xr:M:X:")) != -1) {
+    while ((i = getopt(argc, argv, ":hv:J:qVt:l:a:i:A:WET:ef:F:C:yYds:m:I:u:U:xr:M:X:")) != -1) {
 	switch (i) {
 	case 'h':		/* -h - print help to stderr and exit 2 */
 	    usage(2, program, ""); /*ooo*/
@@ -3428,10 +3428,22 @@ get_contest_id(bool *testp, char const *uuidfile, char *uuidstr)
 		 "IOCCC contest ID is test, entering test mode.",
 		 NULL);
 	    *testp = true;
-	    return uuidstr;
+            errno = 0; /* pre-clear errno for errp() */
+            calloc_ret = strdup(uuidstr);
+            if (calloc_ret == NULL) {
+                errp(138, __func__, "failed to strdup uuidstr");
+                not_reached();
+            }
+	    return calloc_ret;
 	} else {
 	    *testp = false;
-	    return uuidstr;
+            errno = 0; /* pre-clear errno for errp() */
+            calloc_ret = strdup(uuidstr);
+            if (calloc_ret == NULL) {
+                errp(139, __func__, "failed to strdup uuidstr");
+                not_reached();
+            }
+	    return calloc_ret;
 	}
     }
 
@@ -3471,7 +3483,7 @@ get_contest_id(bool *testp, char const *uuidfile, char *uuidstr)
 	    calloc_ret = prompt("", &len);
 	}
 	if (read_answers_flag_used && !seen_answers_header) {
-	    err(138, __func__, "didn't find the correct answers file header");
+	    err(140, __func__, "didn't find the correct answers file header");
 	    not_reached();
 	}
 
@@ -3569,7 +3581,7 @@ get_submit_slot(struct info *infop)
      * firewall
      */
     if (infop == NULL) {
-	err(139, __func__, "called with NULL arg(s)");
+	err(141, __func__, "called with NULL arg(s)");
 	not_reached();
     }
 
@@ -3580,7 +3592,7 @@ get_submit_slot(struct info *infop)
         errno = 0;		/* pre-clear errno for errp() */
         ret = printf("\nYou are allowed to submit up to %u submissions to a given IOCCC.\n", MAX_SUBMIT_SLOT + 1);
         if (ret <= 0) {
-            errp(140, __func__, "printf error printing number of submissions allowed");
+            errp(142, __func__, "printf error printing number of submissions allowed");
             not_reached();
         }
         para("",
@@ -3614,7 +3626,7 @@ get_submit_slot(struct info *infop)
 	    ret = fprintf(stderr, "\nThe submit slot number must be a number from 0 through %u; please re-enter.\n",
 		    MAX_SUBMIT_SLOT);
 	    if (ret <= 0) {
-		errp(141, __func__, "fprintf error while informing about the valid submit slot number range");
+		errp(143, __func__, "fprintf error while informing about the valid submit slot number range");
                 not_reached();
 	    }
             /*
@@ -3634,7 +3646,7 @@ get_submit_slot(struct info *infop)
                 ret = printf("\nThe slot number you entered is: %u\n",
                              submit_slot);
                 if (ret <= 0) {
-                    errp(142, __func__, "fprintf error writing slot number");
+                    errp(144, __func__, "fprintf error writing slot number");
                     not_reached();
                 }
                 yorn = yes_or_no("\nIs that slot number correct? [Yn]", true);
@@ -3699,12 +3711,12 @@ mk_submission_dir(char const *workdir, char const *ioccc_id, unsigned int submit
      * firewall
      */
     if (workdir == NULL || ioccc_id == NULL || tarball_path == NULL || (force_remove && rm == NULL)) {
-	err(143, __func__, "called with NULL arg(s)");
+	err(145, __func__, "called with NULL arg(s)");
 	not_reached();
     }
     test = test_submit_slot(submit_slot);
     if (test == false) {
-	err(144, __func__, "submit slot number: %u must >= 0 and <= %u", submit_slot, MAX_SUBMIT_SLOT);
+	err(146, __func__, "submit slot number: %u must >= 0 and <= %u", submit_slot, MAX_SUBMIT_SLOT);
 	not_reached();
     }
 
@@ -3719,13 +3731,13 @@ mk_submission_dir(char const *workdir, char const *ioccc_id, unsigned int submit
     errno = 0;			/* pre-clear errno for errp() */
     submission_dir = (char *)calloc(submission_dir_len + 1, sizeof(*submission_dir));
     if (submission_dir == NULL) {
-	errp(145, __func__, "calloc #0 of %zu bytes failed", (submission_dir_len + 1));
+	errp(147, __func__, "calloc #0 of %zu bytes failed", (submission_dir_len + 1));
 	not_reached();
     }
     errno = 0;			/* pre-clear errno for errp() */
     ret = snprintf(submission_dir, submission_dir_len + 1, "%s/%s-%u", workdir, ioccc_id, submit_slot);
     if (ret <= 0) {
-	errp(146, __func__, "snprintf to form submission directory failed");
+	errp(148, __func__, "snprintf to form submission directory failed");
 	not_reached();
     }
     dbg(DBG_HIGH, "submission directory path: %s", submission_dir);
@@ -3738,7 +3750,7 @@ mk_submission_dir(char const *workdir, char const *ioccc_id, unsigned int submit
             errno = 0;		/* pre-clear errno for errp() */
             ret = fprintf(stderr, "\nsubmission directory already exists: %s\n", submission_dir);
             if (ret <= 0) {
-                errp(147, __func__, "fprintf error while informing that the submission directory already exists");
+                errp(149, __func__, "fprintf error while informing that the submission directory already exists");
                 not_reached();
             }
             fpara(stderr,
@@ -3747,7 +3759,7 @@ mk_submission_dir(char const *workdir, char const *ioccc_id, unsigned int submit
                   "or use a different workdir.",
                   "",
                   NULL);
-            err(148, __func__, "submission directory exists: %s", submission_dir);
+            err(150, __func__, "submission directory exists: %s", submission_dir);
             not_reached();
         } else {
             /*
@@ -3756,7 +3768,7 @@ mk_submission_dir(char const *workdir, char const *ioccc_id, unsigned int submit
             dbg(DBG_HIGH, "about to perform: %s -rf %s", rm, submission_dir);
             exit_code = shell_cmd(__func__, false, true, "% -rf %", rm, submission_dir);
             if (exit_code != 0) {
-                err(149, __func__, "%s -rf %s failed with exit code: %d",
+                err(151, __func__, "%s -rf %s failed with exit code: %d",
                                    submission_dir, rm, WEXITSTATUS(exit_code));
                 not_reached();
             }
@@ -3779,13 +3791,13 @@ mk_submission_dir(char const *workdir, char const *ioccc_id, unsigned int submit
      */
     ret = mkdir(submission_dir, 0);
     if (ret < 0) {
-	errp(150, __func__, "cannot mkdir %s", submission_dir);
+	errp(152, __func__, "cannot mkdir %s", submission_dir);
 	not_reached();
     }
     errno = 0; /* pre-clear errno for errp() */
     ret = chmod(submission_dir, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH);
     if (ret < 0) {
-        errp(151, __func__, "cannot chmod directory %s to mode 0755", submission_dir);
+        errp(153, __func__, "cannot chmod directory %s to mode 0755", submission_dir);
         not_reached();
     }
 
@@ -3796,7 +3808,7 @@ mk_submission_dir(char const *workdir, char const *ioccc_id, unsigned int submit
      */
     *tarball_path = form_tar_filename(ioccc_id, submit_slot, test_mode, tstamp);
     if (*tarball_path == NULL) {
-	errp(152, __func__, "failed to form compressed tarball path");
+	errp(154, __func__, "failed to form compressed tarball path");
 	not_reached();
     }
     dbg(DBG_HIGH, "compressed tarball path: %s", *tarball_path);
@@ -3843,7 +3855,7 @@ warn_empty_prog(void)
 	}
 	yorn = yes_or_no("Are you sure you want to submit an empty prog.c file? [Ny]", false);
 	if (!yorn) {
-	    err(153, __func__, "please fix your prog.c file");
+	    err(155, __func__, "please fix your prog.c file");
 	    not_reached();
 	}
 	dbg(DBG_MED, "user says that their empty prog.c is OK");
@@ -3873,7 +3885,7 @@ warn_rule_2a_size(struct info *infop, int mode, RuleCount size)
      * firewall
      */
     if (infop == NULL) {
-	err(154, __func__, "called with NULL infop");
+	err(156, __func__, "called with NULL infop");
 	not_reached();
     }
 
@@ -3885,7 +3897,7 @@ warn_rule_2a_size(struct info *infop, int mode, RuleCount size)
 	errno = 0;		/* pre-clear errno for errp() */
 	ret = fprintf(stderr, "\nWARNING: The prog.c size: %zd > Rule 2a maximum: %d\n", infop->rule_2a_size, RULE_2A_SIZE);
 	if (ret <= 0) {
-	    errp(155, __func__, "fprintf error when printing prog.c Rule 2a warning");
+	    errp(157, __func__, "fprintf error when printing prog.c Rule 2a warning");
             not_reached();
 	}
 	if (abort_on_warning || (need_confirm && !ignore_warnings && !answer_yes) || (read_answers_flag_used && !force_yes)) {
@@ -3903,7 +3915,7 @@ warn_rule_2a_size(struct info *infop, int mode, RuleCount size)
 	    }
 	    yorn = yes_or_no("Are you sure you want to submit such a large prog.c file? [Ny]", false);
 	    if (!yorn) {
-		err(156, __func__, "please fix your prog.c file");
+		err(158, __func__, "please fix your prog.c file");
 		not_reached();
 	    }
 	    dbg(DBG_MED, "user says that their prog.c size: %zu > Rule 2a max size: %d is OK", infop->rule_2a_size, RULE_2A_SIZE);
@@ -3920,7 +3932,7 @@ warn_rule_2a_size(struct info *infop, int mode, RuleCount size)
 				  "YOUR remarks.md FILE!\n\n",
 				  infop->rule_2a_size, size.rule_2a_size);
 	    if (ret <= 0) {
-		errp(157, __func__, "fprintf error when printing prog.c file size and Rule 2a mismatch");
+		errp(159, __func__, "fprintf error when printing prog.c file size and Rule 2a mismatch");
                 not_reached();
 	    }
 	    if (abort_on_warning) {
@@ -3929,7 +3941,7 @@ warn_rule_2a_size(struct info *infop, int mode, RuleCount size)
 	    }
 	    yorn = yes_or_no("Are you sure you want to proceed? [Ny]", false);
 	    if (!yorn) {
-		err(158, __func__, "please fix your prog.c file");
+		err(160, __func__, "please fix your prog.c file");
 		not_reached();
 	    }
 	    dbg(DBG_MED, "user says that prog.c size: %zu != rule_count function size: %zu is OK",
@@ -3940,7 +3952,7 @@ warn_rule_2a_size(struct info *infop, int mode, RuleCount size)
      * invalid mode
      */
     } else {
-	err(159, __func__, "invalid mode passed to function: %d", mode);
+	err(161, __func__, "invalid mode passed to function: %d", mode);
 	not_reached();
     }
     return;
@@ -3968,7 +3980,7 @@ warn_trigraph(void)
 	ret = fprintf(stderr, "\nprog.c has unknown or invalid trigraph(s) found!\n"
 			      "Is that a bug in, or a feature of your code?\n\n");
 	if (ret <= 0) {
-	    errp(160, __func__, "fprintf error when printing prog.c trigraph_warning");
+	    errp(162, __func__, "fprintf error when printing prog.c trigraph_warning");
             not_reached();
 	}
 	if (abort_on_warning) {
@@ -3977,7 +3989,7 @@ warn_trigraph(void)
 	}
 	yorn = yes_or_no("Are you sure you want to proceed? [Ny]", false);
 	if (!yorn) {
-	    err(161, __func__, "please fix your prog.c file");
+	    err(163, __func__, "please fix your prog.c file");
 	    not_reached();
 	}
 	dbg(DBG_MED, "user says that prog.c having unknown or invalid trigraph(s) is OK");
@@ -4008,7 +4020,7 @@ warn_ungetc(void)
 			      "In order to avoid a possible Rule 2b violation, BE SURE TO CLEARLY MENTION THIS IN\n"
 			      "YOUR remarks.md FILE!\n\n");
 	if (ret <= 0) {
-	    errp(162, __func__, "fprintf error when printing prog.c ungetc_warning");
+	    errp(164, __func__, "fprintf error when printing prog.c ungetc_warning");
             not_reached();
 	}
 	if (abort_on_warning) {
@@ -4017,7 +4029,7 @@ warn_ungetc(void)
 	}
 	yorn = yes_or_no("Are you sure you want to proceed? [Ny]", false);
 	if (!yorn) {
-	    err(163, __func__, "please fix your prog.c file");
+	    err(165, __func__, "please fix your prog.c file");
 	    not_reached();
 	}
 	dbg(DBG_MED, "user says that prog.c triggering an ungetc warning OK");
@@ -4042,7 +4054,7 @@ warn_rule_2b_size(struct info *infop)
      * firewall
      */
     if (infop == NULL) {
-	err(164, __func__, "called with NULL infop");
+	err(166, __func__, "called with NULL infop");
 	not_reached();
     }
 
@@ -4053,7 +4065,7 @@ warn_rule_2b_size(struct info *infop)
 	errno = 0;
 	ret = fprintf(stderr, "\nWARNING: The prog.c size: %zu > Rule 2b maximum: %d\n", infop->rule_2b_size, RULE_2B_SIZE);
 	if (ret <= 0) {
-	    errp(165, __func__, "printf error printing prog.c size > Rule 2b maximum");
+	    errp(167, __func__, "printf error printing prog.c size > Rule 2b maximum");
 	    not_reached();
 	}
 
@@ -4071,7 +4083,7 @@ warn_rule_2b_size(struct info *infop)
 	}
 	yorn = yes_or_no("Are you sure you want to submit such a large prog.c file? [Ny]", false);
 	if (!yorn) {
-	    err(166, __func__, "please fix your prog.c file");
+	    err(168, __func__, "please fix your prog.c file");
 	    not_reached();
 	}
 	dbg(DBG_MED, "user says that their prog.c size: %zu > Rule 2B max size: %d is OK", infop->rule_2b_size, RULE_2B_SIZE);
@@ -4108,7 +4120,7 @@ check_prog_c(struct info *infop, char const *prog_c)
      * firewall
      */
     if (infop == NULL || prog_c == NULL) {
-	err(167, __func__, "called with NULL arg(s)");
+	err(169, __func__, "called with NULL arg(s)");
 	not_reached();
     }
 
@@ -4121,7 +4133,7 @@ check_prog_c(struct info *infop, char const *prog_c)
 	      "We cannot find the prog.c file.",
 	      "",
 	      NULL);
-	err(168, __func__, "prog.c does not exist: %s", prog_c);
+	err(170, __func__, "prog.c does not exist: %s", prog_c);
 	not_reached();
     }
     if (!is_file(prog_c)) {
@@ -4130,7 +4142,7 @@ check_prog_c(struct info *infop, char const *prog_c)
 	      "The prog.c path, while it exists, is not a regular file.",
 	      "",
 	      NULL);
-	err(169, __func__, "prog.c is not a regular file: %s", prog_c);
+	err(171, __func__, "prog.c is not a regular file: %s", prog_c);
 	not_reached();
     }
     if (!is_read(prog_c)) {
@@ -4139,7 +4151,7 @@ check_prog_c(struct info *infop, char const *prog_c)
 	      "The prog.c path, while it is a file, is not readable.",
 	      "",
 	      NULL);
-	err(170, __func__, "prog.c is not a readable file: %s", prog_c);
+	err(172, __func__, "prog.c is not a readable file: %s", prog_c);
 	not_reached();
     }
 
@@ -4153,7 +4165,7 @@ check_prog_c(struct info *infop, char const *prog_c)
     errno = 0;			/* pre-clear errno for errp() */
     prog_stream = fopen(prog_c, "r");
     if (prog_stream == NULL) {
-	errp(171, __func__, "failed to fopen: %s", prog_c);
+	errp(173, __func__, "failed to fopen: %s", prog_c);
 	not_reached();
     }
     size = rule_count(prog_stream);
@@ -4162,7 +4174,7 @@ check_prog_c(struct info *infop, char const *prog_c)
     errno = 0;			/* pre-clear errno for errp() */
     ret = fclose(prog_stream);
     if (ret != 0) {
-	errp(172, __func__, "failed to fclose: %s", prog_c);
+	errp(174, __func__, "failed to fclose: %s", prog_c);
 	not_reached();
     }
 
@@ -4274,7 +4286,7 @@ inspect_Makefile(char const *Makefile, struct info *infop)
      * firewall
      */
     if (Makefile == NULL || infop == NULL) {
-	err(173, __func__, "called with NULL arg(s)");
+	err(175, __func__, "called with NULL arg(s)");
 	not_reached();
     }
 
@@ -4284,7 +4296,7 @@ inspect_Makefile(char const *Makefile, struct info *infop)
     errno = 0;			/* pre-clear errno for errp() */
     stream = fopen(Makefile, "r");
     if (stream == NULL) {
-	errp(174, __func__, "cannot open Makefile: %s", Makefile);
+	errp(176, __func__, "cannot open Makefile: %s", Makefile);
 	not_reached();
     }
 
@@ -4467,7 +4479,7 @@ inspect_Makefile(char const *Makefile, struct info *infop)
     errno = 0;			/* pre-clear errno for errp() */
     ret = fclose(stream);
     if (ret < 0) {
-	errp(175, __func__, "fclose error");
+	errp(177, __func__, "fclose error");
 	not_reached();
     }
 
@@ -4508,7 +4520,7 @@ warn_Makefile(struct info *infop)
      * firewall
      */
     if (infop == NULL) {
-	err(176, __func__, "called with NULL infop");
+	err(178, __func__, "called with NULL infop");
 	not_reached();
     }
     if ((need_confirm && ((!answer_yes && !force_yes) || seed_used)) || (read_answers_flag_used && !force_yes)) {
@@ -4574,7 +4586,7 @@ warn_Makefile(struct info *infop)
 	if (!answer_yes && !force_yes) {
 	    yorn = yes_or_no("Do you still want to submit this Makefile in the hopes that it is OK? [Ny]", false);
 	    if (!yorn) {
-		err(177, __func__, "Use a different Makefile or modify your Makefile");
+		err(179, __func__, "Use a different Makefile or modify your Makefile");
 		not_reached();
 	    }
 	}
@@ -4604,7 +4616,7 @@ check_Makefile(struct info *infop, char const *Makefile)
      * firewall
      */
     if (infop == NULL || Makefile == NULL) {
-	err(178, __func__, "called with NULL arg(s)");
+	err(180, __func__, "called with NULL arg(s)");
 	not_reached();
     }
 
@@ -4617,7 +4629,7 @@ check_Makefile(struct info *infop, char const *Makefile)
 	      "We cannot find the Makefile.",
 	      "",
 	      NULL);
-	err(179, __func__, "Makefile does not exist: %s", Makefile);
+	err(181, __func__, "Makefile does not exist: %s", Makefile);
 	not_reached();
     }
     if (!is_file(Makefile)) {
@@ -4626,7 +4638,7 @@ check_Makefile(struct info *infop, char const *Makefile)
 	       "The Makefile path, while it exists, is not a regular file.",
 	       "",
 	       NULL);
-	err(180, __func__, "Makefile is not a regular file: %s", Makefile);
+	err(182, __func__, "Makefile is not a regular file: %s", Makefile);
 	not_reached();
     }
     if (!is_read(Makefile)) {
@@ -4635,15 +4647,15 @@ check_Makefile(struct info *infop, char const *Makefile)
 	      "The Makefile path, while it is a file, is not readable.",
 	      "",
 	      NULL);
-	err(181, __func__, "Makefile is not readable file: %s", Makefile);
+	err(183, __func__, "Makefile is not readable file: %s", Makefile);
 	not_reached();
     }
     filesize = file_size(Makefile);
     if (filesize < 0) {
-	err(182, __func__, "file_size error: %lld on Makefile  %s", (long long)filesize, Makefile);
+	err(184, __func__, "file_size error: %lld on Makefile  %s", (long long)filesize, Makefile);
 	not_reached();
     } else if (filesize == 0) {
-	err(183, __func__, "Makefile cannot be empty: %s", Makefile);
+	err(185, __func__, "Makefile cannot be empty: %s", Makefile);
 	not_reached();
     }
 
@@ -4680,7 +4692,7 @@ check_remarks_md(struct info *infop, char const *remarks_md)
      * firewall
      */
     if (infop == NULL || remarks_md == NULL) {
-	err(184, __func__, "called with NULL arg(s)");
+	err(186, __func__, "called with NULL arg(s)");
 	not_reached();
     }
 
@@ -4693,7 +4705,7 @@ check_remarks_md(struct info *infop, char const *remarks_md)
 	       "We cannot find the remarks.md file.",
 	       "",
 	       NULL);
-	err(185, __func__, "remarks.md does not exist: %s", remarks_md);
+	err(187, __func__, "remarks.md does not exist: %s", remarks_md);
 	not_reached();
     }
     if (!is_file(remarks_md)) {
@@ -4701,7 +4713,7 @@ check_remarks_md(struct info *infop, char const *remarks_md)
 	      "The remarks.md path, while it exists, is not a regular file.",
 	      "",
 	      NULL);
-	err(186, __func__, "remarks.md is not a regular file: %s", remarks_md);
+	err(188, __func__, "remarks.md is not a regular file: %s", remarks_md);
 	not_reached();
     }
     if (!is_read(remarks_md)) {
@@ -4710,15 +4722,15 @@ check_remarks_md(struct info *infop, char const *remarks_md)
 	      "The remarks.md path, while it is a file, is not readable.",
 	      "",
 	      NULL);
-	err(187, __func__, "remarks.md is not readable file: %s", remarks_md);
+	err(189, __func__, "remarks.md is not readable file: %s", remarks_md);
 	not_reached();
     }
     filesize = file_size(remarks_md);
     if (filesize < 0) {
-	err(188, __func__, "file_size error: %lld on remarks.md %s", (long long)filesize, remarks_md);
+	err(190, __func__, "file_size error: %lld on remarks.md %s", (long long)filesize, remarks_md);
 	not_reached();
     } else if (filesize == 0) {
-	err(189, __func__, "remarks.md cannot be empty: %s", remarks_md);
+	err(191, __func__, "remarks.md cannot be empty: %s", remarks_md);
 	not_reached();
     }
     return;
@@ -4747,7 +4759,7 @@ yes_or_no(char const *question, bool def_answer)
      * firewall
      */
     if (question == NULL) {
-	err(190, __func__, "called with NULL question");
+	err(192, __func__, "called with NULL question");
 	not_reached();
     }
 
@@ -4867,7 +4879,7 @@ get_title(struct info *infop)
      * firewall
      */
     if (infop == NULL) {
-	err(191, __func__, "called with NULL infop");
+	err(193, __func__, "called with NULL infop");
 	not_reached();
     }
 
@@ -4889,7 +4901,7 @@ get_title(struct info *infop)
 	errno = 0;		/* pre-clear errno for errp() */
 	ret = fprintf(stderr, "Your title must be between 1 and %d ASCII characters long.\n\n", MAX_TITLE_LEN);
 	if (ret <= 0) {
-	    errp(192, __func__, "fprintf #0 error: %d", ret);
+	    errp(194, __func__, "fprintf #0 error: %d", ret);
             not_reached();
 	}
     }
@@ -4948,7 +4960,7 @@ get_title(struct info *infop)
 	    errno = 0;		/* pre-clear errno for errp() */
 	    ret = fprintf(stderr, "Your title must be between 1 and %d ASCII characters long.\n\n", MAX_TITLE_LEN);
 	    if (ret <= 0) {
-		errp(193, __func__, "fprintf #1 error: %d", ret);
+		errp(195, __func__, "fprintf #1 error: %d", ret);
                 not_reached();
 	    }
 	    if (abort_on_warning) {
@@ -5009,7 +5021,7 @@ get_title(struct info *infop)
             ret = printf("\nThe title you entered is: %s\n",
                          title);
             if (ret <= 0) {
-                errp(194, __func__, "fprintf title");
+                errp(196, __func__, "fprintf title");
                 not_reached();
             }
             yorn = yes_or_no("\nIs that title correct? [Yn]", true);
@@ -5059,7 +5071,7 @@ get_abstract(struct info *infop)
      * firewall
      */
     if (infop == NULL) {
-	err(195, __func__, "called with NULL infp");
+	err(197, __func__, "called with NULL infp");
 	not_reached();
     }
 
@@ -5127,7 +5139,7 @@ get_abstract(struct info *infop)
 	    errno = 0;		/* pre-clear errno for errp() */
 	    ret = fprintf(stderr, "Your abstract must be between 1 and %d characters long.\n\n", MAX_ABSTRACT_LEN);
 	    if (ret <= 0) {
-		errp(196, __func__, "fprintf error: %d", ret);
+		errp(198, __func__, "fprintf error: %d", ret);
                 not_reached();
 	    }
 	    if (abort_on_warning) {
@@ -5153,7 +5165,7 @@ get_abstract(struct info *infop)
             ret = printf("\nThe abstract you entered is: %s\n",
                          abstract);
             if (ret <= 0) {
-                errp(197, __func__, "fprintf abstract");
+                errp(199, __func__, "fprintf abstract");
                 not_reached();
             }
             yorn = yes_or_no("\nIs that abstract correct? [Yn]", true);
@@ -5213,7 +5225,7 @@ noprompt_yes_or_no(void)
 
 	/* firewall - input_stream cannot be NULL */
 	if (input_stream == NULL) {
-	    err(198, __func__, "read_answers_flag_used, answer_yes, and force_yes are false and input_stream is NULL");
+	    err(200, __func__, "read_answers_flag_used, answer_yes, and force_yes are false and input_stream is NULL");
 	    not_reached();
 	}
 
@@ -5368,7 +5380,7 @@ get_author_info(struct author **author_set_p)
      * firewall
      */
     if (author_set_p == NULL) {
-	err(199, __func__, "called with NULL author_set_p");
+	err(201, __func__, "called with NULL author_set_p");
 	not_reached();
     }
 
@@ -5390,20 +5402,20 @@ get_author_info(struct author **author_set_p)
 	    errno = 0;		/* pre-clear errno for errp() */
 	    ret = fprintf(stderr, "\nThe number of authors must be a number from 1 through %d;\nplease re-enter.\n", MAX_AUTHORS);
 	    if (ret <= 0) {
-		errp(200, __func__, "fprintf error #0 while printing author number range");
+		errp(202, __func__, "fprintf error #0 while printing author number range");
                 not_reached();
 	    }
 	    errno = 0;		/* pre-clear errno for errp() */
 	    ret = fprintf(stderr, "\nIf you happen to have more than %d authors, we ask that you pick\n", MAX_AUTHORS);
 	    if (ret <= 0) {
-		errp(201, __func__, "fprintf error #1 while printing author number range");
+		errp(203, __func__, "fprintf error #1 while printing author number range");
                 not_reached();
 	    }
 	    errno = 0;		/* pre-clear errno for errp() */
 	    ret = fprintf(stderr, "just %d authors and mention the remaining NUMBER of the authors in\nthe remarks file.\n",
                     MAX_AUTHORS);
 	    if (ret <= 0) {
-		errp(202, __func__, "fprintf error #2 while printing author number range");
+		errp(204, __func__, "fprintf error #2 while printing author number range");
                 not_reached();
 	    }
 	    author_count = -1;	/* invalidate input */
@@ -5431,7 +5443,7 @@ get_author_info(struct author **author_set_p)
     errno = 0;			/* pre-clear errno for errp() */
     author_set = (struct author *) calloc(sizeof(struct author) * (size_t)author_count, sizeof(*author_set));
     if (author_set == NULL) {
-	errp(203, __func__, "calloc a struct author array of length: %d failed", author_count);
+	errp(205, __func__, "calloc a struct author array of length: %d failed", author_count);
 	not_reached();
     }
 
@@ -5467,31 +5479,31 @@ get_author_info(struct author **author_set_p)
 	errno = 0;		/* pre-clear errno for errp() */
 	ret = puts(ISO_3166_1_CODE_URL0);
 	if (ret < 0) {
-	    errp(204, __func__, "puts error printing ISO 3166-1 URL0");
+	    errp(206, __func__, "puts error printing ISO 3166-1 URL0");
             not_reached();
 	}
 	errno = 0;		/* pre-clear errno for errp() */
 	ret = puts(ISO_3166_1_CODE_URL1);
 	if (ret < 0) {
-	    errp(205, __func__, "puts error printing ISO 3166-1 URL1");
+	    errp(207, __func__, "puts error printing ISO 3166-1 URL1");
             not_reached();
 	}
 	errno = 0;		/* pre-clear errno for errp() */
 	ret = puts(ISO_3166_1_CODE_URL2);
 	if (ret < 0) {
-	    errp(206, __func__, "puts error printing ISO 3166-1 URL2");
+	    errp(208, __func__, "puts error printing ISO 3166-1 URL2");
             not_reached();
 	}
 	errno = 0;		/* pre-clear errno for errp() */
 	ret = puts(ISO_3166_1_CODE_URL3);
 	if (ret < 0) {
-	    errp(207, __func__, "puts error printing ISO 3166-1 URL3");
+	    errp(209, __func__, "puts error printing ISO 3166-1 URL3");
             not_reached();
 	}
 	errno = 0;		/* pre-clear errno for errp() */
 	ret = puts(ISO_3166_1_CODE_URL4);
 	if (ret < 0) {
-	    errp(208, __func__, "puts error printing ISO 3166-1 URL4");
+	    errp(210, __func__, "puts error printing ISO 3166-1 URL4");
             not_reached();
 	}
 	para("",
@@ -5523,7 +5535,7 @@ get_author_info(struct author **author_set_p)
 	errno = 0;		/* pre-clear errno for errp() */
 	ret = printf("\nEnter information for author #%d\n\n", i);
 	if (ret <= 0) {
-	    errp(209, __func__, "printf error printing author number");
+	    errp(211, __func__, "printf error printing author number");
             not_reached();
 	}
 	author_set[i].author_num = i;
@@ -5577,7 +5589,7 @@ get_author_info(struct author **author_set_p)
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = fprintf(stderr, "\nSorry ( tm Canada :-) ), we limit names to %d characters\n\n", MAX_NAME_LEN);
 		if (ret <= 0) {
-		    errp(210, __func__, "fprintf error while reject name that is too long");
+		    errp(212, __func__, "fprintf error while reject name that is too long");
                     not_reached();
 		}
 		if (abort_on_warning) {
@@ -5606,7 +5618,7 @@ get_author_info(struct author **author_set_p)
 			errno = 0;		/* pre-clear errno for errp() */
 			ret = fprintf(stderr, "\nauthor #%d name duplicates previous author #%d name", i, j);
 			if (ret <= 0) {
-			    errp(211, __func__, "fprintf error while reject duplicate name");
+			    errp(213, __func__, "fprintf error while reject duplicate name");
                             not_reached();
 			}
 			if (abort_on_warning) {
@@ -5660,7 +5672,7 @@ get_author_info(struct author **author_set_p)
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = fprintf(stderr, "%s\n\n", ISO_3166_1_CODE_URL0);
 		if (ret <= 0) {
-		    errp(212, __func__, "fprintf while printing ISO 3166-1 CODE URL #0");
+		    errp(214, __func__, "fprintf while printing ISO 3166-1 CODE URL #0");
                     not_reached();
 		}
 		fpara(stderr,
@@ -5670,19 +5682,19 @@ get_author_info(struct author **author_set_p)
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = fprintf(stderr, "%s\n", ISO_3166_1_CODE_URL1);
 		if (ret <= 0) {
-		    errp(213, __func__, "fprintf while printing ISO 3166-1 CODE URL #1");
+		    errp(215, __func__, "fprintf while printing ISO 3166-1 CODE URL #1");
                     not_reached();
 		}
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = fprintf(stderr, "    %s\n", ISO_3166_1_CODE_URL2);
 		if (ret <= 0) {
-		    errp(214, __func__, "fprintf while printing ISO 3166-1 CODE URL #2");
+		    errp(216, __func__, "fprintf while printing ISO 3166-1 CODE URL #2");
                     not_reached();
 		}
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = fprintf(stderr, "    %s\n\n", ISO_3166_1_CODE_URL3);
 		if (ret <= 0) {
-		    errp(215, __func__, "fprintf while printing ISO 3166-1 CODE URL #3");
+		    errp(217, __func__, "fprintf while printing ISO 3166-1 CODE URL #3");
                     not_reached();
 		}
 		if (abort_on_warning) {
@@ -5732,7 +5744,7 @@ get_author_info(struct author **author_set_p)
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = fprintf(stderr, "    %s\n\n", ISO_3166_1_CODE_URL0);
 		if (ret <= 0) {
-		    errp(216, __func__, "fprintf when printing ISO 3166-1 CODE URL #0");
+		    errp(218, __func__, "fprintf when printing ISO 3166-1 CODE URL #0");
                     not_reached();
 		}
 		fpara(stderr,
@@ -5742,19 +5754,19 @@ get_author_info(struct author **author_set_p)
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = fprintf(stderr, "    %s\n", ISO_3166_1_CODE_URL1);
 		if (ret <= 0) {
-		    errp(217, __func__, "fprintf when printing ISO 3166-1 CODE URL #1");
+		    errp(219, __func__, "fprintf when printing ISO 3166-1 CODE URL #1");
                     not_reached();
 		}
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = fprintf(stderr, "    %s\n", ISO_3166_1_CODE_URL2);
 		if (ret <= 0) {
-		    errp(218, __func__, "fprintf when printing ISO 3166-1 CODE URL #2");
+		    errp(220, __func__, "fprintf when printing ISO 3166-1 CODE URL #2");
                     not_reached();
 		}
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = fprintf(stderr, "    %s\n\n", ISO_3166_1_CODE_URL3);
 		if (ret <= 0) {
-		    errp(219, __func__, "fprintf when printing ISO 3166-1 CODE URL #3");
+		    errp(221, __func__, "fprintf when printing ISO 3166-1 CODE URL #3");
                     not_reached();
 		}
 		if (abort_on_warning) {
@@ -5789,7 +5801,7 @@ get_author_info(struct author **author_set_p)
 		ret = printf("\nThe location/country code you entered is assigned to: %s (%s)\n",
 			     author_set[i].location_name, author_set[i].common_name);
 		if (ret <= 0) {
-		    errp(220, __func__, "fprintf location/country code assignment");
+		    errp(222, __func__, "fprintf location/country code assignment");
                     not_reached();
 		}
 		yorn = yes_or_no("\nIs that location/country code correct? [Yn]", true);
@@ -5844,7 +5856,7 @@ get_author_info(struct author **author_set_p)
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = fprintf(stderr, "\nSorry ( tm Canada :-) ), we limit email address to %d characters\n", MAX_EMAIL_LEN);
 		if (ret <= 0) {
-		    errp(221, __func__, "fprintf error while printing Email address length limit");
+		    errp(223, __func__, "fprintf error while printing Email address length limit");
                     not_reached();
 		}
 		fpara(stderr,
@@ -5903,7 +5915,7 @@ get_author_info(struct author **author_set_p)
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = fprintf(stderr, "\nSorry ( tm Canada :-) ), we limit URLs to %d characters.\n\n", MAX_URL_LEN);
 		if (ret <= 0) {
-		    errp(222, __func__, "fprintf error while printing URL length limit");
+		    errp(224, __func__, "fprintf error while printing URL length limit");
                     not_reached();
 		}
 		if (abort_on_warning) {
@@ -6000,7 +6012,7 @@ get_author_info(struct author **author_set_p)
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = fprintf(stderr, "\nSorry ( tm Canada :-) ), we limit URLs to %d characters\n\n", MAX_URL_LEN);
 		if (ret <= 0) {
-		    errp(223, __func__, "fprintf error while printing URL length limit");
+		    errp(225, __func__, "fprintf error while printing URL length limit");
                     not_reached();
 		}
 		if (abort_on_warning) {
@@ -6095,7 +6107,7 @@ get_author_info(struct author **author_set_p)
 		ret = fprintf(stderr, "\nSorry ( tm Canada :-) ), we limit Mastodon handles to %d "
 			"characters, starting with the @\n\n", MAX_MASTODON_LEN);
 		if (ret <= 0) {
-		    errp(224, __func__, "fprintf error while printing mastodon handle length limit");
+		    errp(226, __func__, "fprintf error while printing mastodon handle length limit");
                     not_reached();
 		}
 		if (abort_on_warning) {
@@ -6186,7 +6198,7 @@ get_author_info(struct author **author_set_p)
 			    "\nSorry ( tm Canada :-) ), we limit GitHub account names to %d characters after the 1st @.\n\n",
 			    MAX_GITHUB_LEN);
 		if (ret <= 0) {
-		    errp(225, __func__, "fprintf error while printing GitHub user length limit");
+		    errp(227, __func__, "fprintf error while printing GitHub user length limit");
                     not_reached();
 		}
 		if (abort_on_warning) {
@@ -6274,7 +6286,7 @@ get_author_info(struct author **author_set_p)
 		    fprintf(stderr, "\nSorry ( tm Canada :-) ), we limit affiliation names to %d characters\n\n",
 			    MAX_AFFILIATION_LEN);
 		if (ret <= 0) {
-		    errp(226, __func__, "fprintf error while printing affiliation length limit");
+		    errp(228, __func__, "fprintf error while printing affiliation length limit");
                     not_reached();
 		}
 		if (abort_on_warning) {
@@ -6351,7 +6363,7 @@ get_author_info(struct author **author_set_p)
 	     */
 	    def_handle = default_handle(author_set[i].name);
 	    if (def_handle == NULL) {
-		err(227, __func__, "default_handle() returned NULL!");
+		err(229, __func__, "default_handle() returned NULL!");
 		not_reached();
 	    }
 	    dbg(DBG_VHIGH, "default IOCCC author handle: <%s>", def_handle);
@@ -6359,7 +6371,7 @@ get_author_info(struct author **author_set_p)
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = printf("\nThe default IOCCC author handle for author #%d is:\n\n    %s\n\n", i, def_handle);
 		if (ret <= 0) {
-		    errp(228, __func__, "fprintf error while printing default IOCCC author handle");
+		    errp(230, __func__, "fprintf error while printing default IOCCC author handle");
                     not_reached();
 		}
 	    }
@@ -6422,7 +6434,7 @@ get_author_info(struct author **author_set_p)
 		errno = 0;		/* pre-clear errno for errp() */
 		ret = fprintf(stderr, "\nThe IOCCC author handle is limited to %d characters\n\n", MAX_HANDLE);
 		if (ret <= 0) {
-		    errp(229, __func__, "fprintf error while printing IOCCC author handle length limit");
+		    errp(231, __func__, "fprintf error while printing IOCCC author handle length limit");
                     not_reached();
 		}
 		if (abort_on_warning) {
@@ -6453,7 +6465,7 @@ get_author_info(struct author **author_set_p)
 			errno = 0;		/* pre-clear errno for errp() */
 			ret = fprintf(stderr, "\nauthor #%d author_handle duplicates previous author #%d author_handle", i, j);
 			if (ret <= 0) {
-			    errp(230, __func__, "fprintf error while printing duplicate author_handle error");
+			    errp(232, __func__, "fprintf error while printing duplicate author_handle error");
                             not_reached();
 			}
 			if (abort_on_warning) {
@@ -6501,7 +6513,7 @@ get_author_info(struct author **author_set_p)
 						      printf("IOCCC author handle was manually entered\n"))  <= 0 ||
 	    ((author_set[i].author_handle[0] == '\0') ? printf("IOCCC author handle\n\n") :
 						        printf("IOCCC author handle: %s\n\n", author_set[i].author_handle)) <= 0) {
-	    errp(231, __func__, "error while printing author #%d information\n", i);
+	    errp(233, __func__, "error while printing author #%d information\n", i);
 	    not_reached();
 	}
 	if (need_confirm) {
@@ -6555,7 +6567,7 @@ verify_submission_dir(char const *submission_dir, char const *ls)
      * firewall
      */
     if (submission_dir == NULL || ls == NULL) {
-	err(232, __func__, "called with NULL arg(s)");
+	err(234, __func__, "called with NULL arg(s)");
 	not_reached();
     }
 
@@ -6568,7 +6580,7 @@ verify_submission_dir(char const *submission_dir, char const *ls)
     errno = 0;		/* pre-clear errno for errp() */
     ret = printf("    %s\n", submission_dir);
     if (ret <= 0) {
-	errp(233, __func__, "printf error code: %d", ret);
+	errp(235, __func__, "printf error code: %d", ret);
         not_reached();
     }
     para("",
@@ -6578,7 +6590,7 @@ verify_submission_dir(char const *submission_dir, char const *ls)
     dbg(DBG_HIGH, "about to perform: cd -- %s && %s -lakR .", submission_dir, ls);
     exit_code = shell_cmd(__func__, false, true, "cd -- % && % -lakR .", submission_dir, ls);
     if (exit_code != 0) {
-	err(234, __func__, "cd -- %s && %s -lakR . failed with exit code: %d",
+	err(236, __func__, "cd -- %s && %s -lakR . failed with exit code: %d",
 			   submission_dir, ls, WEXITSTATUS(exit_code));
 	not_reached();
     }
@@ -6589,7 +6601,7 @@ verify_submission_dir(char const *submission_dir, char const *ls)
     dbg(DBG_HIGH, "about to popen: cd -- %s && %s -lakR .", submission_dir, ls);
     ls_stream = pipe_open(__func__, false, true, "cd -- % && % -lakR .", submission_dir, ls);
     if (ls_stream == NULL) {
-	err(235, __func__, "popen filed for: cd -- %s && %s -lakR .", submission_dir, ls);
+	err(237, __func__, "popen filed for: cd -- %s && %s -lakR .", submission_dir, ls);
 	not_reached();
     }
 
@@ -6621,7 +6633,7 @@ verify_submission_dir(char const *submission_dir, char const *ls)
      * no line was read at all
      */
     if (readline_len < 0 && i == 0) {
-	err(236, __func__, "EOF while reading output of ls: %s", ls);
+	err(238, __func__, "EOF while reading output of ls: %s", ls);
 	not_reached();
     }
 
@@ -6629,11 +6641,11 @@ verify_submission_dir(char const *submission_dir, char const *ls)
      * lines were read from ls but nothing correct was found
      */
     if (i == 0) {
-        err(237, __func__, "found no k-block line in ls output");
+        err(239, __func__, "found no k-block line in ls output");
         not_reached();
     }
     if (kdirsize <= 0) {
-	err(238, __func__, "ls k-block value: %d <= 0", kdirsize);
+	err(240, __func__, "ls k-block value: %d <= 0", kdirsize);
 	not_reached();
     }
     dbg(DBG_MED, "Directory %s size in kibibyte (1024 byte blocks): %d", submission_dir, kdirsize);
@@ -6712,7 +6724,7 @@ form_info(struct info *infop)
      * firewall
      */
     if (infop == NULL) {
-        err(239, __func__, "passed NULL infop");
+        err(241, __func__, "passed NULL infop");
         not_reached();
     }
 
@@ -6732,13 +6744,13 @@ form_info(struct info *infop)
     errno = 0;			/* pre-clear errno for errp() */
     ret = setenv("TZ", "UTC", 1);
     if (ret < 0) {
-	errp(240, __func__, "cannot set TZ=UTC");
+	errp(242, __func__, "cannot set TZ=UTC");
 	not_reached();
     }
     errno = 0;			/* pre-clear errno for errp() */
     timeptr = gmtime(&(infop->tstamp));
     if (timeptr == NULL) {
-	errp(241, __func__, "gmtime returned NULL");
+	errp(243, __func__, "gmtime returned NULL");
 	not_reached();
     }
 
@@ -6749,7 +6761,7 @@ form_info(struct info *infop)
     errno = 0;			/* pre-clear errno for errp() */
     infop->utctime = (char *)calloc(utctime_len + 1, sizeof(char)); /* + 1 for paranoia padding */
     if (infop->utctime == NULL) {
-	errp(242, __func__, "calloc of %zu bytes failed", utctime_len + 1);
+	errp(244, __func__, "calloc of %zu bytes failed", utctime_len + 1);
 	not_reached();
     }
 
@@ -6764,7 +6776,7 @@ form_info(struct info *infop)
     errno = 0;			/* pre-clear errno for errp() */
     strftime_ret = strftime(infop->utctime, utctime_len, "%a %b %d %H:%M:%S %Y UTC", timeptr);
     if (strftime_ret == 0) {
-	errp(243, __func__, "strftime returned 0");
+	errp(245, __func__, "strftime returned 0");
 	not_reached();
     }
     dbg(DBG_VHIGH, "infop->utctime: %s", infop->utctime);
@@ -6811,12 +6823,12 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
      * firewall
      */
     if (wstat == NULL || infop == NULL || authp == NULL || submission_dir == NULL || chksubmit == NULL) {
-        err(244, __func__, "called with NULL arg(s)");
+        err(246, __func__, "called with NULL arg(s)");
         not_reached();
     }
 
     if (wstat->file == NULL) {
-        err(245, __func__, "called with NULL file list");
+        err(247, __func__, "called with NULL file list");
         not_reached();
     }
 
@@ -6824,10 +6836,10 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
      * first write .auth.json
      */
     if (authp->author_count <= 0) {
-	err(246, __func__, "author_count %d <= 0", authp->author_count);
+	err(248, __func__, "author_count %d <= 0", authp->author_count);
 	not_reached();
     } else if (authp->author_count > MAX_AUTHORS) {
-	err(247, __func__, "author count %d > max authors %d", authp->author_count, MAX_AUTHORS);
+	err(249, __func__, "author count %d > max authors %d", authp->author_count, MAX_AUTHORS);
 	not_reached();
     }
 
@@ -6838,27 +6850,27 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
     errno = 0;			/* pre-clear errno for errp() */
     auth_path = (char *)calloc(auth_path_len + 1, sizeof(*auth_path));
     if (auth_path == NULL) {
-	errp(248, __func__, "calloc of %zu bytes failed", auth_path_len + 1);
+	errp(10, __func__, "calloc of %zu bytes failed", auth_path_len + 1);
 	not_reached();
     }
     errno = 0;			/* pre-clear errno for errp() */
     ret = snprintf(auth_path, auth_path_len, "%s/%s", submission_dir, AUTH_JSON_FILENAME);
     if (ret <= 0) {
-	errp(249, __func__, "snprintf #0 error: %d", ret);
+	errp(11, __func__, "snprintf #0 error: %d", ret);
 	not_reached();
     }
     dbg(DBG_HIGH, ".auth.json path: %s", auth_path);
     errno = 0;			/* pre-clear errno for errp() */
     auth_stream = fopen(auth_path, "w");
     if (auth_stream == NULL) {
-	errp(10, __func__, "failed to open for writing: %s", auth_path);
+	errp(12, __func__, "failed to open for writing: %s", auth_path);
 	not_reached();
     }
 
     errno = 0; /* pre-clear errno for errp() */
     fd = open(auth_path, O_WRONLY|O_CLOEXEC, S_IRWXU);
     if (fd < 0) {
-        err(11, __func__, "failed to obtain file descriptor for: %s", auth_path);
+        err(13, __func__, "failed to obtain file descriptor for: %s", auth_path);
         not_reached();
     }
 
@@ -6881,7 +6893,7 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
 	json_fprintf_value_bool(auth_stream, "    ", "test_mode", " : ", authp->test_mode, ",\n") &&
 	fprintf(auth_stream, "    \"authors\" : [\n") > 0;
     if (!ret) {
-	errp(12, __func__, "fprintf error writing leading part of authorship to %s", auth_path);
+	errp(14, __func__, "fprintf error writing leading part of authorship to %s", auth_path);
 	not_reached();
     }
 
@@ -6908,7 +6920,7 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
 	    json_fprintf_value_long(auth_stream, "            ", "author_number", " : ", ap->author_num, "\n") &&
 	    fprintf(auth_stream, "        }%s\n", (((i + 1) < authp->author_count) ? "," : "")) > 0;
 	if (ret == false) {
-	    errp(13, __func__, "fprintf error writing author %d info to %s", i, auth_path);
+	    errp(15, __func__, "fprintf error writing author %d info to %s", i, auth_path);
 	    not_reached();
 	}
     }
@@ -6924,7 +6936,7 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
 	json_fprintf_value_long(auth_stream, "    ", "min_timestamp", " : ", MIN_TIMESTAMP, "\n") &&
 	fprintf(auth_stream, "}\n") > 0;
     if (!ret) {
-	errp(14, __func__, "fprintf error writing trailing part of authorship to %s", auth_path);
+	errp(16, __func__, "fprintf error writing trailing part of authorship to %s", auth_path);
 	not_reached();
     }
 
@@ -6934,7 +6946,7 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
     errno = 0;			/* pre-clear errno for errp() */
     ret = fclose(auth_stream);
     if (ret < 0) {
-	errp(15, __func__, "fclose error");
+	errp(17, __func__, "fclose error");
 	not_reached();
     }
 
@@ -6944,7 +6956,7 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
     errno = 0;      /* pre-clear errno for errp() */
     ret = fchmod(fd, S_IRUSR | S_IRGRP | S_IROTH);
     if (ret != 0) {
-        err(16, __func__, "chmod(2) failed to set user, group and other read-only on %s", auth_path);
+        err(18, __func__, "chmod(2) failed to set user, group and other read-only on %s", auth_path);
         not_reached();
     }
 
@@ -6954,7 +6966,7 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
     errno = 0; /* pre-clear for errp() */
     ret = close(fd);
     if (ret < 0) {
-        errp(17, __func__, "close(fd) failed");
+        errp(19, __func__, "close(fd) failed");
         not_reached();
     }
 
@@ -6965,20 +6977,20 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
     errno = 0;			/* pre-clear errno for errp() */
     info_path = (char *)calloc(info_path_len + 1, sizeof(*info_path));
     if (info_path == NULL) {
-	errp(18, __func__, "calloc of %zu bytes failed", info_path_len + 1);
+	errp(20, __func__, "calloc of %zu bytes failed", info_path_len + 1);
 	not_reached();
     }
     errno = 0;			/* pre-clear errno for errp() */
     ret = snprintf(info_path, info_path_len, "%s/%s", submission_dir, INFO_JSON_FILENAME);
     if (ret <= 0) {
-	errp(19, __func__, "snprintf #0 error: %d", ret);
+	errp(21, __func__, "snprintf #0 error: %d", ret);
 	not_reached();
     }
     dbg(DBG_HIGH, ".info.json path: %s", info_path);
     errno = 0;			/* pre-clear errno for errp() */
     info_stream = fopen(info_path, "w");
     if (info_stream == NULL) {
-	errp(20, __func__, "failed to open for writing: %s", info_path);
+	errp(22, __func__, "failed to open for writing: %s", info_path);
 	not_reached();
     }
 
@@ -6988,7 +7000,7 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
     errno = 0; /* pre-clear errno for errp() */
     fd = open(info_path, O_WRONLY|O_CLOEXEC, S_IRWXU);
     if (fd < 0) {
-        errp(21, __func__, "failed to obtain file descriptor for: %s", info_path);
+        errp(23, __func__, "failed to obtain file descriptor for: %s", info_path);
         not_reached();
     }
 
@@ -7026,7 +7038,7 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
 	json_fprintf_value_bool(info_stream, "    ", "test_mode", " : ", infop->test_mode, ",\n") &&
 	fprintf(info_stream, "    \"manifest\" : [\n") > 0;
     if (!ret) {
-	errp(22, __func__, "fprintf error writing leading part of info to %s", info_path);
+	errp(24, __func__, "fprintf error writing leading part of info to %s", info_path);
 	not_reached();
     }
 
@@ -7055,13 +7067,13 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
 	 * firewall
 	 */
 	if (p == NULL) {
-	    err(23, __func__, "found NULL pointer in files list, element: %zu", j);
+	    err(25, __func__, "found NULL pointer in files list, element: %zu", j);
 	    not_reached();
 	} else if (p->fts_name == NULL) {
-	    err(24, __func__, "found NULL fts_name in files list, element: %zu", j);
+	    err(26, __func__, "found NULL fts_name in files list, element: %zu", j);
 	    not_reached();
 	} else if (p->orig_name == NULL) {
-	    err(25, __func__, "found NULL orig_name in files list, element: %zu", j);
+	    err(27, __func__, "found NULL orig_name in files list, element: %zu", j);
 	    not_reached();
 	}
 
@@ -7111,7 +7123,7 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
 	  json_fprintf_value_string(info_stream,  "            ", "auth_JSON", " : ", AUTH_JSON_FILENAME, "\n") &&
 			     fprintf(info_stream, "        },\n") > 0;
     if (!ret) {
-	errp(26, __func__, "fprintf error writing mandatory filename to %s", info_path);
+	errp(28, __func__, "fprintf error writing mandatory filename to %s", info_path);
 	not_reached();
     }
 
@@ -7131,7 +7143,7 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
 	      json_fprintf_value_string(info_stream, "            ", (char *)p->mark_ptr, " : ", p->orig_path, "\n") &&
 				fprintf(info_stream, "        }%s\n", ((j+1) < file_count) ?  "," : "") > 0;
 	if (!ret) {
-	    errp(27, __func__, "fprintf error writing extra filename[%zu] to %s", j, info_path);
+	    errp(29, __func__, "fprintf error writing extra filename[%zu] to %s", j, info_path);
 	    not_reached();
 	}
     }
@@ -7147,7 +7159,7 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
 	json_fprintf_value_long(info_stream, "    ", "min_timestamp", " : ", MIN_TIMESTAMP, "\n") &&
 	fprintf(info_stream, "}\n") > 0;
     if (!ret) {
-	errp(28, __func__, "fprintf error writing trailing part of info to %s", info_path);
+	errp(30, __func__, "fprintf error writing trailing part of info to %s", info_path);
 	not_reached();
     }
 
@@ -7157,7 +7169,7 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
     errno = 0;			/* pre-clear errno for errp() */
     ret = fclose(info_stream);
     if (ret < 0) {
-	errp(29, __func__, "fclose error");
+	errp(31, __func__, "fclose error");
 	not_reached();
     }
 
@@ -7167,7 +7179,7 @@ write_json_files(struct walk_stat *wstat, struct auth *authp, struct info *infop
     errno = 0;      /* pre-clear errno for errp() */
     ret = fchmod(fd, S_IRUSR | S_IRGRP | S_IROTH);
     if (ret != 0) {
-        err(30, __func__, "chmod(2) failed to set user, group and other read-only on %s", info_path);
+        err(32, __func__, "chmod(2) failed to set user, group and other read-only on %s", info_path);
         not_reached();
     }
 
@@ -7220,19 +7232,19 @@ form_auth(struct auth *authp, struct info *infop, int author_count, struct autho
      * firewall
      */
     if (authp == NULL || infop == NULL || authorp == NULL) {
-	err(31, __func__, "called with NULL arg(s)");
+	err(33, __func__, "called with NULL arg(s)");
 	not_reached();
     }
     if (infop->ioccc_id == NULL) {
-	err(32, __func__, "infop->ioccc_id is NULL");
+	err(34, __func__, "infop->ioccc_id is NULL");
 	not_reached();
     }
     if (infop->tarball == NULL) {
-	err(33, __func__, "infop->tarball is NULL");
+	err(35, __func__, "infop->tarball is NULL");
 	not_reached();
     }
     if (infop->utctime == NULL) {
-	err(34, __func__, "infop->utctime is NULL");
+	err(36, __func__, "infop->utctime is NULL");
 	not_reached();
     }
     memset(authp, 0, sizeof(*authp));
@@ -7256,14 +7268,14 @@ form_auth(struct auth *authp, struct info *infop, int author_count, struct autho
     errno = 0;			/* pre-clear errno for errp() */
     authp->ioccc_id = strdup(infop->ioccc_id);
     if (authp->ioccc_id == NULL) {
-	errp(35, __func__, "strdup() ioccc_id path %s failed", infop->ioccc_id);
+	errp(37, __func__, "strdup() ioccc_id path %s failed", infop->ioccc_id);
 	not_reached();
     }
     authp->submit_slot = infop->submit_slot;
     errno = 0;			/* pre-clear errno for errp() */
     authp->tarball = strdup(infop->tarball);
     if (authp->tarball == NULL) {
-	errp(36, __func__, "strdup() tarball path %s failed", infop->tarball);
+	errp(38, __func__, "strdup() tarball path %s failed", infop->tarball);
 	not_reached();
     }
     /* copy over test or non-test mode */
@@ -7285,7 +7297,7 @@ form_auth(struct auth *authp, struct info *infop, int author_count, struct autho
     errno = 0;			/* pre-clear errno for errp() */
     authp->utctime = strdup(infop->utctime);
     if (authp->utctime == NULL) {
-	errp(37, __func__, "strdup() utctime path %s failed", infop->utctime);
+	errp(39, __func__, "strdup() utctime path %s failed", infop->utctime);
 	not_reached();
     }
     return;
@@ -7327,7 +7339,7 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
      */
     if (workdir == NULL || submission_dir == NULL || tarball_path == NULL || tar == NULL || ls == NULL ||
         txzchk == NULL || fnamchk == NULL) {
-	err(38, __func__, "called with NULL arg(s)");
+	err(40, __func__, "called with NULL arg(s)");
 	not_reached();
     }
 
@@ -7343,7 +7355,7 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
     errno = 0;			/* pre-clear errno for errp() */
     cwd = open(".", O_RDONLY|O_DIRECTORY|O_CLOEXEC);
     if (cwd < 0) {
-	errp(39, __func__, "cannot open .");
+	errp(41, __func__, "cannot open .");
 	not_reached();
     }
 
@@ -7353,7 +7365,7 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
     errno = 0;			/* pre-clear errno for errp() */
     ret = chdir(workdir);
     if (ret < 0) {
-	errp(40, __func__, "cannot cd %s", workdir);
+	errp(42, __func__, "cannot cd %s", workdir);
 	not_reached();
     }
 
@@ -7381,7 +7393,7 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
     exit_code = shell_cmd(__func__, false, true, "tar --format=v7 -cJf % -- %",
 				    basename_tarball_path, basename_submission_dir);
     if (exit_code != 0) {
-	err(41, __func__, "%s --format=v7 -cJf %s -- %s failed with exit code: %d",
+	err(43, __func__, "%s --format=v7 -cJf %s -- %s failed with exit code: %d",
 			   tar, basename_tarball_path, basename_submission_dir, WEXITSTATUS(exit_code));
 	not_reached();
     }
@@ -7392,7 +7404,7 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
     errno = 0;			/* pre-clear errno for errp() */
     ret = stat(basename_tarball_path, &buf);
     if (ret != 0) {
-	errp(42, __func__, "stat of the compressed tarball failed: %s", basename_tarball_path);
+	errp(44, __func__, "stat of the compressed tarball failed: %s", basename_tarball_path);
 	not_reached();
     }
     if (buf.st_size > MAX_TARBALL_LEN) {
@@ -7401,7 +7413,7 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
 	      "The compressed tarball exceeds the maximum allowed size, sorry.",
 	      "",
 	      NULL);
-	err(43, __func__, "The compressed tarball: %s size: %lld > %d",
+	err(45, __func__, "The compressed tarball: %s size: %lld > %d",
 		 basename_tarball_path, (long long)buf.st_size, MAX_TARBALL_LEN);
 	not_reached();
     }
@@ -7412,13 +7424,13 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
     errno = 0;			/* pre-clear errno for errp() */
     ret = fchdir(cwd);
     if (ret < 0) {
-	errp(44, __func__, "cannot fchdir to the previous current directory");
+	errp(46, __func__, "cannot fchdir to the previous current directory");
 	not_reached();
     }
     errno = 0;			/* pre-clear errno for errp() */
     ret = close(cwd);
     if (ret < 0) {
-	errp(45, __func__, "close of previous current directory failed");
+	errp(47, __func__, "close of previous current directory failed");
 	not_reached();
     }
 
@@ -7439,10 +7451,10 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
         }
         if (exit_code != 0) {
             if (test_mode) {
-                err(46, __func__, "%s -x -e -f %ju -w -v 1 -F %s -- %s/../%s failed with exit code: %d",
+                err(48, __func__, "%s -x -e -f %ju -w -v 1 -F %s -- %s/../%s failed with exit code: %d",
                                txzchk, feathery, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
             } else {
-                err(47, __func__, "%s -e -f %ju -w -v 1 -F %s -- %s/../%s failed with exit code: %d",
+                err(49, __func__, "%s -e -f %ju -w -v 1 -F %s -- %s/../%s failed with exit code: %d",
                                txzchk, feathery, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
             }
             not_reached();
@@ -7462,10 +7474,10 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
         }
         if (exit_code != 0) {
             if (test_mode) {
-                err(48, __func__, "%s -x -w -v 1 -F %s -- %s/../%s failed with exit code: %d",
+                err(50, __func__, "%s -x -w -v 1 -F %s -- %s/../%s failed with exit code: %d",
                    txzchk, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
             } else {
-                err(49, __func__, "%s -w -v 1 -F %s -- %s/../%s failed with exit code: %d",
+                err(51, __func__, "%s -w -v 1 -F %s -- %s/../%s failed with exit code: %d",
                    txzchk, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
             }
             not_reached();
@@ -7515,13 +7527,13 @@ remind_user(char const *workdir, char const *submission_dir, char const *tar, ch
      * firewall
      */
     if (workdir == NULL || submission_dir == NULL || tar == NULL || tarball_path == NULL) {
-	err(50, __func__, "called with NULL arg(s)");
+	err(52, __func__, "called with NULL arg(s)");
 	not_reached();
     }
 
     submission_dir_esc = cmdprintf("%", submission_dir);
     if (submission_dir_esc == NULL) {
-	err(51, __func__, "failed to cmdprintf: submission_dir");
+	err(53, __func__, "failed to cmdprintf: submission_dir");
 	not_reached();
     }
 
@@ -7534,14 +7546,14 @@ remind_user(char const *workdir, char const *submission_dir, char const *tar, ch
 	 NULL);
     ret = printf("    rm -rf %s%s\n", submission_dir[0] == '-' ? "-- " : "", submission_dir_esc);
     if (ret <= 0) {
-	errp(52, __func__, "printf #0 error");
+	errp(54, __func__, "printf #0 error");
 	not_reached();
     }
     free(submission_dir_esc);
 
     workdir_esc = cmdprintf("%", workdir);
     if (workdir_esc == NULL) {
-	err(53, __func__, "failed to cmdprintf: workdir");
+	err(55, __func__, "failed to cmdprintf: workdir");
 	not_reached();
     }
 
@@ -7552,7 +7564,7 @@ remind_user(char const *workdir, char const *submission_dir, char const *tar, ch
 	 NULL);
     ret = printf("    %s -Jtvf %s%s/%s\n", tar, workdir[0] == '-' ? "./" : "", workdir_esc, tarball_path);
     if (ret <= 0) {
-	errp(54, __func__, "printf #2 error");
+	errp(56, __func__, "printf #2 error");
 	not_reached();
     }
     free(workdir_esc);
@@ -7624,7 +7636,7 @@ show_registration_url(void)
     errno = 0;		/* pre-clear errno for errp() */
     ret = printf("    %s\n", IOCCC_REGISTER_URL);
     if (ret <= 0) {
-	errp(55, __func__, "printf error printing IOCCC_REGISTER_URL");
+	errp(57, __func__, "printf error printing IOCCC_REGISTER_URL");
 	not_reached();
     }
     para("",
@@ -7634,7 +7646,7 @@ show_registration_url(void)
     errno = 0;		/* pre-clear errno for errp() */
     ret = printf("    %s\n", IOCCC_REGISTER_FAQ_URL);
     if (ret <= 0) {
-	errp(56, __func__, "printf error printing IOCCC register FAQ URL");
+	errp(58, __func__, "printf error printing IOCCC register FAQ URL");
 	not_reached();
     }
     para("",
@@ -7644,7 +7656,7 @@ show_registration_url(void)
     errno = 0;		/* pre-clear errno for errp() */
     ret = printf("    %s\n    %s\n    %s\n", IOCCC_REGISTER_INFO_URL, IOCCC_PW_CHANGE_INFO_URL, IOCCC_SUBMIT_INFO_URL);
     if (ret <= 0) {
-	errp(57, __func__, "printf error printing IOCCC_REGISTER_INFO_URL, IOCCC_PW_CHANGE_INFO_URL and IOCCC_SUBMIT_INFO_URL");
+	errp(59, __func__, "printf error printing IOCCC_REGISTER_INFO_URL, IOCCC_PW_CHANGE_INFO_URL and IOCCC_SUBMIT_INFO_URL");
 	not_reached();
     }
 
@@ -7656,7 +7668,7 @@ show_registration_url(void)
     errno = 0;      /* pre-clear errno for errp() */
     ret = printf("    %s\n", IOCCC_STATUS_URL);
     if (ret < 0) {
-	errp(58, __func__, "printf error printing IOCCC status URL");
+	errp(60, __func__, "printf error printing IOCCC status URL");
 	not_reached();
     }
     return;
@@ -7694,7 +7706,7 @@ show_submit_url(char const *workdir, char const *tarball_path, unsigned int slot
 		 "after you have registered, you must upload into slot %u:\n\n\t%s/%s\n", slot_number,
 		 workdir, tarball_path);
     if (ret <= 0) {
-	errp(59, __func__, "printf error printing tarball path and slot number");
+	errp(61, __func__, "printf error printing tarball path and slot number");
 	not_reached();
     }
     para("",
@@ -7704,7 +7716,7 @@ show_submit_url(char const *workdir, char const *tarball_path, unsigned int slot
     /**/
     ret = printf("    %s\n", IOCCC_SUBMIT_URL);
     if (ret < 0) {
-	errp(60, __func__, "printf error printing IOCCC submit URL");
+	errp(62, __func__, "printf error printing IOCCC submit URL");
 	not_reached();
     }
     /**/
@@ -7715,7 +7727,7 @@ show_submit_url(char const *workdir, char const *tarball_path, unsigned int slot
 
      ret = printf("    %s\n", IOCCC_ENTER_FAQ_URL);
     if (ret < 0) {
-	errp(61, __func__, "printf error printing IOCCC enter FAQ URL");
+	errp(63, __func__, "printf error printing IOCCC enter FAQ URL");
 	not_reached();
     }
     return;
@@ -7859,7 +7871,7 @@ read_ignore(char const *ignore, struct walk_stat *wstat)
         not_reached();
     }
     if (wstat == NULL) {
-        err(62, __func__, "wstat is NULL");
+        err(64, __func__, "wstat is NULL");
         not_reached();
     }
 
