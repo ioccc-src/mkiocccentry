@@ -20,9 +20,12 @@ Fix issue #1448 - illegal option `-E` in mkiocccentry.
 Lock in minimum versions of critical version numbers for **IOCCC30**
 so that existing users as well as submissions remain valid.
 
+Fix (critical) issue #1451 - malformed .auth.json causes out-of-bounds
+memory access.
+
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.2 2026-12-09"`.
 Changed `MIN_MKIOCCCENTRY_VERSION` to `"2.5.1 2026-11-18"`.
-Changed `SOUP_VERSION` to `"2.4.6 2026-12-09"`.
+Changed `SOUP_VERSION` to `"2.4.7 2026-12-09"`.
 
 
 ## Release 2.12.15 2026-12-07
