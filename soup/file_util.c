@@ -1745,7 +1745,7 @@ copyfile(char const *src, char const *dest, bool copy_mode, mode_t mode)
     }
 
     /*
-     * close descriptor
+     * close file descriptors
      */
     errno = 0; /* pre-clear for errp() */
     ret = close(outfd);
@@ -1753,6 +1753,14 @@ copyfile(char const *src, char const *dest, bool copy_mode, mode_t mode)
         errp(60, __func__, "close(outfd) failed: %s", strerror(errno));
         not_reached();
     }
+
+    errno = 0; /* pre-clear for errp() */
+    ret = close(infd);
+    if (ret < 0) {
+        errp(61, __func__, "close(infd) failed: %s", strerror(errno));
+        not_reached();
+    }
+
     return outbytes;
 }
 
@@ -1801,7 +1809,7 @@ touch(char const *path, mode_t mode)
     errno = 0; /* pre-clear errno for errp() */
     fd = open(path, O_CREAT | O_WRONLY, mode);
     if (fd < 0) {
-        errp(61, __func__, "failed to create file: %s", path);
+        errp(62, __func__, "failed to create file: %s", path);
         not_reached();
     }
 
@@ -1812,7 +1820,7 @@ touch(char const *path, mode_t mode)
      */
     errno = 0; /* pre-clear errno for errp() */
     if (close(fd) != 0) {
-        errp(62, __func__, "failed to close newly created file: %s", path);
+        errp(63, __func__, "failed to close newly created file: %s", path);
         not_reached();
     }
     return;
@@ -1862,7 +1870,7 @@ touchat(char const *path, mode_t mode, char const *dir, int dirfd)
     errno = 0;                  /* pre-clear errno for errp() */
     cwd = open(".", O_RDONLY|O_DIRECTORY|O_CLOEXEC);
     if (cwd < 0) {
-        errp(63, __func__, "cannot open .");
+        errp(64, __func__, "cannot open .");
         not_reached();
     }
 
@@ -1872,18 +1880,18 @@ touchat(char const *path, mode_t mode, char const *dir, int dirfd)
             if (dirfd >= 0) {
                 errno = 0; /* pre-clear errno for errp() */
                 if (fchdir(dirfd) != 0) {
-                    errp(64, __func__, "both chdir(2) and fchdir(2) failed");
+                    errp(65, __func__, "both chdir(2) and fchdir(2) failed");
                     not_reached();
                 }
             } else {
-                errp(65, __func__, "chdir(2) failed");
+                errp(66, __func__, "chdir(2) failed");
                 not_reached();
             }
         }
     } else if (dirfd >= 0) {
         errno = 0; /* pre-clear errno for errp() */
         if (fchdir(dirfd) != 0) {
-            errp(66, __func__, "fchdir(2) failed");
+            errp(67, __func__, "fchdir(2) failed");
             not_reached();
         }
     }
@@ -1901,7 +1909,7 @@ touchat(char const *path, mode_t mode, char const *dir, int dirfd)
      */
     errno = 0; /* pre-clear errno for errp() */
     if (fchdir(cwd) != 0) {
-        errp(67, __func__, "failed to fchdir(2) back to original directory");
+        errp(68, __func__, "failed to fchdir(2) back to original directory");
         not_reached();
     }
 
@@ -1910,7 +1918,7 @@ touchat(char const *path, mode_t mode, char const *dir, int dirfd)
      */
     errno = 0; /* pre-clear errno for errp() */
     if (close(cwd) != 0) {
-        errp(68, __func__, "failed to close(cwd)");
+        errp(69, __func__, "failed to close(cwd)");
         not_reached();
     }
     return;
@@ -1953,20 +1961,20 @@ mkdirs(int dirfd, const char *str, mode_t mode)
      * firewall
      */
     if (str == NULL) {
-        err(69, __func__, "str (path) is NULL");
+        err(70, __func__, "str (path) is NULL");
         not_reached();
     }
 
     len = strlen(str);
     if (len <= 0) {
-        err(70, __func__, "str (path) is empty");
+        err(71, __func__, "str (path) is empty");
         not_reached();
     }
 
     errno = 0; /* pre-clear errno for errp() */
     dup = strdup(str);
     if (dup == NULL) {
-        errp(71, __func__, "duplicating \"%s\" failed", str);
+        errp(72, __func__, "duplicating \"%s\" failed", str);
         not_reached();
     }
 
@@ -1979,7 +1987,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
     errno = 0;                  /* pre-clear errno for errp() */
     cwd = open(".", O_RDONLY|O_DIRECTORY|O_CLOEXEC);
     if (cwd < 0) {
-        errp(72, __func__, "cannot open .");
+        errp(73, __func__, "cannot open .");
         not_reached();
     }
 
@@ -1995,7 +2003,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
      */
     errno = 0; /* pre-clear errno for errp() */
     if (fchdir(dirfd) != 0) {
-        errp(73, __func__, "failed to change to parent directory");
+        errp(74, __func__, "failed to change to parent directory");
         not_reached();
     }
 
@@ -2010,7 +2018,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
         errno = 0; /* pre-clear errno for errp() */
         if (mkdir(dup, 0) != 0) {
             if (errno != EEXIST) {
-                errp(74, __func__, "mkdir() of %s failed with: %s", dup, strerror(errno));
+                errp(75, __func__, "mkdir() of %s failed with: %s", dup, strerror(errno));
                 not_reached();
             } else {
                 /*
@@ -2018,7 +2026,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
                  */
                 errno = 0; /* pre-clear errno for errp */
                 if (chmod(dup, mode) != 0) {
-                    errp(75, __func__, "chmod(\"%s\", %o) failed", dup, mode);
+                    errp(76, __func__, "chmod(\"%s\", %o) failed", dup, mode);
                     not_reached();
                 } else {
                     dbg(DBG_HIGH, "set modes %o on %s", mode, dup);
@@ -2031,7 +2039,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
              */
             errno = 0; /* pre-clear errno for errp */
             if (chmod(dup, mode) != 0) {
-                errp(76, __func__, "chmod(\"%s\", %o) failed", dup, mode);
+                errp(77, __func__, "chmod(\"%s\", %o) failed", dup, mode);
                 not_reached();
             } else {
                 dbg(DBG_HIGH, "set modes %o on %s", mode, dup);
@@ -2048,7 +2056,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
         errno = 0; /* pre-clear errno for errp() */
         if (mkdir(p, 0) != 0) {
             if (errno != EEXIST) {
-                errp(77, __func__, "mkdir() of %s failed with: %s", p, strerror(errno));
+                errp(78, __func__, "mkdir() of %s failed with: %s", p, strerror(errno));
                 not_reached();
             } else {
                 /*
@@ -2056,7 +2064,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
                  */
                 errno = 0; /* pre-clear errno for errp */
                 if (chmod(dup, mode) != 0) {
-                    errp(78, __func__, "chmod(\"%s\", %o) failed", dup, mode);
+                    errp(79, __func__, "chmod(\"%s\", %o) failed", dup, mode);
                     not_reached();
                 } else {
                     dbg(DBG_HIGH, "set mode %o on %s", mode, dup);
@@ -2069,7 +2077,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
              */
             errno = 0; /* pre-clear errno for errp */
             if (chmod(dup, mode) != 0) {
-                errp(79, __func__, "chmod(\"%s\", %o) failed", dup, mode);
+                errp(80, __func__, "chmod(\"%s\", %o) failed", dup, mode);
                 not_reached();
             } else {
                 dbg(DBG_HIGH, "set mode %o on %s", mode, dup);
@@ -2081,7 +2089,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
          */
         errno = 0; /* pre-clear errno for errp() */
         if (chdir(p) != 0) {
-            errp(80, __func__, "failed to change to %s", p);
+            errp(81, __func__, "failed to change to %s", p);
             not_reached();
         }
 
@@ -2092,7 +2100,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
             errno = 0; /* pre-clear errno for errp() */
             if (mkdir(p, 0) != 0) {
                 if (errno != EEXIST) {
-                    errp(81, __func__, "mkdir() of %s failed with: %s", p, strerror(errno));
+                    errp(82, __func__, "mkdir() of %s failed with: %s", p, strerror(errno));
                     not_reached();
                 } else {
                     /*
@@ -2100,7 +2108,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
                      */
                     errno = 0; /* pre-clear errno for errp */
                     if (chmod(p, mode) != 0) {
-                        errp(82, __func__, "chmod(\"%s\", %o) failed", p, mode);
+                        errp(83, __func__, "chmod(\"%s\", %o) failed", p, mode);
                         not_reached();
                     } else {
                         dbg(DBG_HIGH, "set mode %o on %s", mode, p);
@@ -2112,7 +2120,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
                  */
                 errno = 0; /* pre-clear errno for errp */
                 if (chmod(p, mode) != 0) {
-                    errp(83, __func__, "chmod(\"%s\", %o) failed", p, mode);
+                    errp(84, __func__, "chmod(\"%s\", %o) failed", p, mode);
                     not_reached();
                 } else {
                     dbg(DBG_HIGH, "set mode %o on %s", mode, p);
@@ -2121,7 +2129,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
             errno = 0; /* pre-clear errno for errp() */
             dir = chdir(p);
             if (dir < 0) {
-                errp(84, __func__, "failed to open directory %s", p);
+                errp(85, __func__, "failed to open directory %s", p);
                 not_reached();
             }
         }
@@ -2132,7 +2140,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
      */
     errno = 0; /* pre-clear errno for errp() */
     if (fchdir(cwd) != 0) {
-        errp(85, __func__, "failed to change back to previous directory");
+        errp(86, __func__, "failed to change back to previous directory");
         not_reached();
     }
 
@@ -2141,7 +2149,7 @@ mkdirs(int dirfd, const char *str, mode_t mode)
      */
     errno = 0; /* pre-clear errno for errp() */
     if (close(cwd) != 0) {
-        errp(86, __func__, "failed to close(cwd): %s", strerror(errno));
+        errp(87, __func__, "failed to close(cwd): %s", strerror(errno));
         not_reached();
     }
     return 0;
@@ -2172,7 +2180,7 @@ calloc_path(char const *dirname, char const *filename)
      * firewall
      */
     if (filename == NULL) {
-	err(87, __func__, "filename is NULL");
+	err(88, __func__, "filename is NULL");
 	not_reached();
     }
 
@@ -2188,7 +2196,7 @@ calloc_path(char const *dirname, char const *filename)
 	errno = 0;		/* pre-clear errno for errp() */
 	buf = strdup(filename);
 	if (buf == NULL) {
-	    errp(88, __func__, "strdup of filename failed: %s", filename);
+	    errp(89, __func__, "strdup of filename failed: %s", filename);
 	    not_reached();
 	}
 
@@ -2205,7 +2213,7 @@ calloc_path(char const *dirname, char const *filename)
 	buf = calloc(len+2, sizeof(*buf));	/* + 1 for paranoia padding */
 	errno = 0;		/* pre-clear errno for errp() */
 	if (buf == NULL) {
-	    errp(89, __func__, "calloc of %zu bytes failed", len);
+	    errp(90, __func__, "calloc of %zu bytes failed", len);
 	    not_reached();
 	}
 
@@ -2225,7 +2233,7 @@ calloc_path(char const *dirname, char const *filename)
 	errno = 0;		/* pre-clear errno for errp() */
 	ret = snprintf(buf, len, "%s/%s", dirname, filename);
 	if (ret < 0) {
-	    errp(90, __func__, "snprintf returned: %d < 0", ret);
+	    errp(91, __func__, "snprintf returned: %d < 0", ret);
 	    not_reached();
 	}
     }
@@ -2234,7 +2242,7 @@ calloc_path(char const *dirname, char const *filename)
      * return calloc path
      */
     if (buf == NULL) {
-	errp(91, __func__, "function attempted to return NULL");
+	errp(92, __func__, "function attempted to return NULL");
 	not_reached();
     }
     return buf;
@@ -2302,7 +2310,7 @@ chdir_save_cwd(char const *newdir)
      * firewall
      */
     if (newdir == NULL) {
-	err(92, __func__, "newdir is NULL");
+	err(93, __func__, "newdir is NULL");
 	not_reached();
     }
 
@@ -2312,7 +2320,7 @@ chdir_save_cwd(char const *newdir)
     errno = 0;	    /* pre-clear errno for errp() */
     cwd = open(".", O_RDONLY|O_DIRECTORY|O_CLOEXEC);
     if (cwd < 0) {
-        errp(93, __func__, "cannot open .");
+        errp(94, __func__, "cannot open .");
         not_reached();
     }
 
@@ -2321,7 +2329,7 @@ chdir_save_cwd(char const *newdir)
      */
     errno = 0; /* pre-clear errno for errp() */
     if (chdir(newdir) != 0) {
-        errp(94, __func__, "cannot chdir to: %s", newdir);
+        errp(95, __func__, "cannot chdir to: %s", newdir);
         not_reached();
     }
 
@@ -2353,7 +2361,7 @@ restore_cwd(int prev_cwd)
     errno = 0;          /* pre-clear errno for errp() */
     ret = fchdir(prev_cwd);
     if (ret < 0) {
-        errp(95, __func__, "unable to fchdir(prev_cwd)");
+        errp(96, __func__, "unable to fchdir(prev_cwd)");
         not_reached();
     }
 
@@ -2362,7 +2370,7 @@ restore_cwd(int prev_cwd)
      */
     errno = 0;          /* pre-clear errno for errp() */
     if (close(prev_cwd) < 0) {
-        errp(96, __func__, "unable close descriptor");
+        errp(97, __func__, "unable close descriptor");
         not_reached();
     }
     return;
