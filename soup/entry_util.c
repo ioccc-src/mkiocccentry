@@ -1979,10 +1979,10 @@ object2manifest(struct json *node, unsigned int depth, struct json_sem *sem,
      * verify that the total number of shell scripts and extra files is not >
      * the MAX_EXTRA_FILE_COUNT
      */
-    if (man.count_shell_script + man.count_shell_script > MAX_EXTRA_FILE_COUNT) {
+    if (man.count_extra_file + man.count_shell_script > MAX_EXTRA_FILE_COUNT) {
 	if (val_err != NULL) {
 	    *val_err = werr_sem_val(154, node, depth+2, sem, __func__,
-                "manifest: man.count_extra_file %jd + man.count_shell_script %jd: %jd must be >=0 and < %d",
+                "manifest: man.count_extra_file %jd + man.count_shell_script %jd: %jd must be >=0 and <= %d",
                 man.count_extra_file, man.count_shell_script, man.count_extra_file+man.count_shell_script,
                 MAX_EXTRA_FILE_COUNT);
 	}
