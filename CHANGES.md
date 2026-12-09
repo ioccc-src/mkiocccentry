@@ -27,9 +27,15 @@ Clarified the meaning of `IOCCC_YEAR` in `soup/limit_ioccc.h`.
 The value of `IOCCC_YEAR` for **IOCCC30**, 2026, did not change,
 only the comments above it were clarified.
 
+Fixed argument parsing of of `-q` argument to `iocccsize(1)`.
+The use of `iocccsize -q` was not normally needed the toolkit.
+This `iocccsize(1)` update is backward compatible with version
+that was released when **IOCCC30** opened.
+
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.2 2026-12-09"`.
 Changed `MIN_MKIOCCCENTRY_VERSION` to `"2.5.1 2026-11-18"`.
 Changed `SOUP_VERSION` to `"2.4.7 2026-12-09"`.
+Changed `IOCCCSIZE_VERSION` to "29.1.1 2026-12-09"`.
 
 
 ## Release 2.12.15 2026-12-07

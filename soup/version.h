@@ -95,7 +95,7 @@
 /*
  * official iocccsize version
  */
-#define IOCCCSIZE_VERSION "29.1.0 2025-11-18"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define IOCCCSIZE_VERSION "29.1.1 2026-12-09"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_IOCCCSIZE_VERSION IOCCCSIZE_VERSION
 #else
