@@ -149,7 +149,7 @@ main(int argc, char **argv)
 	set_ioccc_locale();
 #endif /* MKIOCCCENTRY_USE */
 
-	while ((ch = getopt(argc, argv, "6ihv:aV")) != -1) {
+	while ((ch = getopt(argc, argv, "6ihv:aVq")) != -1) {
 		switch (ch) {
 		case 'i': /* ignored for backward compatibility */
 			break;
