@@ -126,7 +126,7 @@
 
 
 /*
- * IOCCC contest name
+ * The contest name
  *
  * use format: IOCCC[0-9][0-9] or IOCCCMOCK
  */
@@ -134,10 +134,14 @@
 
 
 /*
- * The year that IOCCC_CONTEST closes
+ * The year that the current IOCCC opens
  *
- * NOTE: If the contest spans the new year, then the year
- *	 that IOCCC_CONTEST opens may be different.
+ * NOTE: The IOCCC_CONTEST is NOT the current year!
+ *	 The IOCCC_CONTEST value is the calendar year in which the contest opened.
+ *
+ * NOTE: Winning entries for the current IOCCC will be released under:
+ *
+ *	    https://www/ioccc/org/IOCCC_YEAR
  */
 #define IOCCC_YEAR (2026)
 

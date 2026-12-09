@@ -23,6 +23,10 @@ so that existing users as well as submissions remain valid.
 Fix (critical) issue #1451 - malformed .auth.json causes out-of-bounds
 memory access.
 
+Clarified the meaning of `IOCCC_YEAR` in `soup/limit_ioccc.h`.
+The value of `IOCCC_YEAR` for **IOCCC30**, 2026, did not change,
+only the comments above it were clarified.
+
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.2 2026-12-09"`.
 Changed `MIN_MKIOCCCENTRY_VERSION` to `"2.5.1 2026-11-18"`.
 Changed `SOUP_VERSION` to `"2.4.7 2026-12-09"`.
