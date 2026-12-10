@@ -2933,7 +2933,7 @@ test_authors(int author_count, struct author const *authorp)
 	    return false;
 	} else if (author_num >= author_count) {
 	    json_dbg(JSON_DBG_MED, __func__,
-		     "invalid: number[%d] number: %d >= author_count: %d", i, author_num, author_count);
+		     "invalid: author[%d] number: %d >= author_count: %d", i, author_num, author_count);
 	    /* free array of author numbers */
 	    if (author_nums != NULL) {
 		free(author_nums);

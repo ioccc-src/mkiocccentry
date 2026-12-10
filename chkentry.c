@@ -729,11 +729,11 @@ chk_json(FILE *err, char const *submission_dir, char const *filename, struct jso
 	    fwarn(err, __func__, "left count_err as NULL for JSON file: %s", filename);
 
 	    /* free storage */
-	    if (val_err == NULL) {
+	    if (val_err != NULL) {
 		free_count_err(val_err);
 		val_err = NULL;
 	    }
-	    if (tree == NULL) {
+	    if (tree != NULL) {
 		json_tree_free(tree, JSON_DEFAULT_MAX_DEPTH);
 		tree = NULL;
 	    }

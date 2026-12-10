@@ -1,6 +1,26 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
+## Release 2.12.17 2026-12-10
+
+**IMPORTANT NOTE**:
+
+While you are **NOT** required to use this release in order to submit to
+**IOCCC30**, we do **RECOMMEND** that you use and install this release of the
+mkiocccentry toolkit.
+
+Fix issue #1462 and #1453. No details given here Landon is also working on
+changes and I want to try and prevent clashes. The chkentry version was updated
+and the mkiocccentry version were updated too:
+
+Changed `MKIOCCCENTRY_VERSION` to `"2.5.3 2026-12-10"`.
+Changed `CHKENTRY_VERSION` to `"2.4.2 2026-12-10"`.
+
+Fixed issue #1455.
+
+Changed `SOUP_VERSION` to `"2.4.10 2026-12-10"`.
+
+
 ## Release 2.12.16 2026-12-09
 
 **IMPORTANT NOTE**:
