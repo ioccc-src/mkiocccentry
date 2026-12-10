@@ -18,7 +18,7 @@ Changed `CHKENTRY_VERSION` to `"2.4.2 2026-12-10"`.
 
 Fixed issue #1455.
 
-Changed `SOUP_VERSION` to `"2.5.0 2026-12-10"`.
+Changed `SOUP_VERSION` to `"2.4.10 2026-12-10"`.
 
 
 ## Release 2.12.16 2026-12-09
