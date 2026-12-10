@@ -56,7 +56,7 @@ const char *const soup_version = SOUP_VERSION;	/* library version format: major.
 char *tar_paths[] =
 {
     TAR_PATH_0,
-    TAR_PATH_0,
+    TAR_PATH_1,
     TAR_PATH_2,
     NULL /* MUST BE LAST!! */
 };
@@ -108,7 +108,7 @@ char *rm_paths[] =
 {
     RM_PATH_0,
     RM_PATH_1,
-    RM_PATH_1,
+    RM_PATH_2,
     NULL /* MUST BE LAST!! */
 };
 

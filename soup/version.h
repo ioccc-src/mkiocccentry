@@ -90,7 +90,7 @@
 /*
  * official soup version (aka recipe :-) )
  */
-#define SOUP_VERSION "2.4.9 2026-12-09"		/* format: major.minor[.patch] YYYY-MM-DD */
+#define SOUP_VERSION "2.5.0 2026-12-10"		/* format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official iocccsize version

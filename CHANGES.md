@@ -16,6 +16,10 @@ and the mkiocccentry version were updated too:
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.3 2026-12-10"`.
 Changed `CHKENTRY_VERSION` to `"2.4.2 2026-12-10"`.
 
+Fixed issue #1455.
+
+Changed `SOUP_VERSION` to `"2.5.0 2026-12-10"`.
+
 
 ## Release 2.12.16 2026-12-09
 
