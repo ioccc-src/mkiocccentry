@@ -227,7 +227,7 @@ struct location loc[] = {
     {"HM", "Territory of Heard Island and McDonald Islands", "Heard Island and McDonald Islands"},
     {"HN", "Republic of Honduras", "Honduras"},
     {"HR", "Republic of Croatia", "Croatia"},
-    {"HT", "Republic of Croatia", "Haiti"},
+    {"HT", "Republic of Haiti", "Haiti"},
     {"HU", "Hungary", "Hungary"},
     {"HV", "French Upper Volta", "Upper Volta"},	/* Formerly assigned code */
 /*  {"IB", "International Bureau of WIPO", "International Bureau of WIPO"}, */ /* WIPO Indeterminately reserved code */

@@ -90,7 +90,7 @@
 /*
  * official soup version (aka recipe :-) )
  */
-#define SOUP_VERSION "2.4.8 2026-12-09"		/* format: major.minor[.patch] YYYY-MM-DD */
+#define SOUP_VERSION "2.4.9 2026-12-09"		/* format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official iocccsize version
@@ -117,7 +117,7 @@
 /*
  * official location version
  */
-#define LOCATION_VERSION "2.0.0 2025-11-18"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define LOCATION_VERSION "2.0.1 2026-12-09"	/* format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * Version of info for JSON the .info.json file.

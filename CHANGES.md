@@ -36,10 +36,13 @@ Fixed incorrect conditional involving `MAX_EXTRA_FILE_COUNT` in
 `soup/entry_util.c` as reported in issue #1459, total number of shell
 scripts and extra files wasn't checked correctly.
 
+Fixed issue #1458 - fixed formal name of the "HT" location.
+
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.2 2026-12-09"`.
 Changed `MIN_MKIOCCCENTRY_VERSION` to `"2.5.1 2026-11-18"`.
-Changed `SOUP_VERSION` to `"2.4.8 2026-12-09"`.
+Changed `SOUP_VERSION` to `"2.4.9 2026-12-09"`.
 Changed `IOCCCSIZE_VERSION` to "29.1.1 2026-12-09"`.
+Changed `LOCATION_VERSION` to `"2.0.1 2026-12-09"`.
 
 
 ## Release 2.12.15 2026-12-07
