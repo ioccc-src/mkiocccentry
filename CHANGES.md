@@ -9,18 +9,18 @@ While you are **NOT** required to use this release in order to submit to
 **IOCCC30**, we do **RECOMMEND** that you use and install this release of the
 mkiocccentry toolkit.
 
-Fix (critical) issue #1446 where `mkiocccentry -U uuidstr` aborted after use.
+Fixed (critical) issue #1446 where `mkiocccentry -U uuidstr` aborted after use.
 This was because it was not strdup()d and then it was free()d in `free_info()`.
 We cannot not free() it because in some cases it is allocated dynamically.
 
-Fix issue #1444 - FD leak in copyfile().
+Fixed issue #1444 - FD leak in copyfile().
 
-Fix issue #1448 - illegal option `-E` in mkiocccentry.
+Fixed issue #1448 - illegal option `-E` in mkiocccentry.
 
-Lock in minimum versions of critical version numbers for **IOCCC30**
+Locked in minimum versions of critical version numbers for **IOCCC30**
 so that existing users as well as submissions remain valid.
 
-Fix (critical) issue #1451 - malformed .auth.json causes out-of-bounds
+Fixed (critical) issue #1451 - malformed .auth.json causes out-of-bounds
 memory access.
 
 Clarified the meaning of `IOCCC_YEAR` in `soup/limit_ioccc.h`.
@@ -32,9 +32,13 @@ The use of `iocccsize -q` was not normally needed the toolkit.
 This `iocccsize(1)` update is backward compatible with version
 that was released when **IOCCC30** opened.
 
+Fixed incorrect conditional involving `MAX_EXTRA_FILE_COUNT` in
+`soup/entry_util.c` as reported in issue #1459, total number of shell
+scripts and extra files wasn't checked correctly.
+
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.2 2026-12-09"`.
 Changed `MIN_MKIOCCCENTRY_VERSION` to `"2.5.1 2026-11-18"`.
-Changed `SOUP_VERSION` to `"2.4.7 2026-12-09"`.
+Changed `SOUP_VERSION` to `"2.4.8 2026-12-09"`.
 Changed `IOCCCSIZE_VERSION` to "29.1.1 2026-12-09"`.
 
 
