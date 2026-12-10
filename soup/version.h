@@ -85,7 +85,7 @@
  *
  * NOTE: This should match the latest Release string in CHANGES.md
  */
-#define MKIOCCCENTRY_REPO_VERSION "2.12.16 2026-12-09"	/* special release format: major.minor[.patch] YYYY-MM-DD */
+#define MKIOCCCENTRY_REPO_VERSION "2.12.17 2026-12-10"	/* special release format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official soup version (aka recipe :-) )
@@ -105,7 +105,7 @@
 /*
  * official mkiocccentry versions (mkiocccentry itself and answers)
  */
-#define MKIOCCCENTRY_VERSION "2.5.2 2026-12-09"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define MKIOCCCENTRY_VERSION "2.5.3 2026-12-10"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_MKIOCCCENTRY_VERSION MKIOCCCENTRY_VERSION
 #else
@@ -162,7 +162,7 @@
 /*
  * official chkentry version
  */
-#define CHKENTRY_VERSION "2.4.1 2026-11-18"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define CHKENTRY_VERSION "2.4.2 2026-12-10"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_CHKENTRY_VERSION CHKENTRY_VERSION
 #else

@@ -7390,8 +7390,8 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
     basename_tarball_path = base_name(tarball_path);
     dbg(DBG_HIGH, "about to perform: %s --format=v7 -cJf %s -- %s",
 		   tar, basename_tarball_path, basename_submission_dir);
-    exit_code = shell_cmd(__func__, false, true, "tar --format=v7 -cJf % -- %",
-				    basename_tarball_path, basename_submission_dir);
+    exit_code = shell_cmd(__func__, false, true, "% --format=v7 -cJf % -- %",
+				    tar, basename_tarball_path, basename_submission_dir);
     if (exit_code != 0) {
 	err(43, __func__, "%s --format=v7 -cJf %s -- %s failed with exit code: %d",
 			   tar, basename_tarball_path, basename_submission_dir, WEXITSTATUS(exit_code));
