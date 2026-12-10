@@ -333,14 +333,18 @@ rule_count(FILE *fp_in)
 
 		/* Within comment to end of line? */
 		else if (is_comment == COMMENT_EOL && ch == '\n') {
-			iocccsize_dbg(1, "~~NO_COMMENT");
+			iocccsize_dbg(1, "~~NO_COMMENT (end line)");
 			is_comment = NO_COMMENT;
 		}
 
 		/* Within comment block? */
 		else if (is_comment == COMMENT_BLOCK && ch == '*' && next_ch == '/') {
-			iocccsize_dbg(1, "~~NO_COMMENT");
+			iocccsize_dbg(1, "~~NO_COMMENT (end block)");
 			is_comment = NO_COMMENT;
+			/* Consume next_ch. */
+			ch = fgetc(fp_in);
+			counts.rule_2a_size++;
+			counts.rule_2b_size++;
 		}
 
 		/* Start of comment to end of line? */
