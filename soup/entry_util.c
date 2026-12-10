@@ -5321,7 +5321,8 @@ bool
 test_title(char const *str)
 {
     size_t length = 0;
-    bool test = false;		/* character test result */
+    bool safe;		    /* safe_path_str() character test result */
+    bool sound;		    /* 1st char is lower case alphanumeric */
 
     /*
      * firewall
@@ -5350,9 +5351,10 @@ test_title(char const *str)
 		 "invalid: title: <%s> is invalid", str);
 	return false;
     }
-    /* check for valid title chars */
-    test = safe_path_str(str, false, false); /* ^[0-9a-z_.][0-9a-z._+-]*$ */
-    if (test == false) {
+    /* check for valid title chars are safe and sound :-) */
+    safe = safe_path_str(str, false, false); /* safe == true if ^[0-9a-z_.][0-9a-z._+-]*$ */
+    sound = isnumber((unsigned char)str[0]) || islower((unsigned char)str[0]);  /* sound == true if ^[0-9a-z] */
+    if (safe == false || sound == false) {
 	json_dbg(JSON_DBG_MED, __func__,
 		 "invalid: title does not match regexp ^[0-9a-z][0-9a-z._+-]*$");
 	json_dbg(JSON_DBG_HIGH, __func__,

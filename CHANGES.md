@@ -20,6 +20,8 @@ Fixed issue #1455 - tool check paths duplicated/missing.
 
 Fixed issue #1447 - reject malformed UUIDs in contest IDs and submission archive filenames.
 
+Fixed issue #1461 - proper mkiocccentry title validation
+
 Changed `SOUP_VERSION` to `"2.4.11 2026-12-10"`.
 
 

@@ -4872,7 +4872,7 @@ get_title(struct info *infop)
     char *title = NULL;		/* submission title to return or NULL */
     size_t len;			/* length of title */
     bool yorn = false;		/* response to a question */
-    bool safe = true;		/* if path is safe */
+    bool safe_and_sound;	/* if title is ^[0-9a-z_.][0-9a-z._+-]*$ */
     int ret;			/* libc function return */
 
     /*
@@ -4979,10 +4979,10 @@ get_title(struct info *infop)
 	}
 
 	/*
-	 * verify that the title has only POSIX portable filename and + chars
+	 * verify that the title is safe and sound
 	 */
-	safe = safe_path_str(title, false, false); /* ^[0-9a-z._][0-9a-z._+-]*$ */
-	if (!isalnum((unsigned char)title[0]) || safe == false) {
+	safe_and_sound = test_title(title);
+	if (!safe_and_sound) {
 
 	    /*
 	     * reject invalid chars in title

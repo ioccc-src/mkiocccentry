@@ -93,7 +93,7 @@
 #define FLEX_SCANNER
 #define YY_FLEX_MAJOR_VERSION 2
 #define YY_FLEX_MINOR_VERSION 7
-#define YY_FLEX_SUBMINOR_VERSION 17
+#define YY_FLEX_SUBMINOR_VERSION 18
 #if YY_FLEX_SUBMINOR_VERSION > 0
 #define FLEX_BETA
 #endif
@@ -1345,7 +1345,7 @@ static int yyread(char *buf, size_t max_size , yyscan_t yyscanner) {
 
 #endif
 
-/* No semi-colon after return; correct usage is to write "yyterminate();" -
+/* No semicolon after return; correct usage is to write "yyterminate();" -
  * we don't want an extra ';' after the "return" because that will cause
  * some compilers to complain about unreachable statements.
  */
