@@ -722,6 +722,87 @@ main(int argc, char **argv)
 EOF
 test_size hello-jp3.c "313 398 7"
 
+#######################################################################
+
+# Long identifier can not be a keyword.  When a long identifier
+# overflows the word buffer (15 bytes), treat the next word as a
+# continuation of the previous word, since there is no intervening
+# delmiiter.
+#
+# `_12345678901234typeof` splits `_12345678901234t` `ypeof`
+#
+cat <<EOF >"${WORKDIR}/longword0.c"
+int
+main(int argc, char *argv[])
+{
+	int _12345678901234typeof = 1;
+	(void) _12345678901234typeof;
+	return 0;
+}
+EOF
+test_size longword0.c "71 111 6"
+
+#######################################################################
+
+# Long identifier can not be a keyword.  When a long identifier
+# overflows the word buffer (15 bytes), treat the next word as a
+# continuation of the previous word, since there is no intervening
+# delmiiter.
+#
+# `_123456789012345typeof` splits `_123456789012345` `typeof`
+#
+cat <<EOF >"${WORKDIR}/longword1.c"
+int
+main(int argc, char *argv[])
+{
+	int _123456789012345typeof = 1;
+	(void) _123456789012345typeof;
+	return 0;
+}
+EOF
+test_size longword1.c "73 113 6"
+
+#######################################################################
+
+# Long identifier can not be a keyword.  When a long identifier
+# overflows the word buffer (15 bytes), treat the next word as a
+# continuation of the previous word, since there is no intervening
+# delmiiter.
+#
+# `_123456789012345typeof` splits `_123456789012345` `_typeof`
+#
+cat <<EOF >"${WORKDIR}/longword2.c"
+int
+main(int argc, char *argv[])
+{
+	int _123456789012345_typeof = 1;
+	(void) _123456789012345_typeof;
+	return 0;
+}
+EOF
+test_size longword2.c "75 115 6"
+
+#######################################################################
+
+# Long identifier can not be a keyword.  When a long identifier
+# overflows the word buffer (15 bytes), treat the next word as a
+# continuation of the previous word, since there is no intervening
+# delmiiter.
+#
+# `_12345678901234_12345678901234typeof` splits `_123456789012345` `_123456789012345` `typeof`
+#
+cat <<EOF >"${WORKDIR}/longword3.c"
+int
+main(int argc, char *argv[])
+{
+	int _123456789012345_123456789012345typeof = 1;
+	(void) _123456789012345_123456789012345typeof;
+	return 0;
+}
+EOF
+test_size longword3.c "105 145 6"
+
+#######################################################################
 
 # All Done!!! All Done!!! -- Jessica Noll, Age 2
 #
