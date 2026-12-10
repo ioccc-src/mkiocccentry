@@ -125,6 +125,7 @@ test_file_util.copy.o
 /test_ioccc/slot/good/build.out/
 /test_ioccc/slot/good/workdir/
 /test_ioccc/tags
+/test_ioccc/test_entry_util
 /test_ioccc/test_file_util
 /test_ioccc/test_file_util-*.tmp
 /test_ioccc/test_ioccc.log

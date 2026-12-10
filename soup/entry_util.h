@@ -295,6 +295,8 @@ extern char *form_tar_filename(char const *IOCCC_contest_id, unsigned int submit
 extern bool test_version(char const *str, char const *min);
 extern bool test_poison(char const *str,  char const **poisons);
 extern bool test_IOCCC_auth_version(char const *str);
+/* Checks UUID length, hyphens, and hex digits; version and variant are separate. */
+extern bool test_UUID_format(char const *str);
 extern bool test_IOCCC_contest_id(char const *str);
 extern bool test_IOCCC_info_version(char const *str);
 extern bool test_Makefile(char const *str);

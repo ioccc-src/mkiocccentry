@@ -44,6 +44,7 @@
  * sanity - perform common IOCCC sanity checks
  */
 #include "sanity.h"
+#include <stdlib.h>
 
 
 /*
@@ -178,6 +179,14 @@ find_utils(bool *found_tar, char **tar,
         bool *found_rm, char **rm)
 {
     size_t i = 0; /* for iterating through paths arrays */
+    const char *path_env;	/* $PATH */
+    bool path_empty;		/* true ==> $PATH is empty */
+
+    /*
+     * examine $PATH
+     */
+    path_env = getenv("PATH");
+    path_empty = (path_env == NULL) || (path_env[0] == '\0');
 
     /*
      * set up booleans if not NULL
@@ -234,6 +243,14 @@ find_utils(bool *found_tar, char **tar,
         }
         if (!*found_tar && tar != NULL) {
             for (i = 0; tar_paths[i] != NULL; ++i) {
+                /*
+                 * resolve_path() treats a bare command name as a current-
+                 * directory lookup when PATH is unset or empty. Do not do
+                 * that for the default tar; try the absolute fallbacks.
+                 */
+                if (path_empty && tar_paths[i][0] != '/') {
+                    continue;
+                }
                 *tar = resolve_path(tar_paths[i]);
                 if (*tar != NULL) {
                     *found_tar = true;

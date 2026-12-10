@@ -446,6 +446,45 @@ free_manifest(struct manifest *manp)
 
 
 /*
+ * test_UUID_format	    - validate UUID string format
+ *
+ * NOTE: This only checked for Hex characters amongst - (dash) characters.
+ *	 This does NOT determine if the UUID string is UUID type required,
+ *	 only that the UUID hex string is properly formatted.
+ *
+ * given:
+ *	str	    -	string to test
+ *
+ * Returns true if it's valid.
+ *
+ * Returns false if it's invalid, NULL or empty string.
+ */
+bool
+test_UUID_format(char const *str)
+{
+    size_t i;
+
+    /* firewall for NULL, and validate the UUID string length */
+    if (str == NULL || strlen(str) != UUID_LEN) {
+	return false;
+    }
+
+    for (i = 0; i < UUID_LEN; ++i) {
+	/* UUID strings have -'s in at positions 8, 13, 18, and 23 */
+	if (i == 8 || i == 13 || i == 18 || i == 23) {
+	    if (str[i] != '-') {
+		return false;
+	    }
+	/* elsewhere, UUID strings have hex characters */
+	} else if (hexval[(unsigned char)str[i]] < 0) {
+	    return false;
+	}
+    }
+    return true;
+}
+
+
+/*
  * valid_contest_id	    -	validate string as a contest ID
  *
  * given:
@@ -487,7 +526,9 @@ valid_contest_id(char *str)
      * where 'x' is a hex character, 4 is the UUID version, and N is one of 8, 9, a, or b.
      * 1.
      */
-    if (len != UUID_LEN) {
+
+    /* validate UUID string format */
+    if (!test_UUID_format(str)) {
 	return false;
     }
 
@@ -2471,6 +2512,15 @@ test_IOCCC_contest_id(char const *str)
 		 "invalid: non-test IOCCC_contest_id len != UUID_LEN: %d", UUID_LEN);
 	json_dbg(JSON_DBG_HIGH, __func__,
 		 "invalid: non-test IOCCC_contest_id len: %zd doesn't match UUID_LEN: %d", len, UUID_LEN);
+	return false;
+    }
+    /*
+     * Validate the UUID's exact ASCII layout before sscanf(), whose %x
+     * conversions also accept signs and hexadecimal prefixes.
+     */
+    if (!test_UUID_format(str)) {
+	json_dbg(JSON_DBG_MED, __func__,
+		 "invalid: non-test IOCCC_contest_id is not in UUID format");
 	return false;
     }
     /* validate UUID string, version and variant */

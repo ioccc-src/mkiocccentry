@@ -292,7 +292,7 @@ main(int argc, char *argv[])
     char const *topdir_real = NULL;		/* realpath(3) evaluated topdir_arg */
     char *topdir = NULL;			/* directory from which files are to be copied to the workdir */
     char *topdir_file = NULL;                   /* to test for topdir/{Makefile,prog.c,remarks.md} */
-    char *tar = TAR_PATH_0;			/* path to tar executable that supports the -J (xz) option */
+    char *tar = NULL;				/* set by -t or resolved through PATH by find_utils() */
     char *rm = RM_PATH_0;                       /* path to rm tool */
     char *ls = LS_PATH_0;			/* path to ls executable */
     char *txzchk = TXZCHK_PATH_0;		/* path to txzchk executable */
@@ -7329,6 +7329,8 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
 {
     char *basename_submission_dir;	/* basename of the submission directory */
     char *basename_tarball_path;/* basename of tarball_path */
+    char *tar_real = NULL;		/* absolute path when tar was supplied as a relative path */
+    char const *tar_path = tar;		/* tar path safe to use after changing directories */
     int exit_code;		/* exit code from shell_cmd() */
     struct stat buf;		/* stat of the tarball */
     int cwd = -1;		/* current working directory */
@@ -7350,12 +7352,30 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
     dbg(DBG_MED, "verified submission directory: %s", submission_dir);
 
     /*
+     * A relative tar path is valid in the invocation directory but will no
+     * longer resolve after we change to workdir below.
+     */
+    if (tar[0] != '/') {
+	char *invocation_dir;
+
+	errno = 0;			/* pre-clear errno for errp() */
+	invocation_dir = getcwd(NULL, 0);
+	if (invocation_dir == NULL) {
+	    errp(41, __func__, "cannot get current directory to resolve tar path: %s", tar);
+	    not_reached();
+	}
+	tar_real = calloc_path(invocation_dir, tar);
+	free(invocation_dir);
+	tar_path = tar_real;
+    }
+
+    /*
      * note the current directory so we can restore it later, after the chdir(workdir) below
      */
     errno = 0;			/* pre-clear errno for errp() */
     cwd = open(".", O_RDONLY|O_DIRECTORY|O_CLOEXEC);
     if (cwd < 0) {
-	errp(41, __func__, "cannot open .");
+	errp(42, __func__, "cannot open .");
 	not_reached();
     }
 
@@ -7365,7 +7385,7 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
     errno = 0;			/* pre-clear errno for errp() */
     ret = chdir(workdir);
     if (ret < 0) {
-	errp(42, __func__, "cannot cd %s", workdir);
+	errp(43, __func__, "cannot cd %s", workdir);
 	not_reached();
     }
 
@@ -7389,22 +7409,21 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
     basename_submission_dir = base_name(submission_dir);
     basename_tarball_path = base_name(tarball_path);
     dbg(DBG_HIGH, "about to perform: %s --format=v7 -cJf %s -- %s",
-		   tar, basename_tarball_path, basename_submission_dir);
+		   tar_path, basename_tarball_path, basename_submission_dir);
     exit_code = shell_cmd(__func__, false, true, "% --format=v7 -cJf % -- %",
-				    tar, basename_tarball_path, basename_submission_dir);
+				    tar_path, basename_tarball_path, basename_submission_dir);
     if (exit_code != 0) {
-	err(43, __func__, "%s --format=v7 -cJf %s -- %s failed with exit code: %d",
-			   tar, basename_tarball_path, basename_submission_dir, WEXITSTATUS(exit_code));
+	err(44, __func__, "%s --format=v7 -cJf %s -- %s failed with exit code: %d",
+			   tar_path, basename_tarball_path, basename_submission_dir, WEXITSTATUS(exit_code));
 	not_reached();
     }
-
     /*
      * enforce the maximum size of the compressed tarball
      */
     errno = 0;			/* pre-clear errno for errp() */
     ret = stat(basename_tarball_path, &buf);
     if (ret != 0) {
-	errp(44, __func__, "stat of the compressed tarball failed: %s", basename_tarball_path);
+	errp(45, __func__, "stat of the compressed tarball failed: %s", basename_tarball_path);
 	not_reached();
     }
     if (buf.st_size > MAX_TARBALL_LEN) {
@@ -7413,7 +7432,7 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
 	      "The compressed tarball exceeds the maximum allowed size, sorry.",
 	      "",
 	      NULL);
-	err(45, __func__, "The compressed tarball: %s size: %lld > %d",
+	err(46, __func__, "The compressed tarball: %s size: %lld > %d",
 		 basename_tarball_path, (long long)buf.st_size, MAX_TARBALL_LEN);
 	not_reached();
     }
@@ -7424,13 +7443,13 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
     errno = 0;			/* pre-clear errno for errp() */
     ret = fchdir(cwd);
     if (ret < 0) {
-	errp(46, __func__, "cannot fchdir to the previous current directory");
+	errp(47, __func__, "cannot fchdir to the previous current directory");
 	not_reached();
     }
     errno = 0;			/* pre-clear errno for errp() */
     ret = close(cwd);
     if (ret < 0) {
-	errp(47, __func__, "close of previous current directory failed");
+	errp(48, __func__, "close of previous current directory failed");
 	not_reached();
     }
 
@@ -7439,49 +7458,53 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
      */
     if (entertain) {
         if (test_mode) {
-            dbg(DBG_HIGH, "about to perform: %s -x -e -f %ju -w -v 1 -F %s -- %s/../%s",
-                          txzchk, feathery, fnamchk, submission_dir, basename_tarball_path);
-            exit_code = shell_cmd(__func__, false, true, "% -x -e -w -v 1 -F % -- %/../%",
-                                                  txzchk, fnamchk, submission_dir, basename_tarball_path);
+            dbg(DBG_HIGH, "about to perform: %s -x -e -f %ju -w -v 1 -t %s -F %s -- %s/../%s",
+                          txzchk, feathery, tar_path, fnamchk, submission_dir, basename_tarball_path);
+            exit_code = shell_cmd(__func__, false, true, "% -x -e -w -v 1 -t % -F % -- %/../%",
+                                                  txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path);
         } else {
-            dbg(DBG_HIGH, "about to perform: %s -e -f %ju -w -v 1 -F %s -- %s/../%s",
-                          txzchk, feathery, fnamchk, submission_dir, basename_tarball_path);
-            exit_code = shell_cmd(__func__, false, true, "% -e -w -v 1 -F % -- %/../%",
-                                                  txzchk, fnamchk, submission_dir, basename_tarball_path);
+            dbg(DBG_HIGH, "about to perform: %s -e -f %ju -w -v 1 -t %s -F %s -- %s/../%s",
+                          txzchk, feathery, tar_path, fnamchk, submission_dir, basename_tarball_path);
+            exit_code = shell_cmd(__func__, false, true, "% -e -w -v 1 -t % -F % -- %/../%",
+                                                  txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path);
         }
         if (exit_code != 0) {
             if (test_mode) {
-                err(48, __func__, "%s -x -e -f %ju -w -v 1 -F %s -- %s/../%s failed with exit code: %d",
-                               txzchk, feathery, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
+                err(49, __func__, "%s -x -e -f %ju -w -v 1 -t %s -F %s -- %s/../%s failed with exit code: %d",
+                               txzchk, feathery, tar_path, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
             } else {
-                err(49, __func__, "%s -e -f %ju -w -v 1 -F %s -- %s/../%s failed with exit code: %d",
-                               txzchk, feathery, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
+                err(50, __func__, "%s -e -f %ju -w -v 1 -t %s -F %s -- %s/../%s failed with exit code: %d",
+                               txzchk, feathery, tar_path, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
             }
             not_reached();
         }
 
     } else {
         if (test_mode) {
-            dbg(DBG_HIGH, "about to perform: %s -x -w -v 1 -F %s -- %s/../%s",
-                          txzchk, fnamchk, submission_dir, basename_tarball_path);
-            exit_code = shell_cmd(__func__, false, true, "% -x -w -v 1 -F % -- %/../%",
-                                  txzchk, fnamchk, submission_dir, basename_tarball_path);
+            dbg(DBG_HIGH, "about to perform: %s -x -w -v 1 -t %s -F %s -- %s/../%s",
+                          txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path);
+            exit_code = shell_cmd(__func__, false, true, "% -x -w -v 1 -t % -F % -- %/../%",
+                                  txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path);
         } else {
-            dbg(DBG_HIGH, "about to perform: %s -w -v 1 -F %s -- %s/../%s",
-                          txzchk, fnamchk, submission_dir, basename_tarball_path);
-            exit_code = shell_cmd(__func__, false, true, "% -w -v 1 -F % -- %/../%",
-                                  txzchk, fnamchk, submission_dir, basename_tarball_path);
+            dbg(DBG_HIGH, "about to perform: %s -w -v 1 -t %s -F %s -- %s/../%s",
+                          txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path);
+            exit_code = shell_cmd(__func__, false, true, "% -w -v 1 -t % -F % -- %/../%",
+                                  txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path);
         }
         if (exit_code != 0) {
             if (test_mode) {
-                err(50, __func__, "%s -x -w -v 1 -F %s -- %s/../%s failed with exit code: %d",
-                   txzchk, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
+                err(51, __func__, "%s -x -w -v 1 -t %s -F %s -- %s/../%s failed with exit code: %d",
+                   txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
             } else {
-                err(51, __func__, "%s -w -v 1 -F %s -- %s/../%s failed with exit code: %d",
-                   txzchk, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
+                err(52, __func__, "%s -w -v 1 -t %s -F %s -- %s/../%s failed with exit code: %d",
+                   txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
             }
             not_reached();
         }
+    }
+    if (tar_real != NULL) {
+	free(tar_real);
+	tar_real = NULL;
     }
     para("",
 	 "... the output above is the listing of the compressed tarball.",
@@ -7527,13 +7550,13 @@ remind_user(char const *workdir, char const *submission_dir, char const *tar, ch
      * firewall
      */
     if (workdir == NULL || submission_dir == NULL || tar == NULL || tarball_path == NULL) {
-	err(52, __func__, "called with NULL arg(s)");
+	err(53, __func__, "called with NULL arg(s)");
 	not_reached();
     }
 
     submission_dir_esc = cmdprintf("%", submission_dir);
     if (submission_dir_esc == NULL) {
-	err(53, __func__, "failed to cmdprintf: submission_dir");
+	err(54, __func__, "failed to cmdprintf: submission_dir");
 	not_reached();
     }
 
@@ -7546,14 +7569,14 @@ remind_user(char const *workdir, char const *submission_dir, char const *tar, ch
 	 NULL);
     ret = printf("    rm -rf %s%s\n", submission_dir[0] == '-' ? "-- " : "", submission_dir_esc);
     if (ret <= 0) {
-	errp(54, __func__, "printf #0 error");
+	errp(55, __func__, "printf #0 error");
 	not_reached();
     }
     free(submission_dir_esc);
 
     workdir_esc = cmdprintf("%", workdir);
     if (workdir_esc == NULL) {
-	err(55, __func__, "failed to cmdprintf: workdir");
+	err(56, __func__, "failed to cmdprintf: workdir");
 	not_reached();
     }
 
@@ -7564,7 +7587,7 @@ remind_user(char const *workdir, char const *submission_dir, char const *tar, ch
 	 NULL);
     ret = printf("    %s -Jtvf %s%s/%s\n", tar, workdir[0] == '-' ? "./" : "", workdir_esc, tarball_path);
     if (ret <= 0) {
-	errp(56, __func__, "printf #2 error");
+	errp(57, __func__, "printf #2 error");
 	not_reached();
     }
     free(workdir_esc);
@@ -7636,7 +7659,7 @@ show_registration_url(void)
     errno = 0;		/* pre-clear errno for errp() */
     ret = printf("    %s\n", IOCCC_REGISTER_URL);
     if (ret <= 0) {
-	errp(57, __func__, "printf error printing IOCCC_REGISTER_URL");
+	errp(58, __func__, "printf error printing IOCCC_REGISTER_URL");
 	not_reached();
     }
     para("",
@@ -7646,7 +7669,7 @@ show_registration_url(void)
     errno = 0;		/* pre-clear errno for errp() */
     ret = printf("    %s\n", IOCCC_REGISTER_FAQ_URL);
     if (ret <= 0) {
-	errp(58, __func__, "printf error printing IOCCC register FAQ URL");
+	errp(59, __func__, "printf error printing IOCCC register FAQ URL");
 	not_reached();
     }
     para("",
@@ -7656,7 +7679,7 @@ show_registration_url(void)
     errno = 0;		/* pre-clear errno for errp() */
     ret = printf("    %s\n    %s\n    %s\n", IOCCC_REGISTER_INFO_URL, IOCCC_PW_CHANGE_INFO_URL, IOCCC_SUBMIT_INFO_URL);
     if (ret <= 0) {
-	errp(59, __func__, "printf error printing IOCCC_REGISTER_INFO_URL, IOCCC_PW_CHANGE_INFO_URL and IOCCC_SUBMIT_INFO_URL");
+	errp(60, __func__, "printf error printing IOCCC_REGISTER_INFO_URL, IOCCC_PW_CHANGE_INFO_URL and IOCCC_SUBMIT_INFO_URL");
 	not_reached();
     }
 
@@ -7668,7 +7691,7 @@ show_registration_url(void)
     errno = 0;      /* pre-clear errno for errp() */
     ret = printf("    %s\n", IOCCC_STATUS_URL);
     if (ret < 0) {
-	errp(60, __func__, "printf error printing IOCCC status URL");
+	errp(61, __func__, "printf error printing IOCCC status URL");
 	not_reached();
     }
     return;
@@ -7706,7 +7729,7 @@ show_submit_url(char const *workdir, char const *tarball_path, unsigned int slot
 		 "after you have registered, you must upload into slot %u:\n\n\t%s/%s\n", slot_number,
 		 workdir, tarball_path);
     if (ret <= 0) {
-	errp(61, __func__, "printf error printing tarball path and slot number");
+	errp(62, __func__, "printf error printing tarball path and slot number");
 	not_reached();
     }
     para("",
@@ -7716,7 +7739,7 @@ show_submit_url(char const *workdir, char const *tarball_path, unsigned int slot
     /**/
     ret = printf("    %s\n", IOCCC_SUBMIT_URL);
     if (ret < 0) {
-	errp(62, __func__, "printf error printing IOCCC submit URL");
+	errp(63, __func__, "printf error printing IOCCC submit URL");
 	not_reached();
     }
     /**/
@@ -7727,7 +7750,7 @@ show_submit_url(char const *workdir, char const *tarball_path, unsigned int slot
 
      ret = printf("    %s\n", IOCCC_ENTER_FAQ_URL);
     if (ret < 0) {
-	errp(63, __func__, "printf error printing IOCCC enter FAQ URL");
+	errp(64, __func__, "printf error printing IOCCC enter FAQ URL");
 	not_reached();
     }
     return;
@@ -7871,7 +7894,7 @@ read_ignore(char const *ignore, struct walk_stat *wstat)
         not_reached();
     }
     if (wstat == NULL) {
-        err(64, __func__, "wstat is NULL");
+        err(65, __func__, "wstat is NULL");
         not_reached();
     }
 

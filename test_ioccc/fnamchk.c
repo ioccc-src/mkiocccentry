@@ -56,6 +56,11 @@
 #include "fnamchk.h"
 
 /*
+ * entry_util - validate IOCCC contest IDs
+ */
+#include "../soup/entry_util.h"
+
+/*
  * location - location/country codes and set the IOCCC locale
  */
 #include "../soup/location.h"
@@ -117,6 +122,7 @@ main(int argc, char *argv[])
     int ret;			/* libc return code */
     char *submit;		/* first '.' separated token - submit */
     char *uuid;			/* first '-' separated token - test or UUID */
+    char contest_id[UUID_LEN + 1];	/* UUID portion before the submit slot */
     size_t len;			/* UUID length */
     unsigned int a, b, c, d, e, f;	/* parts of the UUID string */
     unsigned int version = 0;	/* UUID version hex character */
@@ -298,10 +304,12 @@ main(int argc, char *argv[])
 			     len, (UUID_LEN+1+MAX_SUBMIT_SLOT_CHARS), filepath); /*ooo*/
 	    not_reached();
 	}
-	ret = sscanf(uuid, "%8x-%4x-%1x%3x-%1x%3x-%8x%4x-%d%c", &a, &b, &version, &c, &variant,
-		&d, &e, &f, &submit_slot, &guard);
-	if (ret != 9) {
-	    err(64, __func__, "UUID-submit_slot not found after \"submit-\": %s", filepath);
+	memcpy(contest_id, uuid, UUID_LEN);
+	contest_id[UUID_LEN] = '\0';
+	if (!test_UUID_format(contest_id) ||
+	    sscanf(uuid, "%8x-%4x-%1x%3x-%1x%3x-%8x%4x-%d%c", &a, &b, &version, &c, &variant,
+		   &d, &e, &f, &submit_slot, &guard) != 9) {
+	    err(64, __func__, "UUID-submit_slot not found or UUID syntax is invalid: %s", filepath);
 	    not_reached();
 	}
 	if (version != UUID_VERSION) {
