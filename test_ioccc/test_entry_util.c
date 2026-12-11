@@ -51,8 +51,16 @@ check_contest_id(char const *id, bool expected)
     /*
      * validate via the test_IOCCC_contest_id() from soup/entry_util.c
      */
+    if (strcmp(id, "test") != 0 && test_UUID_format(id) != expected) {
+	fprintf(stderr, "test_entry_util: unexpected test_UUID_format() result for: %s\n", id);
+	return false;
+    }
+
+    /*
+     * validate via the test_IOCCC_contest_id() from soup/entry_util.c
+     */
     if (test_IOCCC_contest_id(id) != expected) {
-	fprintf(stderr, "test_entry_util: unexpected test_IOCCC_contest_id result for: %s\n", id);
+	fprintf(stderr, "test_entry_util: unexpected test_IOCCC_contest_id() result for: %s\n", id);
 	return false;
     }
 
@@ -70,7 +78,7 @@ check_contest_id(char const *id, bool expected)
      * NOTE: The valid_contest_id() can modify the id, so we need to pass the modifiable copy of the id
      */
     if (valid_contest_id(id_copy) != expected) {
-	fprintf(stderr, "test_entry_util: unexpected valid_contest_id result for: %s\n", id);
+	fprintf(stderr, "test_entry_util: unexpected valid_contest_id() result for: %s\n", id);
 	free(id_copy);
 	return false;
     }
@@ -95,9 +103,10 @@ main(void)
 	"f81d4fae-7dec-11d0-8765-00a0c91e6bf6", "3d6f1234-5678-3abc-9def-0123456789ab",
 	"3aea5a63-f50b-5bf2-93b8-7e99df390f4d", "1ec9414c-232a-6b00-b3c8-9e6be84e015f",
 	"018fafff-7f29-7cc4-8bfb-3f8d08c687d2", "00112233-4455-8677-8899-aabbccddeeff",
+	"12345678-1234-5ABC-8DEF-1234567890AB",
     };
 
-    /* valid UUID, variant not valid for contest ID */
+        /* valid UUID, variant not valid for contest ID */
     static char const * const invalid_variant[] = {
 	"db6c7fa6-8089-4f6b-0788-eafbece49c8d", "6602462f-96f6-4109-12ef-51809e078f0a",
 	"d35a9f0b-6b11-4b73-2278-8cb35fe54653", "6fc0b602-cf31-490c-36ff-2d861a09905f",
@@ -105,6 +114,7 @@ main(void)
 	"483d747d-d5cc-4d19-6a06-55492ead91ef", "94a304d5-0915-4e12-7215-a60306579ca7",
 	"6ba9d5ef-c20d-45b9-c89c-8a669b2d970f", "8e0bced4-9f6d-4662-dc5a-50280170be10",
 	"8e0bced4-9f6d-4662-ec5a-50280170be10", "8e0bced4-9f6d-4662-fc5a-50280170be10",
+	"12345678-1234-4ABC-CDEF-1234567890AB",
     };
 
     /* lots of various invalid UUIDs and thus invalid contest IDs */
@@ -146,6 +156,7 @@ main(void)
      * verify that check_contest_id() will reject bogus contest IDs
      */
     if (!check_contest_id("test", true) || !check_contest_id(valid_uuid, true)) {
+	fprintf(stderr, "test_entry_util: failed to validate a test contest ID: test\n");
 	return 1;
     }
 
@@ -154,6 +165,7 @@ main(void)
      */
     for (i = 0; i < sizeof(invalid_version) / sizeof(invalid_version[0]); ++i) {
 	if (!check_contest_id(invalid_version[i], false)) {
+	    fprintf(stderr, "test_entry_util: test_UUID_format failed to reject wrong UUID version: %s\n", invalid_version[i]);
 	    return 1;
 	}
     }
@@ -163,6 +175,7 @@ main(void)
      */
     for (i = 0; i < sizeof(invalid_variant) / sizeof(invalid_variant[0]); ++i) {
 	if (!check_contest_id(invalid_variant[i], false)) {
+	    fprintf(stderr, "test_entry_util: test_UUID_format failed to reject wrong UUID variant: %s\n", invalid_variant[i]);
 	    return 1;
 	}
     }
@@ -172,6 +185,7 @@ main(void)
      */
     for (i = 0; i < sizeof(invalid_uuids) / sizeof(invalid_uuids[0]); ++i) {
 	if (!check_contest_id(invalid_uuids[i], false)) {
+	    fprintf(stderr, "test_entry_util: test_UUID_format failed to reject invalid UUID: %s\n", invalid_uuids[i]);
 	    return 1;
 	}
     }

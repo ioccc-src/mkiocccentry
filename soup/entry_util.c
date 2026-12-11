@@ -446,7 +446,7 @@ free_manifest(struct manifest *manp)
 
 
 /*
- * valid_contest_id	    -	validate string as a contest ID
+ * test_UUID_format	    - validate UUID string format and UUID variant
  *
  * given:
  *	str	    -	string to test
@@ -454,11 +454,9 @@ free_manifest(struct manifest *manp)
  * Returns true if it's valid.
  *
  * Returns false if it's invalid, NULL or empty string.
- *
- * Side effect: this function applies `tolower()` to its input.
  */
 bool
-valid_contest_id(char *str)
+test_UUID_format(char const *str)
 {
     unsigned int version = 0;	/* UUID version hex character */
     unsigned int variant = 0;	/* UUID variant hex character */
@@ -470,15 +468,14 @@ valid_contest_id(char *str)
     if (str == NULL) {
 	return false;
     }
-
     if (*str == '\0') { /* strlen(str) == 0 */
 	return false;
     }
 
+    /*
+     * special case: test is valid
+     */
     if (strcmp(str, "test") == 0) {
-	/*
-	 * special case: test is valid
-	 */
 	return true;
     }
 
@@ -496,13 +493,7 @@ valid_contest_id(char *str)
 	return false;
     }
 
-    /* convert to UUID lower case before checking */
-    for (i = 0; i < UUID_LEN; ++i) {
-	str[i] = (char)tolower(str[i]);
-    }
-    dbg(DBG_VHIGH, "converted the IOCCC contest ID to: %s", str);
-
-    /* candidate must have hex digits and dashs in correct positions */
+    /* candidate must have hex digits and dashes in correct positions */
     for (i = 0; i < UUID_LEN; i++) {
 	if (i == 8 || i == 13 || i == 18 || i == 23) {
 	    if (str[i] != '-') {
@@ -520,7 +511,7 @@ valid_contest_id(char *str)
     if (version != UUID_VERSION) {
 	return false;
     }
-    dbg(DBG_HIGH, "UUID version hex char: %1x", version);
+    dbg(DBG_VHIGH, "UUID version hex char: %1x", version);
 
     /* candidate must have desired variant */
     variant = digittoint((unsigned char) str[19]);
@@ -528,7 +519,47 @@ valid_contest_id(char *str)
 		variant != UUID_VARIANT_2 && variant != UUID_VARIANT_3) {
 	return false;
     }
-    dbg(DBG_HIGH, "UUID variant hex char: %1x", variant);
+    dbg(DBG_VHIGH, "UUID variant hex char: %1x", variant);
+
+    dbg(DBG_HIGH, "IOCCC contest ID is a UUID: %s", str);
+
+    return true;
+}
+
+
+/*
+ * valid_contest_id	    -	validate string as a contest ID
+ *
+ * given:
+ *	str	    -	string to test
+ *
+ * Returns true if it's valid.
+ *
+ * Returns false if it's invalid, NULL or empty string.
+ *
+ * Side effect: this function applies `tolower()` to its input.
+ */
+bool
+valid_contest_id(char *str)
+{
+    bool valid;
+    size_t i;
+
+    /*
+     * firewall - perform the test_UUID_format tests, NULL and empty string checks
+     */
+    valid = test_UUID_format(str);
+    if (!valid) {
+	return false;
+    }
+
+    /*
+     * convert to UUID lower case before checking
+     */
+    for (i = 0; i < UUID_LEN; ++i) {
+	str[i] = (char)tolower(str[i]);
+    }
+    dbg(DBG_VVHIGH, "converted the IOCCC contest ID to: %s", str);
 
     dbg(DBG_MED, "IOCCC contest ID is a UUID: %s", str);
 
@@ -2462,9 +2493,7 @@ test_IOCCC_auth_version(char const *str)
 bool
 test_IOCCC_contest_id(char const *str)
 {
-    unsigned int version = 0;		/* UUID version hex character */
-    unsigned int variant = 0;		/* UUID variant hex character */
-    size_t i;
+    bool valid;
 
     /*
      * firewall
@@ -2488,64 +2517,11 @@ test_IOCCC_contest_id(char const *str)
     }
 
     /*
-     * validate format of non-test contest ID.  The contest ID, if not "test"
-     * must be a UUID.  The UUID has the 36 character format:
-     *
-     *     xxxxxxxx-xxxx-4xxx-Nxxx-xxxxxxxxxxxx
-     *
-     * where 'x' is a hex character, 4 is the UUID version, and N is one of 8, 9, a, or b.
+     * firewall - perform the test_UUID_format tests, NULL and empty string checks
      */
-
-    /* candidate must be proper length */
-    if (strlen(str) != UUID_LEN) {
-	json_dbg(JSON_DBG_MED, __func__,
-		 "invalid: non-test IOCCC_contest_id len != UUID_LEN: %d", UUID_LEN);
-	json_dbg(JSON_DBG_HIGH, __func__,
-		 "invalid: non-test IOCCC_contest_id len: %zu doesn't match UUID_LEN: %d", strlen(str), UUID_LEN);
-	return false;
-    }
-
-    /* candidate must have hex digits and dashs in correct positions */
-    for (i = 0; i < UUID_LEN; i++) {
-        if (i == 8 || i == 13 || i == 18 || i == 23) {
-            if (str[i] != '-') {
-		json_dbg(JSON_DBG_MED, __func__,
-			 "invalid: non-test IOCCC_contest_id contains invalid character at position %zu", i);
-		json_dbg(JSON_DBG_HIGH, __func__,
-			 "invalid: non-test IOCCC_contest_id expected '-' at position %zu, found '%c'", i, str[i]);
-                return false;
-            }
-        } else {
-            if (!isxdigit((unsigned char) str[i])) {
-		json_dbg(JSON_DBG_MED, __func__,
-			 "invalid: non-test IOCCC_contest_id contains invalid character at position %zu", i);
-		json_dbg(JSON_DBG_HIGH, __func__,
-			 "invalid: non-test IOCCC_contest_id expected hex digit at position %zu, found '%c'", i, str[i]);
-                return false;
-            }
-        }
-    }
-
-    /* candidate must have desired version */
-    version = digittoint((unsigned char) str[14]);
-    if (version != UUID_VERSION) {
-	json_dbg(JSON_DBG_MED, __func__,
-		 "invalid: UUID version hex char != UUID_VERSION %x", UUID_VERSION);
-	json_dbg(JSON_DBG_HIGH, __func__,
-		 "invalid: UUID version hex char: %1x is not UUID_VERSION: %x", version, UUID_VERSION);
-	return false;
-    }
-
-    /* candidate must have desired variant */
-    variant = digittoint((unsigned char) str[19]);
-    if (variant != UUID_VARIANT_0 && variant != UUID_VARIANT_1 &&
-	variant != UUID_VARIANT_2 && variant != UUID_VARIANT_3) {
-	json_dbg(JSON_DBG_MED, __func__,
-		 "invalid: UUID variant hex char not one of: %x, %x, %x, %x", UUID_VARIANT_0, UUID_VARIANT_1,
-                 UUID_VARIANT_2, UUID_VARIANT_3);
-	json_dbg(JSON_DBG_HIGH, __func__,
-		 "invalid: UUID variant hex char: %1x is not one of: %x, %x, %x, %x", variant, UUID_VARIANT_0,
-                 UUID_VARIANT_1, UUID_VARIANT_2, UUID_VARIANT_3);
+    valid = test_UUID_format(str);
+    if (!valid) {
+	json_dbg(JSON_DBG_MED, __func__, "IOCCC_contest_id is invalid");
 	return false;
     }
 
