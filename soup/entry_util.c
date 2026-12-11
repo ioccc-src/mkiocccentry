@@ -509,21 +509,21 @@ valid_contest_id(char *str)
 		return false;
 	    }
 	} else {
-	    if (!isxdigit(str[i])) {
+	    if (!isxdigit((unsigned char) str[i])) {
 		return false;
 	    }
 	}
     }
 
     /* candidate must have desired version */
-    version = digittoint(str[14]);
+    version = digittoint((unsigned char) str[14]);
     if (version != UUID_VERSION) {
 	return false;
     }
     dbg(DBG_HIGH, "UUID version hex char: %1x", version);
 
     /* candidate must have desired variant */
-    variant = digittoint(str[19]);
+    variant = digittoint((unsigned char) str[19]);
     if (variant != UUID_VARIANT_0 && variant != UUID_VARIANT_1 &&
 		variant != UUID_VARIANT_2 && variant != UUID_VARIANT_3) {
 	return false;
@@ -2516,7 +2516,7 @@ test_IOCCC_contest_id(char const *str)
                 return false;
             }
         } else {
-            if (!isxdigit(str[i])) {
+            if (!isxdigit((unsigned char) str[i])) {
 		json_dbg(JSON_DBG_MED, __func__,
 			 "invalid: non-test IOCCC_contest_id contains invalid character at position %zu", i);
 		json_dbg(JSON_DBG_HIGH, __func__,
@@ -2527,7 +2527,7 @@ test_IOCCC_contest_id(char const *str)
     }
 
     /* candidate must have desired version */
-    version = digittoint(str[14]);
+    version = digittoint((unsigned char) str[14]);
     if (version != UUID_VERSION) {
 	json_dbg(JSON_DBG_MED, __func__,
 		 "invalid: UUID version hex char != UUID_VERSION %x", UUID_VERSION);
@@ -2537,7 +2537,7 @@ test_IOCCC_contest_id(char const *str)
     }
 
     /* candidate must have desired variant */
-    variant = digittoint(str[19]);
+    variant = digittoint((unsigned char) str[19]);
     if (variant != UUID_VARIANT_0 && variant != UUID_VARIANT_1 &&
 	variant != UUID_VARIANT_2 && variant != UUID_VARIANT_3) {
 	json_dbg(JSON_DBG_MED, __func__,

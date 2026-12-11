@@ -314,7 +314,7 @@ main(int argc, char *argv[])
 		    not_reached();
 		}
 	    } else {
-		if (!isxdigit(contest_id[i])) {
+		if (!isxdigit((unsigned char) contest_id[i])) {
 		    err(65, __func__, "UUID-submit_slot not found or UUID syntax is invalid: %s", filepath);
 		    not_reached();
 		}
@@ -322,14 +322,14 @@ main(int argc, char *argv[])
 	}
 
 	/* candidate must have desired version */
-	version = digittoint(contest_id[14]);
+	version = digittoint((unsigned char) contest_id[14]);
 	if (version != UUID_VERSION) {
 	    err(66, __func__, "UUID token version %x != %x: %s", version, UUID_VERSION, filepath);
 	    not_reached();
 	}
 
 	/* candidate must have desired variant */
-	variant = digittoint(contest_id[19]);
+	variant = digittoint((unsigned char) contest_id[19]);
 	if (variant != UUID_VARIANT_0 && variant != UUID_VARIANT_1 && variant != UUID_VARIANT_2 && variant != UUID_VARIANT_3) {
 	    err(67, __func__, "UUID token variant %x not one of %x, %x, %x, %x: %s", variant, UUID_VARIANT_0,
                     UUID_VARIANT_1, UUID_VARIANT_2, UUID_VARIANT_3, filepath);
