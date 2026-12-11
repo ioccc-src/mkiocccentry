@@ -306,28 +306,44 @@ main(int argc, char *argv[])
 	}
 	memcpy(contest_id, uuid, UUID_LEN);
 	contest_id[UUID_LEN] = '\0';
-	if (!test_UUID_format(contest_id) ||
-	    sscanf(uuid, "%8x-%4x-%1x%3x-%1x%3x-%8x%4x-%d%c", &a, &b, &version, &c, &variant,
-		   &d, &e, &f, &submit_slot, &guard) != 9) {
-	    err(64, __func__, "UUID-submit_slot not found or UUID syntax is invalid: %s", filepath);
-	    not_reached();
+	/* candidate must have hex digits and dashs in correct positions */
+	for (i = 0; i < UUID_LEN; i++) {
+	    if (i == 8 || i == 13 || i == 18 || i == 23) {
+		if (contest_id[i] != '-') {
+		    err(64, __func__, "UUID-submit_slot not found or UUID syntax is invalid: %s", filepath);
+		    not_reached();
+		}
+	    } else {
+		if (!isxdigit(contest_id[i])) {
+		    err(65, __func__, "UUID-submit_slot not found or UUID syntax is invalid: %s", filepath);
+		    not_reached();
+		}
+	    }
 	}
+
+	/* candidate must have desired version */
+	version = digittoint(contest_id[14]);
 	if (version != UUID_VERSION) {
-	    err(65, __func__, "UUID token version %x != %x: %s", version, UUID_VERSION, filepath);
+	    err(66, __func__, "UUID token version %x != %x: %s", version, UUID_VERSION, filepath);
 	    not_reached();
 	}
+
+	/* candidate must have desired variant */
+	variant = digittoint(contest_id[19]);
 	if (variant != UUID_VARIANT_0 && variant != UUID_VARIANT_1 && variant != UUID_VARIANT_2 && variant != UUID_VARIANT_3) {
-	    err(66, __func__, "UUID token variant %x not one of %x, %x, %x, %x: %s", variant, UUID_VARIANT_0,
+	    err(67, __func__, "UUID token variant %x not one of %x, %x, %x, %x: %s", variant, UUID_VARIANT_0,
                     UUID_VARIANT_1, UUID_VARIANT_2, UUID_VARIANT_3, filepath);
 	    not_reached();
 	}
+
 	dbg(DBG_LOW, "submit ID is a valid UUID: %s", uuid);
+
 	if (submit_slot < 0) {
-	    err(67, __func__, "submit_slot %d is < 0: %s", submit_slot, filepath);
+	    err(68, __func__, "submit_slot %d is < 0: %s", submit_slot, filepath);
 	    not_reached();
 	}
 	if (submit_slot > MAX_SUBMIT_SLOT) {
-	    err(68, __func__, "submit_slot %d is > %d: %s", submit_slot, MAX_SUBMIT_SLOT, filepath);
+	    err(69, __func__, "submit_slot %d is > %d: %s", submit_slot, MAX_SUBMIT_SLOT, filepath);
 	    not_reached();
 	}
 	dbg(DBG_LOW, "submit number is valid: %d", submit_slot);

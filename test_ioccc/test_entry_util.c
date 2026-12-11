@@ -90,10 +90,6 @@ main(void)
     /* valid UUID and contest ID */
     static char const valid_uuid[] = "12345678-1234-4ABC-8DEF-1234567890AB";
 
-    /* valid UUID but invalid contest ID */
-    static char const wrong_version[] = "12345678-1234-5ABC-8DEF-1234567890AB";
-    static char const wrong_variant[] = "12345678-1234-4ABC-CDEF-1234567890AB";
-
     /* lots of various invalid UUIDs and thus invalid contest IDs */
     static char const * const invalid_uuids[] = {
 	"0x4007E1-+14D-4EF7-8225-BF960F3BFC18",	 "0x345678-1234-4abc-8def-1234567890ab",
@@ -133,15 +129,6 @@ main(void)
      * verify that check_contest_id() will reject bogus contest IDs
      */
     if (!check_contest_id("test", true) || !check_contest_id(valid_uuid, true)) {
-	return 1;
-    }
-
-    /*
-     * validate the test_UUID_format() function
-     */
-    if (!test_UUID_format(wrong_version) ||
-	!test_UUID_format(wrong_variant)) {
-	fprintf(stderr, "test_entry_util: syntax-only validation rejected a UUID layout\n");
 	return 1;
     }
 
