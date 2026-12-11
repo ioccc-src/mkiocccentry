@@ -5353,8 +5353,8 @@ test_title(char const *str)
     }
     /* check for valid title chars are safe and sound :-) */
     safe = safe_path_str(str, false, false); /* safe == true if ^[0-9a-z_.][0-9a-z._+-]*$ */
-    sound = isnumber((unsigned char)str[0]) || islower((unsigned char)str[0]);  /* sound == true if ^[0-9a-z] */
-    if (safe == false || sound == false) {
+    sound = isdigit((unsigned char)str[0]) || islower((unsigned char)str[0]);  /* sound == true if ^[0-9a-z] */
+    if (!(safe && sound)) {
 	json_dbg(JSON_DBG_MED, __func__,
 		 "invalid: title does not match regexp ^[0-9a-z][0-9a-z._+-]*$");
 	json_dbg(JSON_DBG_HIGH, __func__,
