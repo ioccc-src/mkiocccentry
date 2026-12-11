@@ -85,12 +85,12 @@
  *
  * NOTE: This should match the latest Release string in CHANGES.md
  */
-#define MKIOCCCENTRY_REPO_VERSION "2.12.17 2026-12-10"	/* special release format: major.minor[.patch] YYYY-MM-DD */
+#define MKIOCCCENTRY_REPO_VERSION "2.12.17 2026-12-11"	/* special release format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official soup version (aka recipe :-) )
  */
-#define SOUP_VERSION "2.4.11 2026-12-10"		/* format: major.minor[.patch] YYYY-MM-DD */
+#define SOUP_VERSION "2.4.12 2026-12-11"		/* format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official iocccsize version
@@ -152,7 +152,7 @@
 /*
  * official txzchk version
  */
-#define TXZCHK_VERSION "2.2.2 2026-12-10"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define TXZCHK_VERSION "2.2.2 2026-12-11"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_TXZCHK_VERSION TXZCHK_VERSION
 #else
