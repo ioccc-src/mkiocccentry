@@ -90,6 +90,23 @@ main(void)
     /* valid UUID and contest ID */
     static char const valid_uuid[] = "12345678-1234-4ABC-8DEF-1234567890AB";
 
+    /* valid UUID, version not valid for contest ID */
+    static char const * const invalid_version[] = {
+	"f81d4fae-7dec-11d0-8765-00a0c91e6bf6", "3d6f1234-5678-3abc-9def-0123456789ab",
+	"3aea5a63-f50b-5bf2-93b8-7e99df390f4d", "1ec9414c-232a-6b00-b3c8-9e6be84e015f",
+	"018fafff-7f29-7cc4-8bfb-3f8d08c687d2", "00112233-4455-8677-8899-aabbccddeeff",
+    };
+
+    /* valid UUID, variant not valid for contest ID */
+    static char const * const invalid_variant[] = {
+	"db6c7fa6-8089-4f6b-0788-eafbece49c8d", "6602462f-96f6-4109-12ef-51809e078f0a",
+	"d35a9f0b-6b11-4b73-2278-8cb35fe54653", "6fc0b602-cf31-490c-36ff-2d861a09905f",
+	"51ced060-3753-437c-4c07-b4c58976c07c", "e6539c1e-d523-432d-53b4-1e8e2595fe5c",
+	"483d747d-d5cc-4d19-6a06-55492ead91ef", "94a304d5-0915-4e12-7215-a60306579ca7",
+	"6ba9d5ef-c20d-45b9-c89c-8a669b2d970f", "8e0bced4-9f6d-4662-dc5a-50280170be10",
+	"8e0bced4-9f6d-4662-ec5a-50280170be10", "8e0bced4-9f6d-4662-fc5a-50280170be10",
+    };
+
     /* lots of various invalid UUIDs and thus invalid contest IDs */
     static char const * const invalid_uuids[] = {
 	"0x4007E1-+14D-4EF7-8225-BF960F3BFC18",	 "0x345678-1234-4abc-8def-1234567890ab",
@@ -132,6 +149,23 @@ main(void)
 	return 1;
     }
 
+    /*
+     * verify that the invalid_version[] array are all invalid contest IDs
+     */
+    for (i = 0; i < sizeof(invalid_version) / sizeof(invalid_version[0]); ++i) {
+	if (!check_contest_id(invalid_version[i], false)) {
+	    return 1;
+	}
+    }
+
+    /*
+     * verify that the invalid_variant[] array are all invalid contest IDs
+     */
+    for (i = 0; i < sizeof(invalid_variant) / sizeof(invalid_variant[0]); ++i) {
+	if (!check_contest_id(invalid_variant[i], false)) {
+	    return 1;
+	}
+    }
 
     /*
      * verify that the invalid_uuids[] array are all invalid contest IDs
