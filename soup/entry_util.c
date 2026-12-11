@@ -471,6 +471,10 @@ valid_contest_id(char *str)
 	return false;
     }
 
+    if (*str == '\0') { /* strlen(str) == 0 */
+	return false;
+    }
+
     if (strcmp(str, "test") == 0) {
 	/*
 	 * special case: test is valid
@@ -2467,6 +2471,11 @@ test_IOCCC_contest_id(char const *str)
      */
     if (str == NULL) {
 	warn(__func__, "str is NULL");
+	return false;
+    }
+
+    if (*str == '\0') { /* strlen(str) == 0 */
+	warn(__func__, "str is empty");
 	return false;
     }
 
