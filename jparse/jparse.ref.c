@@ -59,7 +59,6 @@
 /* START of m4 controls */
 /* M4_YY_BISON_LVAL */
 /* <M4_YY_BISON_LLOC> */
-/* M4_MODE_EXTRA_TYPE = struct json_extra * */
 /* M4_YY_TABLES_VERIFY = 0 */
 /* M4_YY_REENTRANT */
 /* M4_MODE_NO_DO_STDINIT */
@@ -93,7 +92,7 @@
 #define FLEX_SCANNER
 #define YY_FLEX_MAJOR_VERSION 2
 #define YY_FLEX_MINOR_VERSION 7
-#define YY_FLEX_SUBMINOR_VERSION 18
+#define YY_FLEX_SUBMINOR_VERSION 19
 #if YY_FLEX_SUBMINOR_VERSION > 0
 #define FLEX_BETA
 #endif
@@ -362,6 +361,7 @@ extern int fileno(FILE *);
 #include <string.h>
 #include <errno.h>
 #include <stdlib.h>
+#include <limits.h>
 
 /* end standard C headers. */
 
@@ -2571,10 +2571,10 @@ yybuffer yy_scan_buffer  (char * base, yy_size_t  size , yyscan_t yyscanner)
 {
 	yybuffer b;
 	
-	if ( size < 2 ||
+	if ( size < 2 || size > (size_t) INT_MAX ||
 	     base[size-2] != YY_END_OF_BUFFER_CHAR ||
 	     base[size-1] != YY_END_OF_BUFFER_CHAR ) {
-		/* They forgot to leave room for the EOB's. */
+		/* The size must fit in an int and include both EOB characters. */
 		return NULL;
 	}
 	b = (yybuffer) yyalloc( sizeof( *b ) , yyscanner );
@@ -2609,7 +2609,7 @@ yybuffer yy_scan_string (const char * yystr , yyscan_t yyscanner)
 {
 	size_t len = strlen( yystr );
 	
-	if ( (size_t) (int) len != len ) {
+	if ( len > (size_t) (INT_MAX - 2) ) {
 		YY_FATAL_ERROR( "string too long for yy_scan_string()" );
 	}
 	return yy_scan_bytes( yystr, (int) len , yyscanner);
@@ -2630,6 +2630,9 @@ yybuffer yy_scan_bytes  (const char * yybytes, int  _yybytes_len , yyscan_t yysc
 	
 	if ( _yybytes_len < 0 ) {
 		YY_FATAL_ERROR( "negative length in yy_scan_bytes()" );
+	}
+	if ( _yybytes_len > INT_MAX - 2 ) {
+		YY_FATAL_ERROR( "length too large in yy_scan_bytes()" );
 	}
 	/* Get memory for full buffer, including space for trailing EOB's. */
 	n = (yy_size_t) _yybytes_len + 2;
