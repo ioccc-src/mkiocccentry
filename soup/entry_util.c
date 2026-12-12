@@ -507,14 +507,14 @@ test_UUID_format(char const *str)
     }
 
     /* candidate must have desired version */
-    version = digittoint((unsigned char) str[14]);
+    version = my_digittoint(str[14]);
     if (version != UUID_VERSION) {
 	return false;
     }
     dbg(DBG_VHIGH, "UUID version hex char: %1x", version);
 
     /* candidate must have desired variant */
-    variant = digittoint((unsigned char) str[19]);
+    variant = my_digittoint(str[19]);
     if (variant != UUID_VARIANT_0 && variant != UUID_VARIANT_1 &&
 		variant != UUID_VARIANT_2 && variant != UUID_VARIANT_3) {
 	return false;
@@ -556,8 +556,8 @@ valid_contest_id(char *str)
     /*
      * convert to UUID lower case before checking
      */
-    for (i = 0; i < UUID_LEN; ++i) {
-	str[i] = (char)tolower(str[i]);
+    for (i = 0; str[i] != '\0'; ++i) {
+	str[i] = (char) tolower((unsigned char) str[i]);
     }
     dbg(DBG_VVHIGH, "converted the IOCCC contest ID to: %s", str);
 

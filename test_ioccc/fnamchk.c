@@ -303,34 +303,39 @@ main(int argc, char *argv[])
 			     len, (UUID_LEN+1+MAX_SUBMIT_SLOT_CHARS), filepath); /*ooo*/
 	    not_reached();
 	}
+	ret = sscanf(uuid + UUID_LEN, "-%d%c", &submit_slot, &guard);
+	if (ret != 1) {
+	    err(64, __func__, "submit slot number not found after UUID: %s", filepath);
+	    not_reached();
+	}
 	memcpy(contest_id, uuid, UUID_LEN);
 	contest_id[UUID_LEN] = '\0';
 	/* candidate must have hex digits and dashs in correct positions */
 	for (i = 0; i < UUID_LEN; i++) {
 	    if (i == 8 || i == 13 || i == 18 || i == 23) {
 		if (contest_id[i] != '-') {
-		    err(64, __func__, "UUID-submit_slot not found or UUID syntax is invalid: %s", filepath);
+		    err(65, __func__, "UUID-submit_slot not found or UUID syntax is invalid: %s", filepath);
 		    not_reached();
 		}
 	    } else {
 		if (!isxdigit((unsigned char) contest_id[i])) {
-		    err(65, __func__, "UUID-submit_slot not found or UUID syntax is invalid: %s", filepath);
+		    err(66, __func__, "UUID-submit_slot not found or UUID syntax is invalid: %s", filepath);
 		    not_reached();
 		}
 	    }
 	}
 
 	/* candidate must have desired version */
-	version = digittoint((unsigned char) contest_id[14]);
+	version = my_digittoint(contest_id[14]);
 	if (version != UUID_VERSION) {
-	    err(66, __func__, "UUID token version %x != %x: %s", version, UUID_VERSION, filepath);
+	    err(67, __func__, "UUID token version %x != %x: %s", version, UUID_VERSION, filepath);
 	    not_reached();
 	}
 
 	/* candidate must have desired variant */
-	variant = digittoint((unsigned char) contest_id[19]);
+	variant = my_digittoint(contest_id[19]);
 	if (variant != UUID_VARIANT_0 && variant != UUID_VARIANT_1 && variant != UUID_VARIANT_2 && variant != UUID_VARIANT_3) {
-	    err(67, __func__, "UUID token variant %x not one of %x, %x, %x, %x: %s", variant, UUID_VARIANT_0,
+	    err(68, __func__, "UUID token variant %x not one of %x, %x, %x, %x: %s", variant, UUID_VARIANT_0,
                     UUID_VARIANT_1, UUID_VARIANT_2, UUID_VARIANT_3, filepath);
 	    not_reached();
 	}
@@ -338,11 +343,11 @@ main(int argc, char *argv[])
 	dbg(DBG_LOW, "submit ID is a valid UUID: %s", uuid);
 
 	if (submit_slot < 0) {
-	    err(68, __func__, "submit_slot %d is < 0: %s", submit_slot, filepath);
+	    err(69, __func__, "submit_slot %d is < 0: %s", submit_slot, filepath);
 	    not_reached();
 	}
 	if (submit_slot > MAX_SUBMIT_SLOT) {
-	    err(69, __func__, "submit_slot %d is > %d: %s", submit_slot, MAX_SUBMIT_SLOT, filepath);
+	    err(70, __func__, "submit_slot %d is > %d: %s", submit_slot, MAX_SUBMIT_SLOT, filepath);
 	    not_reached();
 	}
 	dbg(DBG_LOW, "submit number is valid: %d", submit_slot);
@@ -354,17 +359,17 @@ main(int argc, char *argv[])
      */
     timestamp_str = strtok_r(NULL, ".", &saveptr);
     if (timestamp_str == NULL) {
-	err(70, __func__, "nothing found after second '.' separated token of submit number: %s", filepath);
+	err(71, __func__, "nothing found after second '.' separated token of submit number: %s", filepath);
 	not_reached();
     }
     if (!ignore_timestamp) {
         ret = sscanf(timestamp_str, "%jd%c", &timestamp, &guard);
         if (ret != 1) {
-            err(71, __func__, "timestamp not found after \"submit_slot.\": %s is not a timestamp: %s", timestamp_str, filepath);
+            err(72, __func__, "timestamp not found after \"submit_slot.\": %s is not a timestamp: %s", timestamp_str, filepath);
             not_reached();
         }
         if (timestamp < MIN_TIMESTAMP) {
-            err(72, __func__, "timestamp: %jd is < %jd: %s", timestamp, (intmax_t)MIN_TIMESTAMP, filepath);
+            err(73, __func__, "timestamp: %jd is < %jd: %s", timestamp, (intmax_t)MIN_TIMESTAMP, filepath);
             not_reached();
         }
         dbg(DBG_LOW, "timestamp is valid: %jd", timestamp);
@@ -375,11 +380,11 @@ main(int argc, char *argv[])
      */
     extension = strtok_r(NULL, ".", &saveptr);
     if (extension == NULL) {
-	err(73, __func__, "nothing found after third '.' separated token of timestamp: %s", filepath);
+	err(74, __func__, "nothing found after third '.' separated token of timestamp: %s", filepath);
 	not_reached();
     }
     if (strcmp(extension, ext) != 0) {
-	err(74, __func__, "extension %s != %s: %s", extension, ext, filepath);
+	err(75, __func__, "extension %s != %s: %s", extension, ext, filepath);
 	not_reached();
     }
     dbg(DBG_LOW, "filename extension is valid: %s", extension);
@@ -389,7 +394,7 @@ main(int argc, char *argv[])
      */
     safe = safe_str(filepath, true, true); /* ^[/0-9A-Za-z._+-]+$ */
     if (safe == false) {
-	err(75, __func__, "filepath: safe_str(%s, true, true) is false", filepath);
+	err(76, __func__, "filepath: safe_str(%s, true, true) is false", filepath);
 	not_reached();
     }
 
@@ -398,7 +403,7 @@ main(int argc, char *argv[])
      */
     safe = safe_path_str(filename, false, false); /* ^[0-9a-z._][0-9a-z._+-]*$ */
     if (safe == false) {
-	err(76, __func__, "basename: safe_path_str(%s, false, false) is false", filename);
+	err(77, __func__, "basename: safe_path_str(%s, false, false) is false", filename);
 	not_reached();
     }
 
@@ -409,7 +414,7 @@ main(int argc, char *argv[])
     errno = 0;		/* pre-clear errno for errp() */
     ret = printf("%s\n", uuid);
     if (ret <= 0) {
-	errp(77, __func__, "printf of submit directory basename failed");
+	errp(78, __func__, "printf of submit directory basename failed");
 	not_reached();
     }
 
