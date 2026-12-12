@@ -27,7 +27,7 @@ Added `test_ioccc/test_entry_util.c` to test the improved
 functionally.
 
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.17 2026-12-11"`.
-Changed `MKIOCCCENTRY_VERSION` to `"2.5.3 2026-12-10"`.
+Changed `MKIOCCCENTRY_VERSION` to `"2.5.4 2026-12-10"`.
 Changed `TXZCHK_VERSION` to `"2.2.2 2026-12-11"`.
 Changed `CHKENTRY_VERSION` to `"2.4.3 2026-12-10"`.
 Changed `SOUP_VERSION` to `"2.4.12 2026-12-11"`.

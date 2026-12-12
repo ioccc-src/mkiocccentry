@@ -454,6 +454,9 @@ free_manifest(struct manifest *manp)
  * Returns true if it's valid.
  *
  * Returns false if it's invalid, NULL or empty string.
+ *
+ * NOTE: The test_UUID_format() function does NOT allow for the contest ID
+ *	 of "test".  Handing "test" needs to be made by the calling function.
  */
 bool
 test_UUID_format(char const *str)
@@ -470,13 +473,6 @@ test_UUID_format(char const *str)
     }
     if (*str == '\0') { /* strlen(str) == 0 */
 	return false;
-    }
-
-    /*
-     * special case: test is valid
-     */
-    if (strcmp(str, "test") == 0) {
-	return true;
     }
 
     /*
@@ -538,12 +534,33 @@ test_UUID_format(char const *str)
  * Returns false if it's invalid, NULL or empty string.
  *
  * Side effect: this function applies `tolower()` to its input.
+ *
+ * NOTE: As a special test case, the contest ID of "test" will return true.
  */
 bool
 valid_contest_id(char *str)
 {
     bool valid;
     size_t i;
+
+    /*
+     * firewall
+     */
+    if (str == NULL) {
+	warn(__func__, "str is NULL");
+	return false;
+    }
+    if (*str == '\0') { /* strlen(str) == 0 */
+	warn(__func__, "str is empty");
+	return false;
+    }
+
+    /*
+     * special case: test is valid
+     */
+    if (strcmp(str, "test") == 0) {
+	return true;
+    }
 
     /*
      * firewall - perform the test_UUID_format tests, NULL and empty string checks
@@ -2489,6 +2506,8 @@ test_IOCCC_auth_version(char const *str)
  * returns:
  *	true ==> string is valid,
  *	false ==> string is NOT valid, or NULL pointer, or some internal error
+ *
+ * NOTE: As a special test case, the contest ID of "test" will return true.
  */
 bool
 test_IOCCC_contest_id(char const *str)
@@ -2502,7 +2521,6 @@ test_IOCCC_contest_id(char const *str)
 	warn(__func__, "str is NULL");
 	return false;
     }
-
     if (*str == '\0') { /* strlen(str) == 0 */
 	warn(__func__, "str is empty");
 	return false;
