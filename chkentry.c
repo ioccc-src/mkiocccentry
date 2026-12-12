@@ -730,7 +730,7 @@ chk_json(FILE *err, char const *submission_dir, char const *filename, struct jso
 
 	    /* free storage */
 	    if (val_err != NULL) {
-		free_count_err(val_err);
+		free_val_err(val_err);
 		val_err = NULL;
 	    }
 	    if (tree != NULL) {
@@ -773,7 +773,7 @@ chk_json(FILE *err, char const *submission_dir, char const *filename, struct jso
 		count_err = NULL;
 	    }
 	    if (val_err != NULL) {
-		free_count_err(val_err);
+		free_val_err(val_err);
 		val_err = NULL;
 	    }
 	    if (tree != NULL) {
@@ -810,7 +810,7 @@ chk_json(FILE *err, char const *submission_dir, char const *filename, struct jso
 		count_err = NULL;
 	    }
 	    if (val_err != NULL) {
-		free_count_err(val_err);
+		free_val_err(val_err);
 		val_err = NULL;
 	    }
 	    if (tree != NULL) {
@@ -828,7 +828,7 @@ chk_json(FILE *err, char const *submission_dir, char const *filename, struct jso
 	    count_err = NULL;
 	}
 	if (val_err != NULL) {
-	    free_count_err(val_err);
+	    free_val_err(val_err);
 	    val_err = NULL;
 	}
     }

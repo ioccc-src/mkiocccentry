@@ -67,6 +67,42 @@
 
 
 /*
+ * compatibility
+ */
+
+/*
+ * my_digittoint - a more portable replacement for digittoint(3)
+ *
+ * The BSD digittoint(3) function isn't portable to a number of platforms,
+ * so we recreate its functionality below.
+ *
+ * given:
+ *      c       - character to convert
+ *
+ * returns:
+ *      integer value of c as if it were a HEX ASCII character, or 0 otherwise.
+ */
+static inline int
+my_digittoint(int c)
+{
+    unsigned char uc = (unsigned char)c;
+
+    /* convert a digit into an integer */
+    if (isdigit(uc)) {
+        return uc - '0';
+    }
+
+    /* convert a hexdigit into an integer */
+    if (isxdigit(uc)) {
+        return tolower(uc) - 'a' + 10;
+    }
+
+    /* like with BSD digittoint(3) - return 0 otherwise */
+    return 0;
+}
+
+
+/*
  * defines
  */
 
@@ -295,6 +331,8 @@ extern char *form_tar_filename(char const *IOCCC_contest_id, unsigned int submit
 extern bool test_version(char const *str, char const *min);
 extern bool test_poison(char const *str,  char const **poisons);
 extern bool test_IOCCC_auth_version(char const *str);
+/* Checks UUID length, hyphens, and hex digits; version and variant are separate. */
+extern bool test_UUID_format(char const *str);
 extern bool test_IOCCC_contest_id(char const *str);
 extern bool test_IOCCC_info_version(char const *str);
 extern bool test_Makefile(char const *str);

@@ -1,7 +1,7 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
-## Release 2.12.17 2026-12-10
+## Release 2.12.17 2026-12-11
 
 **IMPORTANT NOTE**:
 
@@ -9,16 +9,28 @@ While you are **NOT** required to use this release in order to submit to
 **IOCCC30**, we do **RECOMMEND** that you use and install this release of the
 mkiocccentry toolkit.
 
-Fix issue #1462 and #1453. No details given here Landon is also working on
+Fixed issue #1462 and #1453. No details given here Landon is also working on
 changes and I want to try and prevent clashes. The chkentry version was updated
 and the mkiocccentry version were updated too:
 
-Changed `MKIOCCCENTRY_VERSION` to `"2.5.3 2026-12-10"`.
-Changed `CHKENTRY_VERSION` to `"2.4.2 2026-12-10"`.
+Fixed issue #1455 - tool check paths duplicated/missing.
 
-Fixed issue #1455.
+Fixed issue #1447 - reject malformed UUIDs in contest IDs and submission archive filenames.
 
-Changed `SOUP_VERSION` to `"2.4.10 2026-12-10"`.
+Fixed issue #1461 - proper mkiocccentry title validation
+
+Improved how UUIDs and contest IDs are validated as per PR #1465,
+thanks to the work of GitHub user @tcort.
+
+Added `test_ioccc/test_entry_util.c` to test the improved
+`test_UUID_format()`, `test_IOCCC_contest_id()`, and `valid_contest_id()`
+functionally.
+
+Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.17 2026-12-11"`.
+Changed `MKIOCCCENTRY_VERSION` to `"2.5.4 2026-12-10"`.
+Changed `TXZCHK_VERSION` to `"2.2.2 2026-12-11"`.
+Changed `CHKENTRY_VERSION` to `"2.4.3 2026-12-10"`.
+Changed `SOUP_VERSION` to `"2.4.12 2026-12-11"`.
 
 
 ## Release 2.12.16 2026-12-09

@@ -159,7 +159,7 @@ main(int argc, char **argv)
 {
     extern char *optarg;		    /* option argument */
     extern int optind;			    /* argv index of the next arg */
-    char *tar = TAR_PATH_0;		    /* path to tar executable that supports the -J (xz) option */
+    char *tar = NULL;			    /* set by -t or resolved by find_utils() */
     char *fnamchk = FNAMCHK_PATH_0;	    /* path to fnamchk tool */
     int i;
     bool found_tar = false;                     /* for find_utils */

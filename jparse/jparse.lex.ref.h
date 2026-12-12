@@ -59,7 +59,6 @@
 /* START of m4 controls */
 /* M4_YY_BISON_LVAL */
 /* <M4_YY_BISON_LLOC> */
-/* M4_MODE_EXTRA_TYPE = struct json_extra * */
 /* M4_YY_TABLES_VERIFY = 0 */
 /* M4_YY_REENTRANT */
 /* M4_MODE_NO_DO_STDINIT */
@@ -97,7 +96,7 @@
 #define FLEX_SCANNER
 #define YY_FLEX_MAJOR_VERSION 2
 #define YY_FLEX_MINOR_VERSION 7
-#define YY_FLEX_SUBMINOR_VERSION 17
+#define YY_FLEX_SUBMINOR_VERSION 19
 #if YY_FLEX_SUBMINOR_VERSION > 0
 #define FLEX_BETA
 #endif
@@ -366,6 +365,7 @@ extern int fileno(FILE *);
 #include <string.h>
 #include <errno.h>
 #include <stdlib.h>
+#include <limits.h>
 
 /* end standard C headers. */
 

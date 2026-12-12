@@ -79,6 +79,13 @@ TAR="$(type -P tar 2>/dev/null)"
 #
 # but due to the reasons cited above we must rely on the more complicated form:
 [[ -z "$TAR" ]] && TAR="/usr/bin/tar"
+PATH_TAR_DIRECTORY="$(CDPATH='' cd -- "$(dirname "$TAR")" && pwd -P)"
+status=$?
+if [[ ${status} -ne 0 ]]; then
+    echo "$0: ERROR: could not resolve the directory containing PATH tar: $TAR" 1>&2
+    exit 9
+fi
+PATH_TAR="$PATH_TAR_DIRECTORY/$(basename "$TAR")"
 
 # get ls path
 LS="$(type -P ls 2>/dev/null)"
@@ -413,15 +420,229 @@ test -f "${topdir}"/prog.c || echo "int main(){}" >"${topdir}"/prog.c
 # delete the work directory for next test
 find "${workdir_esc}" -mindepth 1 -depth -delete
 mkdir -p -- "${WORKDIR}" "${WORKDIR_GOOD}" "${WORKDIR_BAD}"
+# Use a relative tar symlink for this run to verify it still works after chdir.
+TAR_DIRECTORY="$(CDPATH='' cd -- "$(dirname "$TAR")" && pwd -P)"
+status=$?
+if [[ ${status} -ne 0 ]]; then
+    echo "$0: ERROR: could not resolve the directory containing tar: $TAR" 1>&2
+    exit 9
+fi
+TAR_WRAPPER_DIRECTORY="$(CDPATH='' cd -- "$WORKDIR" && pwd -P)"
+status=$?
+if [[ ${status} -ne 0 ]]; then
+    echo "$0: ERROR: could not resolve the tar wrapper directory: $WORKDIR" 1>&2
+    exit 9
+fi
+TAR_WRAPPER="$WORKDIR/tar-wrapper"
+TAR_WRAPPER_TARGET="$WORKDIR/tar-wrapper-target"
+TAR_WRAPPER_MARKER="$TAR_WRAPPER_DIRECTORY/tar-wrapper-invoked"
+TAR_ABSOLUTE="$TAR_DIRECTORY/$(basename "$TAR")"
+# shellcheck disable=SC2016
+if ! printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$0" "$@" >> %q\nexec %q "$@"\n' \
+    "$TAR_WRAPPER_MARKER" "$TAR_ABSOLUTE" > "$TAR_WRAPPER_TARGET" ||
+   ! chmod +x "$TAR_WRAPPER_TARGET" ||
+   ! ln -s "$(basename "$TAR_WRAPPER_TARGET")" "$TAR_WRAPPER"; then
+    echo "$0: ERROR: could not create relative recording tar wrapper: $TAR_WRAPPER" 1>&2
+    rm -f -- "$TAR_WRAPPER" "$TAR_WRAPPER_TARGET" "$TAR_WRAPPER_MARKER"
+    exit 9
+fi
 # test empty prog.c, ignoring the warning about it
 echo "# $TEST_NAME - this good submission must PASS"
 echo
-echo "./mkiocccentry -y -Y -q -W -i answers.txt -m $MAKE -F $FNAMCHK -t $TAR -T $TXZCHK -e -l $LS  -v $V_FLAG -J $J_FLAG -- ${WORKDIR_GOOD} ${topdir}"
-./mkiocccentry -y -Y -q -W -i answers.txt -m "$MAKE" -F "$FNAMCHK" -t "$TAR" -T "$TXZCHK" -e -l "$LS"  -v "$V_FLAG" -J "$J_FLAG" -- "${WORKDIR_GOOD}" "${topdir}"
+echo "./mkiocccentry -y -Y -q -W -i answers.txt -m $MAKE -F $FNAMCHK -t $TAR_WRAPPER -T $TXZCHK -e -l $LS  -v $V_FLAG -J $J_FLAG -- ${WORKDIR_GOOD} ${topdir}"
+./mkiocccentry -y -Y -q -W -i answers.txt -m "$MAKE" -F "$FNAMCHK" -t "$TAR_WRAPPER" -T "$TXZCHK" -e -l "$LS"  -v "$V_FLAG" -J "$J_FLAG" -- "${WORKDIR_GOOD}" "${topdir}"
 status=$?
+rm -f -- "$TAR_WRAPPER"
 if [[ ${status} -ne 0 ]]; then
+    rm -f -- "$TAR_WRAPPER_TARGET" "$TAR_WRAPPER_MARKER"
     echo "$0: ERROR: mkiocccentry non-zero exit code: $status" 1>&2
     exit "${status}"
+fi
+if [[ ! -s "$TAR_WRAPPER_MARKER" ]]; then
+    rm -f -- "$TAR_WRAPPER_TARGET"
+    echo "$0: ERROR: mkiocccentry did not invoke the selected tar wrapper" 1>&2
+    exit 15
+fi
+TAR_WRAPPER_INVOKED_AS="$(head -n 1 "$TAR_WRAPPER_MARKER")"
+if [[ "${TAR_WRAPPER_INVOKED_AS##*/}" != "$(basename "$TAR_WRAPPER")" ]] ||
+   ! grep -Fqx -- "--format=v7" "$TAR_WRAPPER_MARKER" ||
+   ! grep -Fqx -- "-cJf" "$TAR_WRAPPER_MARKER"; then
+    rm -f -- "$TAR_WRAPPER_TARGET" "$TAR_WRAPPER_MARKER"
+    echo "$0: ERROR: mkiocccentry did not use the relative tar wrapper for archive creation" 1>&2
+    exit 15
+fi
+rm -f -- "$TAR_WRAPPER_TARGET" "$TAR_WRAPPER_MARKER"
+
+# Verify that the default tar is resolved through PATH, not from the invocation
+# directory, and that txzchk receives that same resolved tar path.
+TAR_PROBE_DIRECTORY="$WORKDIR/tar-path-probe"
+TAR_PROBE_WRAPPER="$TAR_PROBE_DIRECTORY/tar"
+TAR_PROBE_MARKER="$PWD/$TAR_PROBE_DIRECTORY/tar-wrapper-invoked"
+WORKDIR_DEFAULT="$WORKDIR/default-tar"
+if ! mkdir -p -- "$TAR_PROBE_DIRECTORY" "$WORKDIR_DEFAULT" ||
+   ! ln -s -- "$PWD/chkentry" "$TAR_PROBE_DIRECTORY/chkentry"; then
+    echo "$0: ERROR: could not prepare the tar probe directories and chkentry link" 1>&2
+    exit 9
+fi
+# shellcheck disable=SC2016
+if ! printf '#!/bin/sh\nprintf "%%s\\n" "$0" "$@" > %q || exit 1\nexec %q "$@"\n' \
+    "$TAR_PROBE_MARKER" "$PATH_TAR" > "$TAR_PROBE_WRAPPER" ||
+   ! chmod +x "$TAR_PROBE_WRAPPER"; then
+    rm -f -- "$TAR_PROBE_WRAPPER" "$TAR_PROBE_MARKER"
+    echo "$0: ERROR: could not create the local tar path-probe wrapper: $TAR_PROBE_WRAPPER" 1>&2
+    exit 9
+fi
+TOPDIR="$PWD"
+absolute_tool_path()
+{
+    case "$1" in
+    /*) printf '%s\n' "$1" ;;
+    *) printf '%s/%s\n' "$TOPDIR" "$1" ;;
+    esac
+}
+FNAMCHK_ABSOLUTE="$(absolute_tool_path "$FNAMCHK")"
+TXZCHK_ABSOLUTE="$(absolute_tool_path "$TXZCHK")"
+MAKE_ABSOLUTE="$(absolute_tool_path "$MAKE")"
+LS_ABSOLUTE="$(absolute_tool_path "$LS")"
+CHKSUBMIT_ABSOLUTE="$(absolute_tool_path "$TOPDIR/chksubmit")"
+
+run_default_tar_probe_without_path()
+{
+    local path_mode=$1
+
+    (
+        CDPATH='' cd -- "$TAR_PROBE_DIRECTORY" || exit 9
+        local -a mkiocccentry_command=(
+            "$TOPDIR/mkiocccentry" -v 3 -a "$TOPDIR/answers.txt" -i "$TOPDIR/answers.txt"
+            "$TOPDIR/$WORKDIR_DEFAULT" "$TOPDIR/$topdir"
+        )
+        if [[ "$path_mode" == "unset" ]]; then
+            exec /usr/bin/env -u PATH "${mkiocccentry_command[@]}"
+        else
+            exec /usr/bin/env PATH= "${mkiocccentry_command[@]}"
+        fi
+    )
+}
+for path_mode in unset empty; do
+    rm -f -- "$TAR_PROBE_MARKER"
+    echo "# $TEST_NAME - default tar must not come from the invocation directory with PATH $path_mode"
+    echo
+    if output="$(run_default_tar_probe_without_path "$path_mode" 2>&1)"; then
+        status=0
+    else
+        status=$?
+    fi
+    if [[ ${status} -eq 0 ]] ||
+       ! grep -Fq -- "-a answers and -i answers cannot be used together" <<<"$output"; then
+        rm -f -- "$TAR_PROBE_MARKER"
+        echo "$0: ERROR: mkiocccentry did not reach its post-discovery argument check with PATH $path_mode" 1>&2
+        printf '%s\n' "$output" 1>&2
+        exit 15
+    fi
+    if ! grep -Fq -- "found tar at: /usr/bin/tar" <<<"$output" &&
+       ! grep -Fq -- "found tar at: /bin/tar" <<<"$output"; then
+        rm -f -- "$TAR_PROBE_MARKER"
+        echo "$0: ERROR: mkiocccentry did not resolve tar from an absolute fallback with PATH $path_mode" 1>&2
+        printf '%s\n' "$output" 1>&2
+        exit 15
+    fi
+    if [[ -e "$TAR_PROBE_MARKER" ]]; then
+        rm -f -- "$TAR_PROBE_MARKER"
+        echo "$0: ERROR: default tar resolution executed a tar from the invocation directory with PATH $path_mode" 1>&2
+        exit 15
+    fi
+done
+
+TAR_PROBE_PATH_BIN="$PWD/$WORKDIR/tar-path-bin"
+TAR_PROBE_PATH_WRAPPER="$TAR_PROBE_PATH_BIN/tar"
+TAR_PROBE_PATH_MARKER="$TAR_PROBE_PATH_BIN/tar-wrapper-invoked"
+# shellcheck disable=SC2016
+if ! mkdir -p -- "$TAR_PROBE_PATH_BIN" ||
+   ! printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$@" >> %q || exit 1\nexec %q "$@"\n' \
+       "$TAR_PROBE_PATH_MARKER" "$TAR_ABSOLUTE" > "$TAR_PROBE_PATH_WRAPPER" ||
+   ! chmod +x "$TAR_PROBE_PATH_WRAPPER"; then
+    rm -f -- "$TAR_PROBE_PATH_WRAPPER" "$TAR_PROBE_WRAPPER"
+    echo "$0: ERROR: could not create the PATH tar wrapper: $TAR_PROBE_PATH_WRAPPER" 1>&2
+    exit 9
+fi
+
+# Resolve relative PATH entries before entering the probe directory.
+PATH_WITHOUT_PROBE="$TAR_PROBE_PATH_BIN"
+path_entries="${PATH-}:"
+while [[ -n "$path_entries" ]]; do
+    path_entry="${path_entries%%:*}"
+    path_entries="${path_entries#*:}"
+    path_entry="$(absolute_tool_path "${path_entry:-.}")"
+    if [[ ! "$path_entry" -ef "$TAR_PROBE_DIRECTORY" ]]; then
+        PATH_WITHOUT_PROBE+=":$path_entry"
+    fi
+done
+
+echo "# $TEST_NAME - default tar must come from PATH, not the invocation directory"
+echo
+(
+    CDPATH='' cd -- "$TAR_PROBE_DIRECTORY" &&
+    PATH="$PATH_WITHOUT_PROBE" "$TOPDIR/mkiocccentry" \
+        -y -Y -q -W -i "$TOPDIR/answers.txt" -m "$MAKE_ABSOLUTE" \
+        -F "$FNAMCHK_ABSOLUTE" -T "$TXZCHK_ABSOLUTE" -e -l "$LS_ABSOLUTE" \
+        -C "$CHKSUBMIT_ABSOLUTE" -x -- "$TOPDIR/$WORKDIR_DEFAULT" "$TOPDIR/$topdir"
+)
+status=$?
+TAR_PROBE_PATH_USED=0
+if [[ -s "$TAR_PROBE_PATH_MARKER" ]] &&
+   grep -Fqx -- "-cJf" "$TAR_PROBE_PATH_MARKER" &&
+   grep -Fqx -- "-tJvf" "$TAR_PROBE_PATH_MARKER"; then
+    TAR_PROBE_PATH_USED=1
+fi
+if [[ ${status} -ne 0 ]]; then
+    rm -f -- "$TAR_PROBE_MARKER"
+    rm -f -- "$TAR_PROBE_WRAPPER" "$TAR_PROBE_DIRECTORY/chkentry" "$TAR_PROBE_PATH_WRAPPER" "$TAR_PROBE_PATH_MARKER"
+    echo "$0: ERROR: mkiocccentry failed while testing default tar discovery: $status" 1>&2
+    exit "$status"
+fi
+if [[ -e "$TAR_PROBE_MARKER" ]]; then
+    rm -f -- "$TAR_PROBE_MARKER"
+    rm -f -- "$TAR_PROBE_WRAPPER" "$TAR_PROBE_DIRECTORY/chkentry" "$TAR_PROBE_PATH_WRAPPER" "$TAR_PROBE_PATH_MARKER"
+    echo "$0: ERROR: default tar resolution executed a tar from the invocation directory" 1>&2
+    exit 15
+elif [[ $TAR_PROBE_PATH_USED -eq 0 ]]; then
+    rm -f -- "$TAR_PROBE_WRAPPER" "$TAR_PROBE_DIRECTORY/chkentry" "$TAR_PROBE_PATH_WRAPPER" "$TAR_PROBE_PATH_MARKER"
+    echo "$0: ERROR: the PATH tar did not create and list the archive" 1>&2
+    exit 15
+fi
+
+# The standalone txzchk check must use the PATH tar too, and PATH includes xz
+# so listing this valid archive does not depend on an empty-PATH compressor.
+TAR_PROBE_ARCHIVES=("$TOPDIR/$WORKDIR_DEFAULT"/*.txz)
+if [[ ! -f "${TAR_PROBE_ARCHIVES[0]}" ]]; then
+    echo "$0: ERROR: no archive found for standalone txzchk tar discovery test" 1>&2
+    rm -f -- "$TAR_PROBE_WRAPPER" "$TAR_PROBE_DIRECTORY/chkentry" "$TAR_PROBE_PATH_WRAPPER" "$TAR_PROBE_PATH_MARKER"
+    exit 9
+fi
+TAR_PROBE_ARCHIVE="${TAR_PROBE_ARCHIVES[0]}"
+rm -f -- "$TAR_PROBE_PATH_MARKER" "$TAR_PROBE_MARKER"
+echo "# $TEST_NAME - standalone txzchk must resolve tar through PATH"
+echo
+(
+    CDPATH='' cd -- "$TAR_PROBE_DIRECTORY" &&
+    PATH="$PATH_WITHOUT_PROBE" "$TXZCHK_ABSOLUTE" -x -F "$FNAMCHK_ABSOLUTE" -- "$TAR_PROBE_ARCHIVE"
+)
+status=$?
+TAR_PROBE_PATH_USED=0
+if [[ -s "$TAR_PROBE_PATH_MARKER" ]] &&
+   grep -Fqx -- "-tJvf" "$TAR_PROBE_PATH_MARKER"; then
+    TAR_PROBE_PATH_USED=1
+fi
+rm -f -- "$TAR_PROBE_WRAPPER" "$TAR_PROBE_DIRECTORY/chkentry" "$TAR_PROBE_PATH_WRAPPER" "$TAR_PROBE_PATH_MARKER"
+if [[ ${status} -ne 0 ]]; then
+    rm -f -- "$TAR_PROBE_MARKER"
+    echo "$0: ERROR: standalone txzchk failed while testing default tar discovery: $status" 1>&2
+    exit "$status"
+fi
+if [[ -e "$TAR_PROBE_MARKER" ]] || [[ $TAR_PROBE_PATH_USED -eq 0 ]]; then
+    rm -f -- "$TAR_PROBE_MARKER"
+    echo "$0: ERROR: standalone txzchk did not use the PATH tar wrapper" 1>&2
+    exit 15
 fi
 
 # end of test check

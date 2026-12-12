@@ -56,6 +56,11 @@
 #include "fnamchk.h"
 
 /*
+ * entry_util - validate IOCCC contest IDs
+ */
+#include "../soup/entry_util.h"
+
+/*
  * location - location/country codes and set the IOCCC locale
  */
 #include "../soup/location.h"
@@ -117,12 +122,12 @@ main(int argc, char *argv[])
     int ret;			/* libc return code */
     char *submit;		/* first '.' separated token - submit */
     char *uuid;			/* first '-' separated token - test or UUID */
+    char contest_id[UUID_LEN + 1];	/* UUID portion before the submit slot */
     size_t len;			/* UUID length */
-    unsigned int a, b, c, d, e, f;	/* parts of the UUID string */
     unsigned int version = 0;	/* UUID version hex character */
     unsigned int variant = 0;	/* UUID variant hex character */
     char guard;			/* scanf guard to catch excess amount of input */
-    int submit_slot;		/* third .-separated token as a number */
+    int submit_slot = 0;	/* third .-separated token as a number */
     char *timestamp_str;	/* fourth .-separated token - timestamp */
     intmax_t timestamp;		/* fifth .-separated token as a timestamp */
     char *extension;		/* sixth .-separated token as a filename extension */
@@ -298,28 +303,51 @@ main(int argc, char *argv[])
 			     len, (UUID_LEN+1+MAX_SUBMIT_SLOT_CHARS), filepath); /*ooo*/
 	    not_reached();
 	}
-	ret = sscanf(uuid, "%8x-%4x-%1x%3x-%1x%3x-%8x%4x-%d%c", &a, &b, &version, &c, &variant,
-		&d, &e, &f, &submit_slot, &guard);
-	if (ret != 9) {
-	    err(64, __func__, "UUID-submit_slot not found after \"submit-\": %s", filepath);
+	ret = sscanf(uuid + UUID_LEN, "-%d%c", &submit_slot, &guard);
+	if (ret != 1) {
+	    err(64, __func__, "submit slot number not found after UUID: %s", filepath);
 	    not_reached();
 	}
+	memcpy(contest_id, uuid, UUID_LEN);
+	contest_id[UUID_LEN] = '\0';
+	/* candidate must have hex digits and dashs in correct positions */
+	for (i = 0; i < UUID_LEN; i++) {
+	    if (i == 8 || i == 13 || i == 18 || i == 23) {
+		if (contest_id[i] != '-') {
+		    err(65, __func__, "UUID-submit_slot not found or UUID syntax is invalid: %s", filepath);
+		    not_reached();
+		}
+	    } else {
+		if (!isxdigit((unsigned char) contest_id[i])) {
+		    err(66, __func__, "UUID-submit_slot not found or UUID syntax is invalid: %s", filepath);
+		    not_reached();
+		}
+	    }
+	}
+
+	/* candidate must have desired version */
+	version = my_digittoint(contest_id[14]);
 	if (version != UUID_VERSION) {
-	    err(65, __func__, "UUID token version %x != %x: %s", version, UUID_VERSION, filepath);
+	    err(67, __func__, "UUID token version %x != %x: %s", version, UUID_VERSION, filepath);
 	    not_reached();
 	}
+
+	/* candidate must have desired variant */
+	variant = my_digittoint(contest_id[19]);
 	if (variant != UUID_VARIANT_0 && variant != UUID_VARIANT_1 && variant != UUID_VARIANT_2 && variant != UUID_VARIANT_3) {
-	    err(66, __func__, "UUID token variant %x not one of %x, %x, %x, %x: %s", variant, UUID_VARIANT_0,
+	    err(68, __func__, "UUID token variant %x not one of %x, %x, %x, %x: %s", variant, UUID_VARIANT_0,
                     UUID_VARIANT_1, UUID_VARIANT_2, UUID_VARIANT_3, filepath);
 	    not_reached();
 	}
+
 	dbg(DBG_LOW, "submit ID is a valid UUID: %s", uuid);
+
 	if (submit_slot < 0) {
-	    err(67, __func__, "submit_slot %d is < 0: %s", submit_slot, filepath);
+	    err(69, __func__, "submit_slot %d is < 0: %s", submit_slot, filepath);
 	    not_reached();
 	}
 	if (submit_slot > MAX_SUBMIT_SLOT) {
-	    err(68, __func__, "submit_slot %d is > %d: %s", submit_slot, MAX_SUBMIT_SLOT, filepath);
+	    err(70, __func__, "submit_slot %d is > %d: %s", submit_slot, MAX_SUBMIT_SLOT, filepath);
 	    not_reached();
 	}
 	dbg(DBG_LOW, "submit number is valid: %d", submit_slot);
@@ -331,17 +359,17 @@ main(int argc, char *argv[])
      */
     timestamp_str = strtok_r(NULL, ".", &saveptr);
     if (timestamp_str == NULL) {
-	err(69, __func__, "nothing found after second '.' separated token of submit number: %s", filepath);
+	err(71, __func__, "nothing found after second '.' separated token of submit number: %s", filepath);
 	not_reached();
     }
     if (!ignore_timestamp) {
         ret = sscanf(timestamp_str, "%jd%c", &timestamp, &guard);
         if (ret != 1) {
-            err(70, __func__, "timestamp not found after \"submit_slot.\": %s is not a timestamp: %s", timestamp_str, filepath);
+            err(72, __func__, "timestamp not found after \"submit_slot.\": %s is not a timestamp: %s", timestamp_str, filepath);
             not_reached();
         }
         if (timestamp < MIN_TIMESTAMP) {
-            err(71, __func__, "timestamp: %jd is < %jd: %s", timestamp, (intmax_t)MIN_TIMESTAMP, filepath);
+            err(73, __func__, "timestamp: %jd is < %jd: %s", timestamp, (intmax_t)MIN_TIMESTAMP, filepath);
             not_reached();
         }
         dbg(DBG_LOW, "timestamp is valid: %jd", timestamp);
@@ -352,11 +380,11 @@ main(int argc, char *argv[])
      */
     extension = strtok_r(NULL, ".", &saveptr);
     if (extension == NULL) {
-	err(72, __func__, "nothing found after third '.' separated token of timestamp: %s", filepath);
+	err(74, __func__, "nothing found after third '.' separated token of timestamp: %s", filepath);
 	not_reached();
     }
     if (strcmp(extension, ext) != 0) {
-	err(73, __func__, "extension %s != %s: %s", extension, ext, filepath);
+	err(75, __func__, "extension %s != %s: %s", extension, ext, filepath);
 	not_reached();
     }
     dbg(DBG_LOW, "filename extension is valid: %s", extension);
@@ -366,7 +394,7 @@ main(int argc, char *argv[])
      */
     safe = safe_str(filepath, true, true); /* ^[/0-9A-Za-z._+-]+$ */
     if (safe == false) {
-	err(74, __func__, "filepath: safe_str(%s, true, true) is false", filepath);
+	err(76, __func__, "filepath: safe_str(%s, true, true) is false", filepath);
 	not_reached();
     }
 
@@ -375,7 +403,7 @@ main(int argc, char *argv[])
      */
     safe = safe_path_str(filename, false, false); /* ^[0-9a-z._][0-9a-z._+-]*$ */
     if (safe == false) {
-	err(75, __func__, "basename: safe_path_str(%s, false, false) is false", filename);
+	err(77, __func__, "basename: safe_path_str(%s, false, false) is false", filename);
 	not_reached();
     }
 
@@ -386,7 +414,7 @@ main(int argc, char *argv[])
     errno = 0;		/* pre-clear errno for errp() */
     ret = printf("%s\n", uuid);
     if (ret <= 0) {
-	errp(76, __func__, "printf of submit directory basename failed");
+	errp(78, __func__, "printf of submit directory basename failed");
 	not_reached();
     }
 

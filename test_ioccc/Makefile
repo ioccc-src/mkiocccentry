@@ -232,7 +232,7 @@ CFLAGS= ${C_STD} ${C_OPT} -pedantic ${WARN_FLAGS} ${C_SPECIAL} ${LDFLAGS}
 
 # source files that are permanent (not made, nor removed)
 #
-C_SRC= utf8_test.c fnamchk.c test_file_util.c try_walk_set.c try_fts_walk.c
+C_SRC= utf8_test.c fnamchk.c test_file_util.c test_entry_util.c try_walk_set.c try_fts_walk.c
 H_SRC= fnamchk.h
 #
 PICKY_OPTIONS= -c -e -s -t8 -u -v -w132
@@ -275,7 +275,7 @@ LIB_OBJS=
 
 # NOTE: ${OTHER_OBJS} are objects NOT put into a library and removed by make clean
 #
-OTHER_OBJS= utf8_test.o fnamchk.o test_file_util.o try_walk_set.o try_fts_walk.o
+OTHER_OBJS= utf8_test.o fnamchk.o test_file_util.o test_entry_util.o try_walk_set.o try_fts_walk.o
 
 # NOTE: intermediate files to make and removed by make clean
 #
@@ -356,7 +356,7 @@ SH_INSTALL=
 
 # program targets to make by make all, and removed by make clobber
 #
-PROG_TARGETS= utf8_test fnamchk test_file_util try_walk_set try_fts_walk
+PROG_TARGETS= utf8_test fnamchk test_file_util test_entry_util try_walk_set try_fts_walk
 
 # program targets installed by make install
 #
@@ -425,7 +425,7 @@ fnamchk.o: fnamchk.c fnamchk.h
 
 fnamchk: fnamchk.o ../soup/soup.a ../pr/libpr.a ../jparse/libjparse.a ../cpath/libcpath.a \
 		   ../dyn_array/libdyn_array.a ../dbg/libdbg.a
-	${CC} ${CFLAGS} $^ -o $@
+	${CC} ${CFLAGS} $^ -lm -o $@
 
 try_walk_set.o: try_walk_set.c
 	${CC} ${CFLAGS} try_walk_set.c -c
@@ -487,7 +487,14 @@ test_file_util: test_file_util.o ../soup/soup.a ../pr/libpr.a ../jparse/libjpars
 		../dyn_array/libdyn_array.a ../dbg/libdbg.a
 	${CC} ${CFLAGS} $^ -lm -o $@
 
-test: test_JSON
+test_entry_util.o: test_entry_util.c
+	${CC} ${CFLAGS} test_entry_util.c -c
+
+test_entry_util: test_entry_util.o ../soup/soup.a ../pr/libpr.a ../jparse/libjparse.a ../cpath/libcpath.a \
+		../dyn_array/libdyn_array.a ../dbg/libdbg.a
+	${CC} ${CFLAGS} $^ -lm -o $@
+
+test: test_JSON test_entry_util fnamchk
 	${S} echo
 	${S} echo "${OUR_NAME}: make $@ starting"
 	${S} echo
@@ -879,8 +886,16 @@ fnamchk.o: ../cpath/cpath.h ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
     ../dyn_array/dyn_array.h ../jparse/jparse.h ../jparse/jparse.tab.h \
     ../jparse/json_parse.h ../jparse/json_sem.h ../jparse/json_utf8.h \
     ../jparse/json_util.h ../jparse/util.h ../jparse/version.h ../pr/pr.h \
-    ../soup/default_handle.h ../soup/file_util.h ../soup/limit_ioccc.h \
-    ../soup/location.h ../soup/util.h ../soup/version.h fnamchk.c fnamchk.h
+    ../soup/../cpath/cpath.h ../soup/default_handle.h ../soup/entry_util.h \
+    ../soup/file_util.h ../soup/limit_ioccc.h ../soup/location.h \
+    ../soup/util.h ../soup/version.h ../soup/walk.h fnamchk.c fnamchk.h
+test_entry_util.o: ../dbg/c_bool.h ../dbg/c_compat.h ../dbg/dbg.h \
+    ../dyn_array/dyn_array.h ../jparse/jparse.h ../jparse/jparse.tab.h \
+    ../jparse/json_parse.h ../jparse/json_sem.h ../jparse/json_utf8.h \
+    ../jparse/json_util.h ../jparse/util.h ../pr/pr.h \
+    ../soup/../cpath/cpath.h ../soup/entry_util.h ../soup/file_util.h \
+    ../soup/limit_ioccc.h ../soup/util.h ../soup/version.h ../soup/walk.h \
+    test_entry_util.c
 test_file_util.o: ../cpath/cpath.h ../dbg/c_bool.h ../dbg/c_compat.h \
     ../dbg/dbg.h ../dyn_array/dyn_array.h ../jparse/jparse.h \
     ../jparse/jparse.tab.h ../jparse/json_parse.h ../jparse/json_sem.h \

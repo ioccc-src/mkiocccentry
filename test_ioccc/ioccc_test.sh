@@ -592,6 +592,45 @@ else
     echo "PASSED: test_ioccc/txzchk_test.sh" | tee -a -- "$LOGFILE"
 fi
 
+# fnamchk UUID diagnostic regression tests
+#
+check_fnamchk_error() {
+    local filename="$1"
+    local expected_message="$2"
+    local output
+    local status
+
+    echo | tee -a -- "$LOGFILE"
+    echo "RUNNING: test_ioccc/fnamchk -T \"$filename\" (expecting a failure for: $expected_message)" | tee -a -- "$LOGFILE"
+    output="$(test_ioccc/fnamchk -T "$filename" 2>&1)"
+    status=$?
+    printf '%s\n' "$output" | tee -a -- "$LOGFILE"
+    if [[ $status -eq 0 ]]; then
+	echo "$0: ERROR: fnamchk accepted invalid filename: $filename" 1>&2 | tee -a -- "$LOGFILE"
+	FNAMCHK_TEST_FAILURE=1
+    elif [[ $output != *"$expected_message"* ]]; then
+	echo "$0: ERROR: fnamchk did not report \"$expected_message\" for $filename (exit code $status)" 1>&2 | tee -a -- "$LOGFILE"
+	FNAMCHK_TEST_FAILURE=1
+    else
+	echo "$0: PASSED: fnamchk rejected $filename with the expected diagnostic" | tee -a -- "$LOGFILE"
+    fi
+}
+
+echo | tee -a -- "$LOGFILE"
+echo "RUNNING: direct fnamchk UUID diagnostic tests" | tee -a -- "$LOGFILE"
+FNAMCHK_TEST_FAILURE=0
+check_fnamchk_error "submit.0x4007E1-+14D-4EF7-8225-BF960F3BFC18-0.1234567890.txz" "UUID syntax is invalid"
+check_fnamchk_error "submit.12345678-1234-5ABC-8DEF-1234567890AB-0.1234567890.txz" "UUID token version"
+check_fnamchk_error "submit.12345678-1234-4ABC-CDEF-1234567890AB-0.1234567890.txz" "UUID token variant"
+if [[ $FNAMCHK_TEST_FAILURE -ne 0 ]]; then
+    FAILURE_SUMMARY="$FAILURE_SUMMARY
+    direct fnamchk UUID diagnostic tests failed"
+    EXIT_CODE="31"
+    echo "$0: FAILED: direct fnamchk UUID diagnostic tests" | tee -a -- "$LOGFILE"
+else
+    echo "$0: PASSED: direct fnamchk UUID diagnostic tests" | tee -a -- "$LOGFILE"
+fi
+
 # chksubmit_test.sh
 #
 echo | tee -a -- "$LOGFILE"
@@ -655,6 +694,29 @@ if [[ $status -ne 0 ]]; then
 else
     echo | tee -a -- "$LOGFILE"
     echo "PASSED: test_ioccc/test_file_util" | tee -a -- "$LOGFILE"
+    echo | tee -a -- "$LOGFILE"
+fi
+
+# test_entry_util
+#
+echo | tee -a -- "$LOGFILE"
+echo "RUNNING: test_ioccc/test_entry_util" | tee -a -- "$LOGFILE"
+echo | tee -a -- "$LOGFILE"
+echo "test_ioccc/test_entry_util" | tee -a -- "$LOGFILE"
+test_ioccc/test_entry_util 2>&1 | tee -a -- "$LOGFILE"
+status="${PIPESTATUS[0]}"
+if [[ $status -ne 0 ]]; then
+    echo "$0: ERROR: test_ioccc/test_entry_util non-zero exit code: $status" 1>&2 | tee -a -- "$LOGFILE"
+    FAILURE_SUMMARY="$FAILURE_SUMMARY
+    test_ioccc/test_entry_util non-zero exit code: $status"
+    EXIT_CODE="30"
+    echo | tee -a -- "$LOGFILE"
+    echo "EXIT_CODE set to: $EXIT_CODE" | tee -a -- "$LOGFILE"
+    echo | tee -a -- "$LOGFILE"
+    echo "FAILED: test_ioccc/test_entry_util" | tee -a -- "$LOGFILE"
+else
+    echo | tee -a -- "$LOGFILE"
+    echo "PASSED: test_ioccc/test_entry_util" | tee -a -- "$LOGFILE"
     echo | tee -a -- "$LOGFILE"
 fi
 

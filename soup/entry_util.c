@@ -446,7 +446,7 @@ free_manifest(struct manifest *manp)
 
 
 /*
- * valid_contest_id	    -	validate string as a contest ID
+ * test_UUID_format	    - validate UUID string format and UUID variant
  *
  * given:
  *	str	    -	string to test
@@ -454,29 +454,26 @@ free_manifest(struct manifest *manp)
  * Returns true if it's valid.
  *
  * Returns false if it's invalid, NULL or empty string.
+ *
+ * NOTE: The test_UUID_format() function does NOT allow for the contest ID
+ *	 of "test".  Handing "test" needs to be made by the calling function.
  */
 bool
-valid_contest_id(char *str)
+test_UUID_format(char const *str)
 {
-    size_t len;			/* input string length */
-    int ret;			/* libc function return */
-    unsigned int a, b, c, d, e, f;	/* parts of the UUID string */
     unsigned int version = 0;	/* UUID version hex character */
     unsigned int variant = 0;	/* UUID variant hex character */
-    char guard;			/* scanf guard to catch excess amount of input */
     size_t i;
 
-    if (str == NULL || strlen(str) == 0) {
+    /*
+     * firewall
+     */
+    if (str == NULL) {
 	return false;
     }
-
-    if (!strcmp(str, "test")) {
-	/*
-	 * special case: test is valid
-	 */
-	return true;
+    if (*str == '\0') { /* strlen(str) == 0 */
+	return false;
     }
-    len = strlen(str);
 
     /*
      * validate format of non-test contest ID.  The contest ID, if not "test"
@@ -485,32 +482,106 @@ valid_contest_id(char *str)
      *     xxxxxxxx-xxxx-4xxx-Nxxx-xxxxxxxxxxxx
      *
      * where 'x' is a hex character, 4 is the UUID version, and N is one of 8, 9, a, or b.
-     * 1.
      */
-    if (len != UUID_LEN) {
+
+    /* candidate must be proper length */
+    if (strlen(str) != UUID_LEN) {
 	return false;
     }
 
-    /* convert to UUID lower case before checking */
-    for (i = 0; i < len; ++i) {
-	str[i] = (char)tolower(str[i]);
+    /* candidate must have hex digits and dashes in correct positions */
+    for (i = 0; i < UUID_LEN; i++) {
+	if (i == 8 || i == 13 || i == 18 || i == 23) {
+	    if (str[i] != '-') {
+		return false;
+	    }
+	} else {
+	    if (!isxdigit((unsigned char) str[i])) {
+		return false;
+	    }
+	}
     }
-    dbg(DBG_VHIGH, "converted the IOCCC contest ID to: %s", str);
-    /* validate UUID string, version and variant */
-    ret = sscanf(str, "%8x-%4x-%1x%3x-%1x%3x-%8x%4x%c", &a, &b, &version, &c, &variant, &d, &e, &f, &guard);
-    dbg(DBG_HIGH, "UUID version hex char: %1x", version);
-    dbg(DBG_HIGH, "UUID variant hex char: %1x", variant);
-    if (ret != 8 || version != UUID_VERSION || (variant != UUID_VARIANT_0 && variant != UUID_VARIANT_1 &&
-                variant != UUID_VARIANT_2 && variant != UUID_VARIANT_3)) {
+
+    /* candidate must have desired version */
+    version = my_digittoint(str[14]);
+    if (version != UUID_VERSION) {
+	return false;
+    }
+    dbg(DBG_VHIGH, "UUID version hex char: %1x", version);
+
+    /* candidate must have desired variant */
+    variant = my_digittoint(str[19]);
+    if (variant != UUID_VARIANT_0 && variant != UUID_VARIANT_1 &&
+		variant != UUID_VARIANT_2 && variant != UUID_VARIANT_3) {
+	return false;
+    }
+    dbg(DBG_VHIGH, "UUID variant hex char: %1x", variant);
+
+    dbg(DBG_HIGH, "IOCCC contest ID is a UUID: %s", str);
+
+    return true;
+}
+
+
+/*
+ * valid_contest_id	    -	validate string as a contest ID
+ *
+ * given:
+ *	str	    -	string to test
+ *
+ * Returns true if it's valid.
+ *
+ * Returns false if it's invalid, NULL or empty string.
+ *
+ * Side effect: this function applies `tolower()` to its input.
+ *
+ * NOTE: As a special test case, the contest ID of "test" will return true.
+ */
+bool
+valid_contest_id(char *str)
+{
+    bool valid;
+    size_t i;
+
+    /*
+     * firewall
+     */
+    if (str == NULL) {
+	warn(__func__, "str is NULL");
+	return false;
+    }
+    if (*str == '\0') { /* strlen(str) == 0 */
+	warn(__func__, "str is empty");
 	return false;
     }
 
+    /*
+     * special case: test is valid
+     */
+    if (strcmp(str, "test") == 0) {
+	return true;
+    }
+
+    /*
+     * firewall - perform the test_UUID_format tests, NULL and empty string checks
+     */
+    valid = test_UUID_format(str);
+    if (!valid) {
+	return false;
+    }
+
+    /*
+     * convert to UUID lower case before checking
+     */
+    for (i = 0; str[i] != '\0'; ++i) {
+	str[i] = (char) tolower((unsigned char) str[i]);
+    }
+    dbg(DBG_VVHIGH, "converted the IOCCC contest ID to: %s", str);
 
     dbg(DBG_MED, "IOCCC contest ID is a UUID: %s", str);
 
     return true;
 }
-
 
 /*
  * object2author - load a struct author with validated elements
@@ -2435,16 +2506,13 @@ test_IOCCC_auth_version(char const *str)
  * returns:
  *	true ==> string is valid,
  *	false ==> string is NOT valid, or NULL pointer, or some internal error
+ *
+ * NOTE: As a special test case, the contest ID of "test" will return true.
  */
 bool
 test_IOCCC_contest_id(char const *str)
 {
-    size_t len;				/* string length */
-    int ret;				/* libc function return */
-    unsigned int a, b, c, d, e, f;	/* parts of the UUID string */
-    unsigned int version = 0;		/* UUID version hex character */
-    unsigned int variant = 0;		/* UUID variant hex character */
-    char guard;				/* scanf guard to catch excess amount of input */
+    bool valid;
 
     /*
      * firewall
@@ -2453,9 +2521,13 @@ test_IOCCC_contest_id(char const *str)
 	warn(__func__, "str is NULL");
 	return false;
     }
+    if (*str == '\0') { /* strlen(str) == 0 */
+	warn(__func__, "str is empty");
+	return false;
+    }
 
     /*
-     * case: test IOCCC_contest_id
+     * special case: test is valid
      */
     if (strcmp(str, "test") == 0) {
 	json_dbg(JSON_DBG_MED, __func__, "test IOCCC_contest_id");
@@ -2463,41 +2535,14 @@ test_IOCCC_contest_id(char const *str)
     }
 
     /*
-     * validate UUID version 4 variant 1
+     * firewall - perform the test_UUID_format tests, NULL and empty string checks
      */
-    len = strlen(str);
-    if (len != UUID_LEN) {
-	json_dbg(JSON_DBG_MED, __func__,
-		 "invalid: non-test IOCCC_contest_id len != UUID_LEN: %d", UUID_LEN);
-	json_dbg(JSON_DBG_HIGH, __func__,
-		 "invalid: non-test IOCCC_contest_id len: %zd doesn't match UUID_LEN: %d", len, UUID_LEN);
+    valid = test_UUID_format(str);
+    if (!valid) {
+	json_dbg(JSON_DBG_MED, __func__, "IOCCC_contest_id is invalid");
 	return false;
     }
-    /* validate UUID string, version and variant */
-    ret = sscanf(str, "%8x-%4x-%1x%3x-%1x%3x-%8x%4x%c", &a, &b, &version, &c, &variant, &d, &e, &f, &guard);
-    if (ret != 8) {
-	json_dbg(JSON_DBG_MED, __func__,
-		 "invalid: did not find 8 fields when parsing IOCCC_contest_id");
-	json_dbg(JSON_DBG_HIGH, __func__,
-		 "invalid: field count: %d != 8", ret);
-	return false;
-    }
-    if (version != UUID_VERSION) {
-	json_dbg(JSON_DBG_MED, __func__,
-		 "invalid: UUID version hex char != UUID_VERSION %x", UUID_VERSION);
-	json_dbg(JSON_DBG_HIGH, __func__,
-		 "invalid: UUID version hex char: %1x is not UUID_VERSION: %x", version, UUID_VERSION);
-	return false;
-    }
-    if (variant != UUID_VARIANT_0 && variant != UUID_VARIANT_1 && variant != UUID_VARIANT_2 && variant != UUID_VARIANT_3) {
-	json_dbg(JSON_DBG_MED, __func__,
-		 "invalid: UUID variant hex char not one of: %x, %x, %x, %x", UUID_VARIANT_0, UUID_VARIANT_1,
-                 UUID_VARIANT_2, UUID_VARIANT_3);
-	json_dbg(JSON_DBG_HIGH, __func__,
-		 "invalid: UUID variant hex char: %1x is not one of: %x, %x, %x, %x", variant, UUID_VARIANT_0,
-                 UUID_VARIANT_1, UUID_VARIANT_2, UUID_VARIANT_3);
-	return false;
-    }
+
     json_dbg(JSON_DBG_MED, __func__, "IOCCC_contest_id is valid");
     return true;
 }
@@ -5271,7 +5316,8 @@ bool
 test_title(char const *str)
 {
     size_t length = 0;
-    bool test = false;		/* character test result */
+    bool safe;		    /* safe_path_str() character test result */
+    bool sound;		    /* 1st char is lower case alphanumeric */
 
     /*
      * firewall
@@ -5300,9 +5346,10 @@ test_title(char const *str)
 		 "invalid: title: <%s> is invalid", str);
 	return false;
     }
-    /* check for valid title chars */
-    test = safe_path_str(str, false, false); /* ^[0-9a-z_.][0-9a-z._+-]*$ */
-    if (test == false) {
+    /* check for valid title chars are safe and sound :-) */
+    safe = safe_path_str(str, false, false); /* safe == true if ^[0-9a-z_.][0-9a-z._+-]*$ */
+    sound = isdigit((unsigned char)str[0]) || islower((unsigned char)str[0]);  /* sound == true if ^[0-9a-z] */
+    if (!(safe && sound)) {
 	json_dbg(JSON_DBG_MED, __func__,
 		 "invalid: title does not match regexp ^[0-9a-z][0-9a-z._+-]*$");
 	json_dbg(JSON_DBG_HIGH, __func__,
