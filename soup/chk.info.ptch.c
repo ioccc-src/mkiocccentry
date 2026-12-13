@@ -1,5 +1,5 @@
---- ref/info.reference.json.c	2025-11-04 05:14:30
-+++ chk_sem_info.c	2025-11-04 05:13:33
+--- ref/info.reference.json.c	2026-12-13 06:02:03
++++ chk_sem_info.c	2026-12-13 06:00:58
 @@ -39,21 +39,21 @@
  
  struct json_sem sem_info[SEM_INFO_LEN+1] = {

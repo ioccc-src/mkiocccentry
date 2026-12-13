@@ -1,6 +1,23 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
+## Release 2.12.18 2026-12-13
+
+**IMPORTANT NOTE**:
+
+While you are **NOT** required to use this release in order to submit to
+**IOCCC30**, we do **RECOMMEND** that you use and install this release of the
+mkiocccentry toolkit.
+
+(Hopefully) fix #1468. The test directory provided with the bug report seems to
+be fine with this. The 'hopefully' is because it involves the semantics tables
+system so it is possible something slipped through (however another local test
+where not all authors were filled out seems fine but nonetheless there could be
+another edge case).
+
+Changed `SOUP_VERSION` to `"2.4.13 2026-12-13"`.
+
+
 ## Release 2.12.17 2026-12-11
 
 **IMPORTANT NOTE**:

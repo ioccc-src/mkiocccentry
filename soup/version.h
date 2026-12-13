@@ -85,12 +85,12 @@
  *
  * NOTE: This should match the latest Release string in CHANGES.md
  */
-#define MKIOCCCENTRY_REPO_VERSION "2.12.17 2026-12-11"	/* special release format: major.minor[.patch] YYYY-MM-DD */
+#define MKIOCCCENTRY_REPO_VERSION "2.12.18 2026-12-13"	/* special release format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official soup version (aka recipe :-) )
  */
-#define SOUP_VERSION "2.4.12 2026-12-11"		/* format: major.minor[.patch] YYYY-MM-DD */
+#define SOUP_VERSION "2.4.13 2026-12-13"		/* format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official iocccsize version

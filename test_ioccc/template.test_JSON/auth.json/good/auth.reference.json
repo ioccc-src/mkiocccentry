@@ -76,7 +76,7 @@
             "alt_url" : "https:\/\/j.host0.example.com\/index.html",
             "mastodon" : "@mastodon4@example.com",
             "github" : "@github4",
-            "affiliation" : null,
+            "affiliation" : "foo bar",
             "past_winning_author" : false,
             "default_handle" : true,
             "author_handle" : "jrandom+5af89d19308010a8481f79d",

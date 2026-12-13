@@ -1,5 +1,5 @@
---- ref/auth.reference.json.h	2025-11-04 05:14:33
-+++ chk_sem_auth.h	2025-11-04 05:12:36
+--- ref/auth.reference.json.h	2026-12-13 06:02:05
++++ chk_sem_auth.h	2026-12-13 06:00:59
 @@ -33,19 +33,17 @@
  /*
   * json_sem - JSON semantics support

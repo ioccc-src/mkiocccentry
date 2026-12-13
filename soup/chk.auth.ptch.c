@@ -1,5 +1,5 @@
---- ref/auth.reference.json.c	2025-11-04 05:14:32
-+++ chk_sem_auth.c	2025-11-04 05:13:30
+--- ref/auth.reference.json.c	2026-12-13 06:02:04
++++ chk_sem_auth.c	2026-12-13 06:01:40
 @@ -40,9 +40,9 @@
  struct json_sem sem_auth[SEM_AUTH_LEN+1] = {
  /* depth    type        min     max   count   index  name_len validate  name    data */
@@ -7,7 +7,7 @@
 -  { 5,	JTYPE_STRING,	1,	104,	104,	1,	0,	NULL,	NULL,	NULL },
 -  { 5,	JTYPE_BOOL,	1,	10,	10,	2,	0,	NULL,	NULL,	NULL },
 -  { 5,	JTYPE_NULL,	1,	1,	1,	3,	0,	NULL,	NULL,	NULL },
-+  { 5,	JTYPE_STRING,	15,	104,	104,	1,	0,	NULL,	NULL,	NULL },
++  { 5,	JTYPE_STRING,	15,	105,	105,	1,	0,	NULL,	NULL,	NULL },
 +  { 5,	JTYPE_BOOL,	2,	10,	10,	2,	0,	NULL,	NULL,	NULL },
 +  { 5,	JTYPE_NULL,	0,	30,	30,	3,	0,	NULL,	NULL,	NULL },
    { 4,	JTYPE_MEMBER,	1,	5,	5,	4,	11,	chk_affiliation,	"affiliation",	NULL },
