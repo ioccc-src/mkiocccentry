@@ -1,7 +1,7 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
-## Release 2.12.18 2026-12-13
+## Release 2.12.18 2026-12-14
 
 **IMPORTANT NOTE**:
 
@@ -9,13 +9,21 @@ While you are **NOT** required to use this release in order to submit to
 **IOCCC30**, we do **RECOMMEND** that you use and install this release of the
 mkiocccentry toolkit.
 
-(Hopefully) fix #1468. The test directory provided with the bug report seems to
-be fine with this. The 'hopefully' is because it involves the semantics tables
-system so it is possible something slipped through (however another local test
-where not all authors were filled out seems fine but nonetheless there could be
-another edge case).
+Fix #1468 - mkiocccentry fails to create entry with 5 authors with  full info.
 
+Changed `MAX_GITHUB_LEN` in `soup/limit_ioccc.h` from `16` to `39`.
+
+Fixed a few typos in comments.
+
+Fixed several `<ctype.h>` calls by casting args to `(unsigned char)`.
+
+Updated `jparse/jparse.lex.ref.h` as per `flex(1)` v2.7.19.
+Updated `jparse/jparse.ref.c` as per `flex(1)` v2.7.19.
+
+Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.18 2026-12-14"`.
+Changed `MKIOCCCENTRY_VERSION` to `"2.5.5 2026-12-14"`.
 Changed `SOUP_VERSION` to `"2.4.13 2026-12-13"`.
+Changed `CHKENTRY_VERSION` to `"2.4.4 2026-12-14"`.
 
 
 ## Release 2.12.17 2026-12-11
@@ -44,9 +52,9 @@ Added `test_ioccc/test_entry_util.c` to test the improved
 functionally.
 
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.17 2026-12-11"`.
-Changed `MKIOCCCENTRY_VERSION` to `"2.5.4 2026-12-10"`.
+Changed `MKIOCCCENTRY_VERSION` to `"2.5.4 2026-12-11"`.
 Changed `TXZCHK_VERSION` to `"2.2.2 2026-12-11"`.
-Changed `CHKENTRY_VERSION` to `"2.4.3 2026-12-10"`.
+Changed `CHKENTRY_VERSION` to `"2.4.3 2026-12-11"`.
 Changed `SOUP_VERSION` to `"2.4.12 2026-12-11"`.
 
 
