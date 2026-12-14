@@ -11,7 +11,7 @@ mkiocccentry toolkit.
 
 Fix #1468 - mkiocccentry fails to create entry with 5 authors with  full info.
 
-Changed `MAX_GITHUB_LEN` in `soup/limit_ioccc.h` from `16` to `39`.
+Changed `MAX_GITHUB_LEN` in `soup/limit_ioccc.h` from `16` to `40`.
 
 Fixed a few typos in comments.
 
