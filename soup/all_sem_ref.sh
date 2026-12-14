@@ -2,7 +2,7 @@
 #
 # all_sem_ref.sh - form the semantic ref directory
 #
-# For the ref sub-directory using via ./jsemcgen.sh, from test .info.json
+# Form the ref sub-directory using via ./jsemcgen.sh, from test .info.json
 # and .auth.json files, form *.json.c and *.json.h semantic table files
 # under a given directory.
 #

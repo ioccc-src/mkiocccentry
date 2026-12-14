@@ -1,5 +1,5 @@
---- ref/auth.reference.json.h	2025-11-04 05:14:33
-+++ chk_sem_auth.h	2025-11-04 05:12:36
+--- ref/auth.reference.json.h	2026-12-13 06:20:03
++++ chk_sem_auth.h	2026-12-13 06:19:28
 @@ -33,19 +33,17 @@
  /*
   * json_sem - JSON semantics support
@@ -10,7 +10,7 @@
  
  #if !defined(SEM_AUTH_LEN)
  
--#define SEM_AUTH_LEN (39)
+-#define SEM_AUTH_LEN (38)
 +#define SEM_AUTH_LEN (40)
  
  extern struct json_sem sem_auth[SEM_AUTH_LEN+1];

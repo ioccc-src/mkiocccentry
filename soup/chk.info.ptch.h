@@ -1,5 +1,5 @@
---- ref/info.reference.json.h	2025-11-04 05:14:31
-+++ chk_sem_info.h	2025-11-04 05:13:37
+--- ref/info.reference.json.h	2026-12-13 06:20:01
++++ chk_sem_info.h	2026-12-13 06:16:02
 @@ -33,12 +33,12 @@
  /*
   * json_sem - JSON semantics support

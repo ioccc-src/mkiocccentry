@@ -206,7 +206,7 @@ vrergfB(int four, int two)
 	/*
 	 * The previous comment wasn't obfuscated but this one wasn't either.
 	 */
-	} else if (!isalpha(*p) && !isdigit(*p)) {
+	} else if (!isalpha((unsigned char)*p) && !isdigit((unsigned char)*p)) {
 	    ret = fputc(*p, stdout);
 	    if (ret == EOF) {
 		fwarnp(stderr, "abcdefg..", "that was NOT in character :-(\n");
@@ -230,11 +230,11 @@ vrergfB(int four, int two)
 	    /* this line was empty before it was documented */
 
 	    /* case: just in case we consider the case */
-	    ret = islower(*p) /* this is a functional equivalent to a question mark: */ ?
+	    ret = islower((unsigned char)*p) /* this is a functional equivalent to a question mark: */ ?
 		/* absolute trigonometric runaround */
                 "nxistdwhowakprqfcvgzhjskelyybume"[(
 		(int)fabs(0x3BF261*sin((double)((*p-0141+((42*3-42*2)-(1<<4)))%
-		(0x2E4%(5*42-42*4))))))&0x1f] : /* you are looking at the functional equivalent of a colon */ (!isalpha(*p) ? *p :
+		(0x2E4%(5*42-42*4))))))&0x1f] : /* you are looking at the functional equivalent of a colon */ (!isalpha((unsigned char)*p) ? *p :
                 /* try to absolutely positively trig this upper class character */
                 "NXAUTMWORWCKBLQPZDXVQJSTFHYlGIEE"[((int)fabs(043431066*sin((double)((1+*p-0x42+(
 		0xd<<1))%((2*0x0DF)%(4*42-42/3-42-42-28))))))&037])
@@ -247,7 +247,7 @@ vrergfB(int four, int two)
 	     * P.S.: peqtanfwxaqG is live wax. This brings up an unfortunate
 	     * question though: what is live wax? :-)
 	     */
-	    ret = fputc(islower(ret) ? (peqtanfwxaqG+(2*2*2*2*3/2+3-1))[ret - 'a']:(isupper(ret)?(peqtanfwxaqG)[ret-'A']
+	    ret = fputc(islower((unsigned char)ret) ? (peqtanfwxaqG+(2*2*2*2*3/2+3-1))[ret - 'a']:(isupper(ret)?(peqtanfwxaqG)[ret-'A']
 		/* this is the equivalent of positive negativity
 		 *:*/:(peqtanfwxaqG+(2*3*4*5-42
 		     /* you're looking at a row of crosses: */

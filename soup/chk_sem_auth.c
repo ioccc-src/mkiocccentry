@@ -40,7 +40,7 @@
 struct json_sem sem_auth[SEM_AUTH_LEN+1] = {
 /* depth    type        min     max   count   index  name_len validate  name    data */
   { 5,	JTYPE_NUMBER,	1,	5,	5,	0,	0,	NULL,	NULL,	NULL },
-  { 5,	JTYPE_STRING,	15,	104,	104,	1,	0,	NULL,	NULL,	NULL },
+  { 5,	JTYPE_STRING,	15,	105,	105,	1,	0,	NULL,	NULL,	NULL },
   { 5,	JTYPE_BOOL,	2,	10,	10,	2,	0,	NULL,	NULL,	NULL },
   { 5,	JTYPE_NULL,	0,	30,	30,	3,	0,	NULL,	NULL,	NULL },
   { 4,	JTYPE_MEMBER,	1,	5,	5,	4,	11,	chk_affiliation,	"affiliation",	NULL },
