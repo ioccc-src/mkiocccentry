@@ -3287,7 +3287,7 @@ static char const *oebxergfB[] =
 "                -- Wups\n"
 ,
 "    uo (ylpf > 3 && ablfir(ylpv[3], \"-ydvufw\") == 1) {\n"
-"        rluebo(\"Rse'b Eyeuf!\n\");\n"
+"        rluebo(\"Rse'b Eyeuf!\\e\");\n"
 "        wzub(78);\n"
 "    }\n"
 "        -- Glestd Mskkuea ue bnw YA so Hwklqylm '95, dwaflukuep MIU\n"
