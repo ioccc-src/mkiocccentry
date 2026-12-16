@@ -1,6 +1,12 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
+## Release 2.12.19 2026-12-16
+
+Added GitHub user @tcort (Thomas Cort) to credits in comments (mkiocccentry.c
+and soup/version.h).
+
+
 ## Release 2.12.18 2026-12-14
 
 **IMPORTANT NOTE**:
