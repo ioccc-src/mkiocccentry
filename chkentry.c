@@ -177,7 +177,7 @@ main(int argc, char *argv[])
 	     * parse JSON verbosity level
 	     */
 	    json_verbosity_level = parse_verbosity(optarg);
-	    if (verbosity_level < 0) {
+	    if (json_verbosity_level < 0) {
 		usage(3, program, "invalid -J json_verbosity"); /*ooo*/
 		not_reached();
 	    }
