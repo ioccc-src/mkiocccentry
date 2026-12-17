@@ -12,6 +12,9 @@ Fixed wrong version reported by `txzchk -h`.
 
 Uninstall chksubmit when doing `make uninstall`.
 
+Updated `jparse/jparse.lex.ref.h` as per `flex(1)` v2.7.22.
+Updated `jparse/jparse.ref.c` as per `flex(1)` v2.7.22.
+
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.19 2026-12-16"`.
 Changed `TXZCHK_VERSION` to `"2.2.3 2026-12-16"`.
 
