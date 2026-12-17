@@ -2,7 +2,7 @@
 #
 # ioccc_test.sh - perform the complete suite of tests for the mkiocccentry repo
 #
-# Copyright (c) 2021-2025 by Landon Curt Noll and Cody Boone Ferguson.
+# Copyright (c) 2021-2026 by Landon Curt Noll and Cody Boone Ferguson.
 # All Rights Reserved.
 #
 # Permission to use, copy, modify, and distribute this software and
@@ -22,8 +22,7 @@
 # ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 # CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #
-# This script was co-developed in 2021-2025 by Landon Curt Noll and Cody Boone
-# Ferguson:
+# This script was co-developed by Landon Curt Noll and Cody Boone Ferguson:
 #
 #  @xexyl
 #	https://xexyl.net		Cody Boone Ferguson
@@ -39,7 +38,7 @@
 
 # setup
 #
-export IOCCC_TEST_VERSION="2.1.2 2025-09-01"
+export IOCCC_TEST_VERSION="2.1.3 2026-12-17"
 
 
 # IOCCC requires use of C locale
@@ -619,9 +618,9 @@ check_fnamchk_error() {
 echo | tee -a -- "$LOGFILE"
 echo "RUNNING: direct fnamchk UUID diagnostic tests" | tee -a -- "$LOGFILE"
 FNAMCHK_TEST_FAILURE=0
-check_fnamchk_error "submit.0x4007E1-+14D-4EF7-8225-BF960F3BFC18-0.1234567890.txz" "UUID syntax is invalid"
-check_fnamchk_error "submit.12345678-1234-5ABC-8DEF-1234567890AB-0.1234567890.txz" "UUID token version"
-check_fnamchk_error "submit.12345678-1234-4ABC-CDEF-1234567890AB-0.1234567890.txz" "UUID token variant"
+check_fnamchk_error "submit.0x4007E1-+14D-4EF7-8225-BF960F3BFC18-0.1234567890.txz" "contest ID in filename is invalid: 0x4007E1-+14D-4EF7-8225-BF960F3BFC18"
+check_fnamchk_error "submit.12345678-1234-5ABC-8DEF-1234567890AB-0.1234567890.txz" "contest ID in filename is invalid: 12345678-1234-5ABC-8DEF-1234567890AB"
+check_fnamchk_error "submit.12345678-1234-4ABC-CDEF-1234567890AB-0.1234567890.txz" "contest ID in filename is invalid: 12345678-1234-4ABC-CDEF-1234567890AB"
 if [[ $FNAMCHK_TEST_FAILURE -ne 0 ]]; then
     FAILURE_SUMMARY="$FAILURE_SUMMARY
     direct fnamchk UUID diagnostic tests failed"
