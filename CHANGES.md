@@ -6,7 +6,7 @@
 Added GitHub user @tcort (Thomas Cort) to credits in comments (mkiocccentry.c
 and soup/version.h).  Thank you Thomas, for your testing efforts!
 
-Fixed #1474 - Fixed some typos in comments.
+Fixed issue #1474 - Fixed some typos in comments.
 
 Fixed wrong version reported by `txzchk -h`.
 
@@ -19,9 +19,12 @@ Allow `formed_timestamp_usec` to be 0.
 
 Fixed a `-J level` validation in `chkentry(1)`, and `mkiocccentry(1)`.
 
-Fixed #1479 - fnamchk needs to check for tokens after the file extension.
+Fixed issue #1479 - fnamchk needs to check for tokens after the file extension.
 
-Fixed #1483 - clarify `txzchk -t` related error messages.
+Fixed issue #1483 - clarify `txzchk -t` related error messages.
+
+Fixed issue #1480 - fnamchk help message mentions -u, which isn't an option.
+Fixed `fnamchk(1)` man page.
 
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.19 2026-12-16"`.
 Changed `FNAMCHK_VERSION` to `"2.3.1 2026-12-16"`.
