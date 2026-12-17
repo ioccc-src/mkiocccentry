@@ -35,6 +35,7 @@
  *	@ilyakurdyukov		Ilya Kurdyukov
  *	@omoikane               Don Yang
  *	@SirWumpus		Anthony Howe
+ *	@tcort                  Thomas Cort
  *	@vog			Volker Diels-Grabsch
  *
  * Copyright (c) 2021-2026 by Landon Curt Noll and Cody Boone Ferguson.
@@ -85,7 +86,7 @@
  *
  * NOTE: This should match the latest Release string in CHANGES.md
  */
-#define MKIOCCCENTRY_REPO_VERSION "2.12.18 2026-12-14"	/* special release format: major.minor[.patch] YYYY-MM-DD */
+#define MKIOCCCENTRY_REPO_VERSION "2.12.19 2026-12-16"	/* special release format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official soup version (aka recipe :-) )
@@ -152,7 +153,7 @@
 /*
  * official txzchk version
  */
-#define TXZCHK_VERSION "2.2.2 2026-12-11"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define TXZCHK_VERSION "2.2.3 2026-12-16"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_TXZCHK_VERSION TXZCHK_VERSION
 #else

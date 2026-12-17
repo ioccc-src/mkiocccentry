@@ -433,7 +433,7 @@ usage(int exitcode, char const *prog, char const *str)
     }
 
     fprintf_usage(exitcode, stderr, usage_msg, prog, DBG_DEFAULT, TAR_PATH_0, FNAMCHK_PATH_0,
-	    TXZCHK_BASENAME, MKIOCCCENTRY_REPO_VERSION, TXZCHK_VERSION, JPARSE_UTILS_VERSION,
+	    TXZCHK_BASENAME, TXZCHK_VERSION, MKIOCCCENTRY_REPO_VERSION, JPARSE_UTILS_VERSION,
             JPARSE_UTF8_VERSION, JPARSE_LIBRARY_VERSION);
     exit(exitcode); /*ooo*/
     not_reached();
