@@ -1,6 +1,19 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
+## Release 2.12.19 2026-12-16
+
+Added GitHub user @tcort (Thomas Cort) to credits in comments (mkiocccentry.c
+and soup/version.h).  Thank you Thomas, for your testing efforts!
+
+Fixed #1474 - Fixed some typos in comments.
+
+Fixed wrong version reported by `txzchk -h`.
+
+Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.19 2026-12-16"`.
+Changed `TXZCHK_VERSION` to `"2.2.3 2026-12-16"`.
+
+
 ## Release 2.12.18 2026-12-14
 
 **IMPORTANT NOTE**:
@@ -9,7 +22,7 @@ While you are **NOT** required to use this release in order to submit to
 **IOCCC30**, we do **RECOMMEND** that you use and install this release of the
 mkiocccentry toolkit.
 
-Fix #1468 - mkiocccentry fails to create entry with 5 authors with  full info.
+Fixed #1468 - mkiocccentry fails to create entry with 5 authors with  full info.
 
 Changed `MAX_GITHUB_LEN` in `soup/limit_ioccc.h` from `16` to `40`.
 
