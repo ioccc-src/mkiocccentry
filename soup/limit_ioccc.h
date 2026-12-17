@@ -116,7 +116,7 @@
 /*
  * timestamp constraints
  */
-#define MIN_FORMED_TIMESTAMP_USEC (1)       /* minimum formed_timestamp_usec value */
+#define MIN_FORMED_TIMESTAMP_USEC (0)       /* minimum formed_timestamp_usec value */
 #define MAX_FORMED_TIMESTAMP_USEC (999999)  /* maximum formed_timestamp_usec value */
 
 /*

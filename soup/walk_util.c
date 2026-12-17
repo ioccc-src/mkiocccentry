@@ -1746,14 +1746,14 @@ match_walk_rule(struct walk_rule *rule_p, struct item *i_p, int indx)
  * canonicalize_path - canonicalize a path using limits from a struct walk_stat
  *
  * We canonicalize a path using the path length (wstat_p->max_path_len and wstat_p->max_filename_len) limits
- * and the depth (wstat_p->max_depth) limits from the a struct walk_stat.
+ * and the depth (wstat_p->max_depth) limits from the struct walk_stat.
  *
  * The *sanity_p, *len_p, and *depth_p pointers, if non-NULL, are updated with the
  * enum path_sanity error code (or PATH_OK), path length, and path depth as determined by
  * the canon_path() function.
  *
  * We use this canonicalize_path() function instead of just hard coding calls to the
- * the canon_path() function, in order to be sure that paths are canonicalized in the
+ * canon_path() function, in order to be sure that paths are canonicalized in the
  * same way throughout this walk code.
  *
  * In the case of these canonicalization problems:

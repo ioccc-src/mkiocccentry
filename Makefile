@@ -2167,6 +2167,7 @@ uninstall:
 	${E} ${MAKE} ${MAKE_CD_Q} -C soup $@ C_SPECIAL="${C_SPECIAL}" CFLAGS="${CFLAGS}" LDFLAGS="${LDFLAGS}"
 	${V} echo
 	${E} ${RM} ${RM_V} -f ${DEST_DIR}/chkentry
+	${E} ${RM} ${RM_V} -f ${DEST_DIR}/chksubmit
 	${E} ${RM} ${RM_V} -f ${DEST_DIR}/iocccsize
 	${E} ${RM} ${RM_V} -f ${DEST_DIR}/mkiocccentry
 	${E} ${RM} ${RM_V} -f ${DEST_DIR}/txzchk
