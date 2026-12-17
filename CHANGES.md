@@ -3,6 +3,12 @@
 
 ## Release 2.12.19 2026-12-17
 
+**IMPORTANT NOTE**:
+
+While you are **NOT** required to use this release in order to submit to
+**IOCCC30**, we do **RECOMMEND** that you use and install this release of the
+mkiocccentry toolkit.
+
 Added GitHub user @tcort (Thomas Cort) to credits in comments (mkiocccentry.c
 and soup/version.h).  Thank you Thomas, for your testing efforts!
 
