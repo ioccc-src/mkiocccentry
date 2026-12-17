@@ -32,11 +32,11 @@
  * Among the GitHub users we wish to thank include these fine developers
  * in alphabetical GitHub username order:
  *
- *	@ilyakurdyukov		Ilya Kurdyukov
- *	@omoikane               Don Yang
- *	@SirWumpus		Anthony Howe
- *	@tcort                  Thomas Cort
- *	@vog			Volker Diels-Grabsch
+ *      @ilyakurdyukov          Ilya Kurdyukov
+ *      @omoikane               Don Yang
+ *      @SirWumpus              Anthony Howe
+ *      @tcort                  Thomas Cort
+ *      @vog                    Volker Diels-Grabsch
  *
  * Copyright (c) 2021-2026 by Landon Curt Noll and Cody Boone Ferguson.
  * All Rights Reserved.
@@ -62,10 +62,10 @@
  * Landon Curt Noll:
  *
  *  @xexyl
- *	https://xexyl.net		Cody Boone Ferguson
- *	https://ioccc.xexyl.net
+ *      https://xexyl.net               Cody Boone Ferguson
+ *      https://ioccc.xexyl.net
  * and:
- *	chongo (Landon Curt Noll, http://www.isthe.com/chongo/index.html) /\oo/\
+ *      chongo (Landon Curt Noll, http://www.isthe.com/chongo/index.html) /\oo/\
  *
  * and a few tools were developed by Cody and the rest by Landon, with the
  * exception of iocccsize, which was developed by Anthony C Howe.
