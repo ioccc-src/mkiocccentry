@@ -17,6 +17,8 @@ Updated `jparse/jparse.ref.c` as per `flex(1)` v2.7.22.
 
 Allow `formed_timestamp_usec` to be 0.
 
+Fixed a `-J level` validation in `chkentry(1)`, and `mkiocccentry(1)`.
+
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.19 2026-12-16"`.
 Changed `TXZCHK_VERSION` to `"2.2.3 2026-12-16"`.
 Changed `SOUP_VERSION` to `"2.4.14 2026-12-16"`.
