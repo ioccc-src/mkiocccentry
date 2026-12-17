@@ -14,7 +14,8 @@ and [Entering the IOCCC: the bare minimum you need to know](https://www.ioccc.or
 
 First, a set of requirements for using the toolkit:
 
-* Unix-like environment (see IOCCC [Rule 5 - Integrity](https://www.ioccc.org/next/rules.html#rule-5---integrity)).
+* Unix-like environment (see IOCCC
+FAQ on "[UNIX](https://www.ioccc.org/faq.html#platform)")
 * GNU Make version 4.3 or later
 (see IOCCC FAQ on "[make compatibility](https://www.ioccc.org/faq.html#make_compatibility)").
 * A C compiler that understands "-std=gnu17".
