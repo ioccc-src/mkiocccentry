@@ -1113,7 +1113,7 @@ echo "# about to form bad submissions for test_ioccc/chksubmit_test.sh to use"
 # make another one with no .info.json, based on our last good submission
 # directory.
 #
-echo cp -a "${WORKDIR_GOOD}/test-5" "${WORKDIR_BAD}/test-1"
+cp -a "${WORKDIR_GOOD}/test-5" "${WORKDIR_BAD}/test-1"
 rm -f "${WORKDIR_BAD}/test-1/.info.json"
 
 # create another but this one has an invalid .auth.json file in that it has
