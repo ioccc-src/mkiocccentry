@@ -119,6 +119,7 @@ main(int argc, char *argv[])
     extern int optind;		/* argv index of the next arg */
     char *filepath;		/* filepath argument to check */
     char *filename;		/* basename of filepath to check */
+    size_t orig_len;		/* original length of filename before strtok_r() */
     int ret;			/* libc return code */
     char *submit;		/* 1st '.' separated token - submit */
     char *uuid;			/* test or UUID */
@@ -129,7 +130,6 @@ main(int argc, char *argv[])
     char *timestamp_str;	/* 3rd '.' separated token as a string */
     intmax_t timestamp;		/* 3rd '.' separated token as a timestamp */
     char *extension;		/* 4th '.' separated token as a filename extension */
-    char *no_5th;		/* there MUST be NO 5th '.' separated token */
     char *ext = "txz";		/* user supplied extension (def: txz): used for testing purposes only */
     bool test_mode = false;	/* true ==> force check to test if it's a test submit filename */
     char *saveptr = NULL;	/* for strtok_r() */
@@ -219,6 +219,7 @@ main(int argc, char *argv[])
         err(55, __func__, "base_name(\"%s\") returned NULL", filepath);
         not_reached();
     }
+    orig_len = strlen(filename);
     dbg(DBG_LOW, "filename: %s", filename);
 
     /*
@@ -363,11 +364,11 @@ main(int argc, char *argv[])
     dbg(DBG_LOW, "filename extension is valid: %s", extension);
 
     /*
-     * reject any 5th (later) .-separated token
+     * reject any 5th (later) .-separated token or trailing '.'
      */
-    no_5th = strtok_r(NULL, ".", &saveptr);
-    if (no_5th != NULL) {
-	err(73, __func__, "additional filename characters found beyond .%s extension: %s", extension, no_5th);
+    if (extension + strlen(extension) < filename + orig_len) {
+	err(73, __func__, "additional filename characters found beyond .%s extension: .%s",
+			  extension, (saveptr != NULL) ? saveptr : "");
 	not_reached();
     }
 
