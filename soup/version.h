@@ -91,7 +91,7 @@
 /*
  * official soup version (aka recipe :-) )
  */
-#define SOUP_VERSION "2.4.13 2026-12-14"		/* format: major.minor[.patch] YYYY-MM-DD */
+#define SOUP_VERSION "2.4.14 2026-12-16"		/* format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official iocccsize version
@@ -163,7 +163,7 @@
 /*
  * official chkentry version
  */
-#define CHKENTRY_VERSION "2.4.4 2026-12-14"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define CHKENTRY_VERSION "2.4.5 2026-12-16"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_CHKENTRY_VERSION CHKENTRY_VERSION
 #else

@@ -15,8 +15,12 @@ Uninstall chksubmit when doing `make uninstall`.
 Updated `jparse/jparse.lex.ref.h` as per `flex(1)` v2.7.22.
 Updated `jparse/jparse.ref.c` as per `flex(1)` v2.7.22.
 
+Allow `formed_timestamp_usec` to be 0.
+
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.19 2026-12-16"`.
 Changed `TXZCHK_VERSION` to `"2.2.3 2026-12-16"`.
+Changed `SOUP_VERSION` to `"2.4.14 2026-12-16"`.
+Changed `CHKENTRY_VERSION` to `"2.4.5 2026-12-16"`.
 
 
 ## Release 2.12.18 2026-12-14
