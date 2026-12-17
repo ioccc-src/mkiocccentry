@@ -1,13 +1,7 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
-## Release 2.12.20 2026-12-17
-
-Updated `JPARSE_LIBRARY_VERSION` to `2.5.16 2026-12-14` (sync from jparse
-repo).
-
-
-## Release 2.12.19 2026-12-16
+## Release 2.12.19 2026-12-17
 
 Added GitHub user @tcort (Thomas Cort) to credits in comments (mkiocccentry.c
 and soup/version.h).  Thank you Thomas, for your testing efforts!
@@ -32,7 +26,9 @@ Fixed issue #1483 - clarify `txzchk -t` related error messages.
 Fixed issue #1480 - fnamchk help message mentions -u, which isn't an option.
 Fixed `fnamchk(1)` man page.
 
-Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.19 2026-12-16"`.
+Updated `JPARSE_LIBRARY_VERSION` to `2.5.16 2026-12-14` (sync from jparse repo).
+
+Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.19 2026-12-17"`.
 Changed `FNAMCHK_VERSION` to `"2.3.1 2026-12-16"`.
 Changed `TXZCHK_VERSION` to `"2.2.3 2026-12-16"`.
 Changed `SOUP_VERSION` to `"2.4.14 2026-12-16"`.
