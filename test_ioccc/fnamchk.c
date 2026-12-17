@@ -120,15 +120,16 @@ main(int argc, char *argv[])
     char *filepath;		/* filepath argument to check */
     char *filename;		/* basename of filepath to check */
     int ret;			/* libc return code */
-    char *submit;		/* first '.' separated token - submit */
-    char *uuid;			/* first '-' separated token - test or UUID */
+    char *submit;		/* 1st '.' separated token - submit */
+    char *uuid;			/* test or UUID */
     char contest_id[UUID_LEN + 1];	/* UUID portion before the submit slot */
     size_t len;			/* UUID length */
     char guard;			/* scanf guard to catch excess amount of input */
-    int submit_slot = 0;	/* third .-separated token as a number */
-    char *timestamp_str;	/* fourth .-separated token - timestamp */
-    intmax_t timestamp;		/* fifth .-separated token as a timestamp */
-    char *extension;		/* sixth .-separated token as a filename extension */
+    int submit_slot = 0;	/* submit slot numner */
+    char *timestamp_str;	/* 3rd '.' separated token as a string */
+    intmax_t timestamp;		/* 3rd '.' separated token as a timestamp */
+    char *extension;		/* 4th '.' separated token as a filename extension */
+    char *no_5th;		/* there MUST be NO 5th '.' separated token */
     char *ext = "txz";		/* user supplied extension (def: txz): used for testing purposes only */
     bool test_mode = false;	/* true ==> force check to test if it's a test submit filename */
     char *saveptr = NULL;	/* for strtok_r() */
@@ -221,7 +222,7 @@ main(int argc, char *argv[])
     dbg(DBG_LOW, "filename: %s", filename);
 
     /*
-     * first '.' separated token must be submit
+     * 1st '.' separated token must be submit
      */
     submit = strtok_r(filename, ".", &saveptr);
     if (submit == NULL) {
@@ -235,7 +236,7 @@ main(int argc, char *argv[])
     dbg(DBG_LOW, "filename starts with \"submit.\": %s", filename);
 
     /*
-     * second '.' separated token must be test or a UUID
+     * 2nd '.' separated token must be test or a UUID
      */
     uuid = strtok_r(NULL, ".", &saveptr);
     if (uuid == NULL) {
@@ -326,7 +327,7 @@ main(int argc, char *argv[])
     }
 
     /*
-     * third '.' separated token must be a valid timestamp, unless
+     * 3rd '.' separated token must be a valid timestamp, unless
      * ignore_timestamp is true
      */
     timestamp_str = strtok_r(NULL, ".", &saveptr);
@@ -348,7 +349,7 @@ main(int argc, char *argv[])
     }
 
     /*
-     * fourth .-separated token must be the filename extension
+     * 4th '.' separated token must be the filename extension
      */
     extension = strtok_r(NULL, ".", &saveptr);
     if (extension == NULL) {
@@ -362,11 +363,20 @@ main(int argc, char *argv[])
     dbg(DBG_LOW, "filename extension is valid: %s", extension);
 
     /*
+     * reject any 5th (later) .-separated token
+     */
+    no_5th = strtok_r(NULL, ".", &saveptr);
+    if (no_5th != NULL) {
+	err(73, __func__, "additional filename characters found beyond .%s extension: %s", extension, no_5th);
+	not_reached();
+    }
+
+    /*
      * filepath must use only POSIX portable filename and + chars
      */
     safe = safe_str(filepath, true, true); /* ^[/0-9A-Za-z._+-]+$ */
     if (safe == false) {
-	err(73, __func__, "filepath: safe_str(%s, true, true) is false", filepath);
+	err(74, __func__, "filepath: safe_str(%s, true, true) is false", filepath);
 	not_reached();
     }
 
@@ -375,7 +385,7 @@ main(int argc, char *argv[])
      */
     safe = safe_path_str(filename, false, false); /* ^[0-9a-z._][0-9a-z._+-]*$ */
     if (safe == false) {
-	err(74, __func__, "basename: safe_path_str(%s, false, false) is false", filename);
+	err(75, __func__, "basename: safe_path_str(%s, false, false) is false", filename);
 	not_reached();
     }
 
@@ -386,7 +396,7 @@ main(int argc, char *argv[])
     errno = 0;		/* pre-clear errno for errp() */
     ret = printf("%s\n", uuid);
     if (ret <= 0) {
-	errp(75, __func__, "printf of submit directory basename failed");
+	errp(76, __func__, "printf of submit directory basename failed");
 	not_reached();
     }
 

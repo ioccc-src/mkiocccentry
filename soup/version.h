@@ -143,7 +143,7 @@
 /*
  * official fnamchk version
  */
-#define FNAMCHK_VERSION "2.3.0 2026-10-06"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define FNAMCHK_VERSION "2.3.1 2026-12-16"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_FNAMCHK_VERSION FNAMCHK_VERSION
 #else

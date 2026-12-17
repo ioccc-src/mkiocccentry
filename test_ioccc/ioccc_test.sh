@@ -621,6 +621,7 @@ FNAMCHK_TEST_FAILURE=0
 check_fnamchk_error "submit.0x4007E1-+14D-4EF7-8225-BF960F3BFC18-0.1234567890.txz" "contest ID in filename is invalid: 0x4007E1-+14D-4EF7-8225-BF960F3BFC18"
 check_fnamchk_error "submit.12345678-1234-5ABC-8DEF-1234567890AB-0.1234567890.txz" "contest ID in filename is invalid: 12345678-1234-5ABC-8DEF-1234567890AB"
 check_fnamchk_error "submit.12345678-1234-4ABC-CDEF-1234567890AB-0.1234567890.txz" "contest ID in filename is invalid: 12345678-1234-4ABC-CDEF-1234567890AB"
+check_fnamchk_error "submit.12345678-1234-4321-abcd-1234567890ab-3.1797432459.txz.my.name.is.growing.all.the.time" "additional filename characters found beyond .txz extension: my"
 if [[ $FNAMCHK_TEST_FAILURE -ne 0 ]]; then
     FAILURE_SUMMARY="$FAILURE_SUMMARY
     direct fnamchk UUID diagnostic tests failed"

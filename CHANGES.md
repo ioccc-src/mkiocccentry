@@ -19,7 +19,10 @@ Allow `formed_timestamp_usec` to be 0.
 
 Fixed a `-J level` validation in `chkentry(1)`, and `mkiocccentry(1)`.
 
+Fixed #1479 - fnamchk needs to check for tokens after the file extension.
+
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.19 2026-12-16"`.
+Changed `FNAMCHK_VERSION` to `"2.3.1 2026-12-16"`.
 Changed `TXZCHK_VERSION` to `"2.2.3 2026-12-16"`.
 Changed `SOUP_VERSION` to `"2.4.14 2026-12-16"`.
 Changed `CHKENTRY_VERSION` to `"2.4.5 2026-12-16"`.
