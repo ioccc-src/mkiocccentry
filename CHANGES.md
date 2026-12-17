@@ -8,6 +8,11 @@ and soup/version.h).  Thank you Thomas, for your testing efforts!
 
 Fixed #1474 - Fixed some typos in comments.
 
+Fixed wrong version reported by `txzchk -h`.
+
+Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.19 2026-12-16"`.
+Changed `TXZCHK_VERSION` to `"2.2.3 2026-12-16"`.
+
 
 ## Release 2.12.18 2026-12-14
 

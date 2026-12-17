@@ -153,7 +153,7 @@
 /*
  * official txzchk version
  */
-#define TXZCHK_VERSION "2.2.2 2026-12-11"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define TXZCHK_VERSION "2.2.3 2026-12-16"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_TXZCHK_VERSION TXZCHK_VERSION
 #else
