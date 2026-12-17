@@ -10,6 +10,8 @@ Fixed #1474 - Fixed some typos in comments.
 
 Fixed wrong version reported by `txzchk -h`.
 
+Uninstall chksubmit when doing `make uninstall`.
+
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.19 2026-12-16"`.
 Changed `TXZCHK_VERSION` to `"2.2.3 2026-12-16"`.
 
