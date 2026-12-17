@@ -92,7 +92,7 @@
 #define FLEX_SCANNER
 #define YY_FLEX_MAJOR_VERSION 2
 #define YY_FLEX_MINOR_VERSION 7
-#define YY_FLEX_SUBMINOR_VERSION 22
+#define YY_FLEX_SUBMINOR_VERSION 20
 #if YY_FLEX_SUBMINOR_VERSION > 0
 #define FLEX_BETA
 #endif
@@ -1911,14 +1911,7 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 	if ( yyg->yy_c_buf_p > &YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[yyg->yy_n_chars + 1] ) {
 		YY_FATAL_ERROR( "fatal flex scanner internal error--end of buffer missed" );
 	}
-	if ( YY_CURRENT_BUFFER_LVALUE->yy_fill_buffer == 0
-
-#ifdef YY_INPUT_IS_OURS
-	     /* The default input reads yyin. */
-	     || yyin == NULL
-#endif
-
-	   ) {
+	if ( YY_CURRENT_BUFFER_LVALUE->yy_fill_buffer == 0 ) {
 		/* Don't try to fill the buffer, so this is an EOF. */
 		if ( yyg->yy_c_buf_p - yyg->yytext_ptr - YY_MORE_ADJ == 1 ) {
 			/* We matched a single character, the EOB, so
@@ -2188,18 +2181,8 @@ int input (yyscan_t yyscanner)
 				 * to EOB_ACT_END_OF_FILE.
 				 */
 
-				/* Reset buffer status. A buffer that cannot be
-				 * refilled is left as it is: there is nothing to
-				 * read into it, and it may belong to the program. */
-				if ( YY_CURRENT_BUFFER_LVALUE->yy_fill_buffer
-
-#ifdef YY_INPUT_IS_OURS
-				     && yyin != NULL
-#endif
-
-				   ) {
-					yyrestart( yyin , yyscanner);
-				}
+				/* Reset buffer status. */
+				yyrestart( yyin , yyscanner);
 
 	;
 	#if defined(__has_attribute)
@@ -2217,12 +2200,6 @@ int input (yyscan_t yyscanner)
 	#endif
 
 			case EOB_ACT_END_OF_FILE:
-				/* Stay at the end of the input, so that another
-				 * call finds the end again, and keep yytext
-				 * terminated. */
-				yyg->yy_c_buf_p = &YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[yyg->yy_n_chars];
-				*yyg->yy_hold_ptr = '\0';
-				yyg->yy_did_buffer_switch_on_eof = 0;
 				if ( yywrap( yyscanner ) ) {
 					return 0;
 				}
@@ -2281,17 +2258,6 @@ void yyrestart  (FILE * input_file , yyscan_t yyscanner)
 		yyensure_buffer_stack (yyscanner);
 		YY_CURRENT_BUFFER_LVALUE =
 	        	yy_create_buffer( yyin, YY_BUF_SIZE , yyscanner);
-	}
-
-	else if ( ! YY_CURRENT_BUFFER_LVALUE->yy_is_our_buffer ) {
-		/* The current buffer is memory the program passed to
-		 * yy_scan_buffer(). Reading the new file needs a buffer
-		 * of our own. */
-		yybuffer b = yy_create_buffer( input_file, YY_BUF_SIZE , yyscanner);
-		b->yy_bs_lineno = YY_CURRENT_BUFFER_LVALUE->yy_bs_lineno;
-		b->yy_bs_column = YY_CURRENT_BUFFER_LVALUE->yy_bs_column;
-		*yyg->yy_hold_ptr = yyg->yy_hold_char;
-		YY_CURRENT_BUFFER_LVALUE = b;
 	}
 
 	yy_init_buffer( YY_CURRENT_BUFFER_LVALUE, input_file , yyscanner);
@@ -2425,11 +2391,21 @@ static void yy_init_buffer  (yybuffer  b, FILE * file , yyscan_t yyscanner)
 
 	b->yy_input_file = file;
 
-	/* A NULL file does not make the buffer unfillable: the program can
-	 * point yyin at a file before the next read. yy_get_next_buffer()
-	 * checks for a file when it goes to read.
+#ifdef YY_INPUT_IS_OURS
+    /* b->yy_input_file should never by NULL but we'll handle it cleanly
+	 * on the off chance.
+	 */
+	if (b->yy_input_file == NULL){
+	  b->yy_fill_buffer = 0;
+	} else {
+	  b->yy_fill_buffer = 1;
+	}
+#else
+	/* A user-defined YY_INPUT or yyread() need not read the FILE at
+	 * all, so a NULL file does not mean there is nothing to read.
 	 */
 	b->yy_fill_buffer = 1;
+#endif
 
 	/* If b is the current buffer, then yy_init_buffer was _probably_
 	 * called from yyrestart() or through yy_get_next_buffer.

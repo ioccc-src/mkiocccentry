@@ -1,6 +1,12 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
+## Release 2.12.20 2026-12-17
+
+Updated `JPARSE_LIBRARY_VERSION` to `2.5.16 2026-12-14` (sync from jparse
+repo).
+
+
 ## Release 2.12.19 2026-12-16
 
 Added GitHub user @tcort (Thomas Cort) to credits in comments (mkiocccentry.c

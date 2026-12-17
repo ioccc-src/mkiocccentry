@@ -1,5 +1,11 @@
 # Significant changes in the JSON parser repo
 
+## Release 2.6.5 2026-12-17
+
+Changed `JPARSE_LIBRARY_VERSION` from "2.5.7 2026-12-03"` to `"2.5.16
+2026-12-14"` (there have been many updates recently).
+
+
 ## Release 2.6.4 2026-12-03
 
 Typo fix in jval.c (even though it's a stub) that prevented the `-use-jparse`
