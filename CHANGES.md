@@ -21,6 +21,8 @@ Fixed a `-J level` validation in `chkentry(1)`, and `mkiocccentry(1)`.
 
 Fixed #1479 - fnamchk needs to check for tokens after the file extension.
 
+Fixed #1483 - clarify `txzchk -t` related error messages.
+
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.19 2026-12-16"`.
 Changed `FNAMCHK_VERSION` to `"2.3.1 2026-12-16"`.
 Changed `TXZCHK_VERSION` to `"2.2.3 2026-12-16"`.

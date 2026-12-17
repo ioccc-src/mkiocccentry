@@ -251,7 +251,7 @@ main(int argc, char *argv[])
     if (strncmp(uuid, "test-", LITLEN("test-")) == 0) {
 	/* if it starts as "test-" and -u was specified it's an error */
 	if (!test_mode) {
-	    err(59, __func__, "-t not specified with filename that starts as a test mode filename: %s", filepath);
+	    err(59, __func__, "%s -t was used, but filename starts with \"submit.test-\": %s", program, filepath);
             not_reached();
         }
 
@@ -289,7 +289,7 @@ main(int argc, char *argv[])
 	 * "submit.test-") then it's an error.
 	 */
 	if (test_mode) {
-	    err(63, __func__, "-t specified and filename does not start with \"submit.test-\": %s", filepath);
+	    err(63, __func__, "%s -t was used, but filename does not start with \"submit.test-\": %s", program, filepath);
 	    not_reached();
         }
 
