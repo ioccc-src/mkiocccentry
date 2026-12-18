@@ -237,6 +237,7 @@ RuleCount
 rule_count(FILE *fp_in)
 {
 	size_t wordi = 0;
+	int long_word = 0;
 	char word[WORD_BUFFER_SIZE];
 	RuleCount counts = { 0, 0, 0, false, false, false, false };
 	int ch, next_ch, quote = NO_STRING, escape = 0, is_comment = NO_COMMENT;
@@ -397,7 +398,7 @@ rule_count(FILE *fp_in)
 		 * be whitespace or comments between # and word.
 		 */
 		if ((word[0] != '#' || 1 < wordi) && !isalnum(ch) && ch != '_' && ch != '#') {
-			if (find_member(cwords, word) != NULL) {
+			if (!long_word && find_member(cwords, word) != NULL) {
 				/* Count keyword as 1. */
 				counts.rule_2b_size = counts.rule_2b_size - wordi + 1;
 				counts.keywords++;
@@ -408,13 +409,19 @@ rule_count(FILE *fp_in)
 
 		/* Ignore all whitespace. */
 		if (isspace(ch)) {
-			iocccsize_dbg(2, "~~ignore whitespace %#02x", ch);
+			iocccsize_dbg(2, "~~ignore whitespace %#02x flush word \"%.*s\"", ch, (int) sizeof (word), word);
+			if (word[0] != '#') {
+				word[wordi = 0] = '\0';
+			}
+			long_word = 0;
 			continue;
 		}
 
 		/* Ignore begin/end block and end of statement. */
 		if (strchr("{;}", ch) != NULL && (isspace(next_ch) || next_ch == EOF)) {
-			iocccsize_dbg(2, "~~ignore %c", ch);
+			iocccsize_dbg(2, "~~ignore %c flush word \"%.*s\"", ch, (int) sizeof (word), word);
+			word[wordi = 0] = '\0';
+			long_word = 0;
 			continue;
 		}
 
@@ -431,6 +438,7 @@ rule_count(FILE *fp_in)
 				 * so the buffer can overflow regularly as long words or
 				 * identifiers are ignored.
 				 */
+				long_word = 1;
 				wordi = 0;
 			}
 			word[wordi] = '\0';
