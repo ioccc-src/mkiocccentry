@@ -611,7 +611,7 @@ main(int argc, char *argv[])
     workdir = canon_path(workdir_real,
 			 0, 0, 0,
 			 &sanity, NULL, NULL,
-			 false, false, false, false,
+			 false, false, true, false,
 			 NULL);
     if (workdir == NULL || sanity != PATH_OK) {
         err(3, __func__, "failed to canonicalize workdir: %s error: %s (%s)", /*ooo*/
@@ -678,7 +678,7 @@ main(int argc, char *argv[])
     topdir = canon_path(topdir_real,
 			0, 0, 0,
 			&sanity, NULL, NULL,
-			false, false, false, false,
+			false, false, true, false,
 			NULL);
     if (topdir == NULL || sanity != PATH_OK) {
         err(3, __func__, "failed to canonicalize topdir: %s error: %s (%s)", /*ooo*/
