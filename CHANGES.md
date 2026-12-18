@@ -1,6 +1,15 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
+## Release 2.12.20 2026-12-18
+
+Fixed issue #1490 - Enforce POSIX safe `workdir` and `topdir` paths for
+`mkiocccentry(1)`.
+
+Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-18"`.
+Changed `MKIOCCCENTRY_VERSION` to `"2.5.6 2026-12-18"`.
+
+
 ## Release 2.12.19 2026-12-17
 
 **IMPORTANT NOTE**:
