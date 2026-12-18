@@ -3,7 +3,8 @@
 
 ## Release 2.12.20 2026-12-18
 
-Enforce POSIX safe `workdir` and `topdir` paths for `mkiocccentry(1)`.
+Fixed issue #1490 - Enforce POSIX safe `workdir` and `topdir` paths for
+`mkiocccentry(1)`.
 
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-18"`.
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.6 2026-12-18"`.
