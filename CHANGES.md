@@ -1,7 +1,7 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
-## Release 2.12.20 2026-12-18
+## Release 2.12.20 2026-12-19
 
 Fixed issue #1490 - Enforce POSIX safe `workdir` and `topdir` paths for
 `mkiocccentry(1)`.
@@ -14,7 +14,10 @@ for slot number and number of authors.
 Updated `jparse/jparse.lex.ref.h` as per `flex(1)` v2.7.24.
 Updated `jparse/jparse.ref.c` as per `flex(1)` v2.7.24.
 
-Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-18"`.
+Fixed issue #1492 - minor man page fixes for `bug_report(1)`, and
+`iocccsize(1)`.
+
+Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-19"`.
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.6 2026-12-18"`.
 
 
