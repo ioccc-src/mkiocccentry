@@ -8,6 +8,9 @@ Fixed issue #1490 - Enforce POSIX safe `workdir` and `topdir` paths for
 
 Fixed issue #1487 - Fix use of `mkiocccentry -f feathers -e`
 
+Fixed issue #1485 - mkiocccentry integer wraparound on numeric inputs
+for slot number and number of authors.
+
 Updated `jparse/jparse.lex.ref.h` as per `flex(1)` v2.7.24.
 Updated `jparse/jparse.ref.c` as per `flex(1)` v2.7.24.
 

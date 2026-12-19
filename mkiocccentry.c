@@ -3623,7 +3623,7 @@ get_submit_slot(struct info *infop)
 	 * check the submit slot number
 	 */
 	errno = 0;		/* pre-clear errno for errp() */
-	ret = sscanf(submission_str, "%u%c", &submit_slot, &guard);
+	ret = sscanf(submission_str, "%10u%c", &submit_slot, &guard);
 	if (ret != 1 || submit_slot > MAX_SUBMIT_SLOT) {
 	    errno = 0;		/* pre-clear errno for errp() */
 	    ret = fprintf(stderr, "\nThe submit slot number must be a number from 0 through %u; please re-enter.\n",
@@ -5400,7 +5400,7 @@ get_author_info(struct author **author_set_p)
 	/*
 	 * convert author_count_str to number
 	 */
-	ret = sscanf(author_count_str, "%d%c", &author_count, &guard);
+	ret = sscanf(author_count_str, "%10d%c", &author_count, &guard);
 	if (ret != 1 || test_author_count(author_count) == false) {
 	    errno = 0;		/* pre-clear errno for errp() */
 	    ret = fprintf(stderr, "\nThe number of authors must be a number from 1 through %d;\nplease re-enter.\n", MAX_AUTHORS);
