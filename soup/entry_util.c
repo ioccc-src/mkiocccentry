@@ -444,6 +444,110 @@ free_manifest(struct manifest *manp)
     return;
 }
 
+/*
+ * manifest_file_count - sum all file counts in struct manifest
+ *
+ * given:
+ *	manp	- pointer to the manifest structure
+ *	count	- pointer to the result
+ *
+ * Returns true if successful.
+ *
+ * Returns false if an error occurred.
+ */
+static intmax_t manifest_sum_check;	/* check needed for sum_and_count() */
+static intmax_t manifest_count_check;	/* check needed for sum_and_count() */
+bool
+manifest_file_count(struct manifest *manp, intmax_t *file_count)
+{
+
+    intmax_t count = 0;		/* how many values were summed */
+    bool test = false;		/* result of sum_and_count() */
+    uintmax_t errors = 0;	/* how many sum/count errors occurred (if any) */
+
+    /*
+     * firewall
+     */
+    if (manp == NULL) {
+	warn(__func__, "manp is NULL");
+	return false;
+    }
+    if (file_count == NULL) {
+	warn(__func__, "file_count is NULL");
+	return false;
+    }
+
+    /* cleanse the palate */
+    *file_count = 0;
+    manifest_sum_check = 0;
+    manifest_count_check = 0;
+
+    /* count of info_JSON JSON member found (will be ".info.json") */
+    test = sum_and_count(manp->count_info_JSON, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	/*
+	 * sum_and_count() will have reported the issue so we don't report anything specially. just count the errors.
+	 */
+	errors++;
+    }
+
+    /* count of auth_JSON JSON member found (will be ".auth.json") */
+    test = sum_and_count(manp->count_auth_JSON, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of c_src JSON member found (will be "prog.c") */
+    test = sum_and_count(manp->count_c_src, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of Makefile JSON member found (will be "Makefile") */
+    test = sum_and_count(manp->count_Makefile, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of remarks JSON member found (will be "remarks") */
+    test = sum_and_count(manp->count_remarks, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of c_alt_src JSON member found (will be "c_alt_src") */
+    test = sum_and_count(manp->count_c_alt_src, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of try_sh JSON member found (will be "try_sh") */
+    test = sum_and_count(manp->count_try_sh, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of try_alt_sh JSON member found (will be "remarks") */
+    test = sum_and_count(manp->count_try_alt_sh, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of shell scripts (not try.sh nor try.alt.sh) JSON member found (will be "remarks") */
+    test = sum_and_count(manp->count_shell_script, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of extra JSON members found */
+    test = sum_and_count(manp->count_extra_file, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    return (errors == 0); /* success is zero errors */
+}
+
 
 /*
  * test_UUID_format	    - validate UUID string format and UUID variant
