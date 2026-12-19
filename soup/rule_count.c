@@ -182,7 +182,7 @@ static Word cwords[] = {
 	{ STRLEN("true"), "true" } ,				/* +C23 */
 	{ STRLEN("typedef"), "typedef" } ,			/* K&R */
 	{ STRLEN("typeof"), "typeof" } ,			/* +C23 */
-	{ STRLEN("typeof_unequal"), "typeof_unequal" } ,	/* +C23 */
+	{ STRLEN("typeof_unqual"), "typeof_unqual" } ,		/* +C23 */
 	{ STRLEN("union"), "union" } ,				/* K&R */
 	{ STRLEN("unsigned"), "unsigned" } ,			/* K&R */
 	{ STRLEN("void"), "void" } ,				/* +C89 */
