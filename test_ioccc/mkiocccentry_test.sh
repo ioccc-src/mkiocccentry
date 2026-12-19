@@ -1137,7 +1137,7 @@ rm -f "${WORKDIR_BAD}/test-4/Makefile"
 :> "${WORKDIR_BAD}/test-4/remarks.md"
 echo
 
-# lastly make a more complicated bad submission to test a number of errors
+# make a more complicated bad submission to test a number of errors
 #
 mkdir -p -- "${WORKDIR_BAD}/test-5"
 mkdir -p -- "${WORKDIR_BAD}/test-5/${topdir_topdir_topdir_topdir_topdir_tail}"
@@ -1146,6 +1146,10 @@ touch -- "${WORKDIR_BAD}/test-5/${topdir_topdir_topdir_topdir_topdir_tail}/foo"
 chmod 0444 "${WORKDIR_BAD}/test-5/${topdir_topdir_topdir_topdir_topdir_tail}/foo"
 echo
 
+# this one has an extra file not in the manifest
+cp -a "${WORKDIR_GOOD}/test-5" "${WORKDIR_BAD}/test-6"
+echo 'Sneaky little hobbitses. Wicked, tricksy, false!' > "${WORKDIR_BAD}/test-6/stray.txt"
+echo
 
 echo "# formed a bad submission for test_ioccc/chksubmit_test.sh to use under: $TESTDIR"
 echo

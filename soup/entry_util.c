@@ -4107,7 +4107,8 @@ test_location_code(char const *str)
  * test_extra_filename().
  *
  * If any file in the manifest does not exist in the submission directory, it is
- * an error.
+ * an error. Similarly, if any file in the submission directory is not in the
+ * manifest, it is an error.
  *
  * given:
  *	manp		    pointer struct manifest
@@ -4121,6 +4122,8 @@ test_location_code(char const *str)
 bool
 test_manifest(struct manifest *manp, char *submission_dir)
 {
+    intmax_t count_manifest_files = -1;	/* number of files in manifest */
+    intmax_t count_subdir_files = -1;	/* number of files in submission_dir */
     intmax_t count_extra_file = -1;	/* number of extra files */
     intmax_t count_shell_script = -1;	/* number of shell scripts */
     char *extra_filename = NULL;	/* filename of an extra file */
@@ -4132,6 +4135,7 @@ test_manifest(struct manifest *manp, char *submission_dir)
     struct walk_set *wset_p = NULL;	/* pointer to a walk set */
     char const *context = NULL;		/* string describing context (tool & options) for debugging purposes */
     bool walk_ok = true;		/* true ==> no walk errors found, false ==> some walk errors found */
+    bool count_ok = true;		/* true ==> no counting errors found, false ==> some count errors found */
     struct item *i_p = NULL;		/* pointer to an element in the dynamic array */
     intmax_t i;
     intmax_t j;
@@ -4199,6 +4203,33 @@ test_manifest(struct manifest *manp, char *submission_dir)
      * also get shell script count
      */
     count_shell_script = manp->count_shell_script;
+
+    /*
+     * Check for stray files in submission_dir that don't appear in manifest.
+     *
+     * The manifest checks already test that each and every file listed in the
+     * manifest exists in the submission_dir. If the submission_dir has the
+     * same number of files as the manifest, then there are no files in the
+     * submission dir without a manifest entry.
+     */
+
+    /* count files in submission directory */
+    count_subdir_files = item_count(&wstat, file);
+
+    /* count files in manifest */
+    count_ok = manifest_file_count(manp, &count_manifest_files);
+    if (!count_ok) {
+	warn(__func__, "could not count files in manifest");
+	free_walk_stat(&wstat);
+	return false;
+    }
+
+    if (count_subdir_files != count_manifest_files) {
+	warn(__func__, "submission directory file count [%jd] does not match manifest file count [%jd]",
+								count_subdir_files, count_manifest_files);
+	free_walk_stat(&wstat);
+	return false;
+    }
 
     /*
      * verify .info.json
