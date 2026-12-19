@@ -98,7 +98,7 @@
  *	dir_count = item_count(&wstat, dir);
  */
 #define item_count(wptr, dptr) \
-    ((((wptr) == NULL || (wptr)->ready == false || (wptr)->(dptr) == NULL)) ? 0 : dyn_array_tell((wptr)->(dptr)))
+    ((((wptr) == NULL || (wptr)->ready == false || (wptr)->dptr == NULL)) ? 0 : dyn_array_tell((wptr)->dptr))
 
 /*
  * For functions such as chk_walk(), these COUNTED defines may be used
