@@ -6,6 +6,11 @@
 Fixed issue #1490 - Enforce POSIX safe `workdir` and `topdir` paths for
 `mkiocccentry(1)`.
 
+Fixed issue #1487 - Fix use of `mkiocccentry -f feathers -e`
+
+Updated `jparse/jparse.lex.ref.h` as per `flex(1)` v2.7.24.
+Updated `jparse/jparse.ref.c` as per `flex(1)` v2.7.24.
+
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-18"`.
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.6 2026-12-18"`.
 

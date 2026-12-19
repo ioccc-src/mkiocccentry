@@ -205,7 +205,7 @@ static bool abort_on_warning = false;	/* true ==> exit non-zero after first warn
 static FILE *input_stream = NULL;	/* input file: stdin or answers file  */
 static bool answer_yes = false;		/* true ==> -y used: always answer yes (use with EXTREME caution!) */
 static bool entertain = false;          /* entertainment mode for txzchk -e */
-static uintmax_t feathery = 3;		/* for entertain option of txzchk (-e) */
+static char *feathery_str = "3";	/* how many feathers, as a string, is feathery for txzchk -e */
 static bool silence_prompt = false;	/* true ==> do not display prompts */
 static bool read_answers_flag_used = false;	/* true ==> -i read answers from answers file */
 static bool seed_used = false;		/* true ==> -d or -s seed given */
@@ -340,6 +340,7 @@ main(int argc, char *argv[])
     bool found_workdir_remarks = false;         /* if workdir/remarks.md exists */
     bool found_topdir_remarks = false;          /* if topdir/remarks.md exists */
     enum path_sanity sanity = PATH_ERR_UNSET;   /* canon_path path_sanity error, or PATH_OK */
+    uintmax_t feathery;				/* how many feathers is feathery for txzchk -e */
     /**/
     int ret;				/* libc return code */
     int i;
@@ -466,6 +467,7 @@ main(int argc, char *argv[])
 		usage(3, program, "invalid -f feathers"); /*ooo*/
 		not_reached();
 	    }
+	    feathery_str = optarg;
             break;
 	case 'F':
 	    fnamchk = optarg;
@@ -7459,23 +7461,29 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
      */
     if (entertain) {
         if (test_mode) {
-            dbg(DBG_HIGH, "about to perform: %s -x -e -f %ju -w -v 1 -t %s -F %s -- %s/../%s",
-                          txzchk, feathery, tar_path, fnamchk, submission_dir, basename_tarball_path);
-            exit_code = shell_cmd(__func__, false, true, "% -x -e -w -v 1 -t % -F % -- %/../%",
-                                                  txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path);
+            dbg(DBG_HIGH, "about to perform: %s -x -e -f %s -w -v 1 -t %s -F %s -- %s/../%s",
+                          txzchk, feathery_str, tar_path, fnamchk, submission_dir,
+			  basename_tarball_path);
+            exit_code = shell_cmd(__func__, false, true, "% -x -e -f % -w -v 1 -t % -F % -- %/../%",
+                                                  txzchk, feathery_str, tar_path, fnamchk, submission_dir,
+						  basename_tarball_path);
         } else {
-            dbg(DBG_HIGH, "about to perform: %s -e -f %ju -w -v 1 -t %s -F %s -- %s/../%s",
-                          txzchk, feathery, tar_path, fnamchk, submission_dir, basename_tarball_path);
-            exit_code = shell_cmd(__func__, false, true, "% -e -w -v 1 -t % -F % -- %/../%",
-                                                  txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path);
+            dbg(DBG_HIGH, "about to perform: %s -e -f %s -w -v 1 -t %s -F %s -- %s/../%s",
+                          txzchk, feathery_str, tar_path, fnamchk, submission_dir,
+			  basename_tarball_path);
+            exit_code = shell_cmd(__func__, false, true, "% -e -f % -w -v 1 -t % -F % -- %/../%",
+                                                  txzchk, feathery_str, tar_path, fnamchk,
+						  submission_dir, basename_tarball_path);
         }
         if (exit_code != 0) {
             if (test_mode) {
-                err(49, __func__, "%s -x -e -f %ju -w -v 1 -t %s -F %s -- %s/../%s failed with exit code: %d",
-                               txzchk, feathery, tar_path, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
+                err(49, __func__, "%s -x -e -f %s -w -v 1 -t %s -F %s -- %s/../%s failed with exit code: %d",
+                               txzchk, feathery_str, tar_path, fnamchk, submission_dir,
+			       basename_tarball_path, WEXITSTATUS(exit_code));
             } else {
-                err(50, __func__, "%s -e -f %ju -w -v 1 -t %s -F %s -- %s/../%s failed with exit code: %d",
-                               txzchk, feathery, tar_path, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
+                err(50, __func__, "%s -e -f %s -w -v 1 -t %s -F %s -- %s/../%s failed with exit code: %d",
+                               txzchk, feathery_str, tar_path, fnamchk, submission_dir,
+			       basename_tarball_path, WEXITSTATUS(exit_code));
             }
             not_reached();
         }
@@ -7483,22 +7491,28 @@ form_tarball(char const *workdir, char const *submission_dir, char const *tarbal
     } else {
         if (test_mode) {
             dbg(DBG_HIGH, "about to perform: %s -x -w -v 1 -t %s -F %s -- %s/../%s",
-                          txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path);
+                          txzchk, tar_path, fnamchk, submission_dir,
+			  basename_tarball_path);
             exit_code = shell_cmd(__func__, false, true, "% -x -w -v 1 -t % -F % -- %/../%",
-                                  txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path);
+                                  txzchk, tar_path, fnamchk, submission_dir,
+				  basename_tarball_path);
         } else {
             dbg(DBG_HIGH, "about to perform: %s -w -v 1 -t %s -F %s -- %s/../%s",
-                          txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path);
+                          txzchk, tar_path, fnamchk, submission_dir,
+			  basename_tarball_path);
             exit_code = shell_cmd(__func__, false, true, "% -w -v 1 -t % -F % -- %/../%",
-                                  txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path);
+                                  txzchk, tar_path, fnamchk, submission_dir,
+				  basename_tarball_path);
         }
         if (exit_code != 0) {
             if (test_mode) {
                 err(51, __func__, "%s -x -w -v 1 -t %s -F %s -- %s/../%s failed with exit code: %d",
-                   txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
+                   txzchk, tar_path, fnamchk, submission_dir,
+		   basename_tarball_path, WEXITSTATUS(exit_code));
             } else {
                 err(52, __func__, "%s -w -v 1 -t %s -F %s -- %s/../%s failed with exit code: %d",
-                   txzchk, tar_path, fnamchk, submission_dir, basename_tarball_path, WEXITSTATUS(exit_code));
+                   txzchk, tar_path, fnamchk, submission_dir,
+		   basename_tarball_path, WEXITSTATUS(exit_code));
             }
             not_reached();
         }
