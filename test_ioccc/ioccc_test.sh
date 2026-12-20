@@ -591,7 +591,7 @@ else
     echo "PASSED: test_ioccc/txzchk_test.sh" | tee -a -- "$LOGFILE"
 fi
 
-# fnamchk UUID diagnostic regression tests
+# fnamchk diagnostic regression tests
 #
 check_fnamchk_error() {
     local filename="$1"
@@ -630,6 +630,20 @@ if [[ $FNAMCHK_TEST_FAILURE -ne 0 ]]; then
     echo "$0: FAILED: direct fnamchk UUID diagnostic tests" | tee -a -- "$LOGFILE"
 else
     echo "$0: PASSED: direct fnamchk UUID diagnostic tests" | tee -a -- "$LOGFILE"
+fi
+
+echo | tee -a -- "$LOGFILE"
+echo "RUNNING: direct fnamchk timestamp diagnostic tests" | tee -a -- "$LOGFILE"
+FNAMCHK_TEST_FAILURE=0
+check_fnamchk_error "submit.12345678-1234-4321-abcd-1234567890ab-0.+1797785240.txz" "timestamp: must contain only digits, found '+'"
+check_fnamchk_error "submit.12345678-1234-4321-abcd-1234567890ab-0.-1797785240.txz" "timestamp: must contain only digits, found '-'"
+if [[ $FNAMCHK_TEST_FAILURE -ne 0 ]]; then
+    FAILURE_SUMMARY="$FAILURE_SUMMARY
+    direct fnamchk timestamp diagnostic tests failed"
+    EXIT_CODE="31"
+    echo "$0: FAILED: direct fnamchk timestamp diagnostic tests" | tee -a -- "$LOGFILE"
+else
+    echo "$0: PASSED: direct fnamchk timestamp diagnostic tests" | tee -a -- "$LOGFILE"
 fi
 
 # chksubmit_test.sh
