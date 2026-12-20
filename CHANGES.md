@@ -1,5 +1,13 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
+## Release 2.12.21 2026-12-20
+
+Add validation to ensure that every file in the submission directory is
+included in the manifest
+
+Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.21 2026-12-20"`.
+Changed `MKIOCCCENTRY_TEST_VERSION` to `"2.1.4 2026-12-20"`.
+Changed `SOUP_VERSION` to `"2.4.15 2026-12-20"`.
 
 ## Release 2.12.20 2026-12-19
 
