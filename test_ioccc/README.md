@@ -39,14 +39,12 @@ The [FAQ](https://github.com/ioccc-src/mkiocccentry/blob/master/FAQ.md) gives a
 bit more information on this.
 
 
-## Static analysis and dynamic analysis
+## Dynamic analysis
 
-If you wish to run static analysis you may wish to see the file
-[static_analysis.md](static_analysis.md). For help on
-running with valgrind you may see the document
+For help on running with `valgrind` you may see the document
 [dynamic_analysis.md](dynamic_analysis.md).
 
-Note that doing these are NOT important now, but if you wish to do so for some
+Note that doing this are NOT important now, but if you wish to do so for some
 reason, you are welcome to do so.
 
 ## Making pull requests

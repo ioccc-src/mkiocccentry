@@ -1,7 +1,7 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
-## Release 2.12.20 2026-12-19
+## Release 2.12.20 2026-12-20
 
 Fixed issue #1490 - Enforce POSIX safe `workdir` and `topdir` paths for
 `mkiocccentry(1)`.
@@ -17,8 +17,13 @@ Updated `jparse/jparse.ref.c` as per `flex(1)` v2.7.24.
 Fixed issue #1492 - minor man page fixes for `bug_report(1)`, and
 `iocccsize(1)`.
 
+Fixed issue #1494 - add validation to ensure that every file in the
+submission directory is included in the manifest.
+
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-19"`.
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.6 2026-12-18"`.
+Changed `MKIOCCCENTRY_TEST_VERSION` to `"2.1.4 2026-12-20"`.
+Changed `SOUP_VERSION` to `"2.4.15 2026-12-20"`.
 
 
 ## Release 2.12.19 2026-12-17

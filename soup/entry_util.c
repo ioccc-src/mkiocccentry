@@ -444,6 +444,110 @@ free_manifest(struct manifest *manp)
     return;
 }
 
+/*
+ * manifest_file_count - sum all file counts in struct manifest
+ *
+ * given:
+ *	manp	- pointer to the manifest structure
+ *	count	- pointer to the result
+ *
+ * Returns true if successful.
+ *
+ * Returns false if an error occurred.
+ */
+static intmax_t manifest_sum_check;	/* check needed for sum_and_count() */
+static intmax_t manifest_count_check;	/* check needed for sum_and_count() */
+bool
+manifest_file_count(struct manifest *manp, intmax_t *file_count)
+{
+
+    intmax_t count = 0;		/* how many values were summed */
+    bool test = false;		/* result of sum_and_count() */
+    uintmax_t errors = 0;	/* how many sum/count errors occurred (if any) */
+
+    /*
+     * firewall
+     */
+    if (manp == NULL) {
+	warn(__func__, "manp is NULL");
+	return false;
+    }
+    if (file_count == NULL) {
+	warn(__func__, "file_count is NULL");
+	return false;
+    }
+
+    /* cleanse the palate */
+    *file_count = 0;
+    manifest_sum_check = 0;
+    manifest_count_check = 0;
+
+    /* count of info_JSON JSON member found (will be ".info.json") */
+    test = sum_and_count(manp->count_info_JSON, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	/*
+	 * sum_and_count() will have reported the issue so we don't report anything specially. just count the errors.
+	 */
+	errors++;
+    }
+
+    /* count of auth_JSON JSON member found (will be ".auth.json") */
+    test = sum_and_count(manp->count_auth_JSON, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of c_src JSON member found (will be "prog.c") */
+    test = sum_and_count(manp->count_c_src, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of Makefile JSON member found (will be "Makefile") */
+    test = sum_and_count(manp->count_Makefile, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of remarks JSON member found (will be "remarks") */
+    test = sum_and_count(manp->count_remarks, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of c_alt_src JSON member found (will be "c_alt_src") */
+    test = sum_and_count(manp->count_c_alt_src, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of try_sh JSON member found (will be "try_sh") */
+    test = sum_and_count(manp->count_try_sh, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of try_alt_sh JSON member found (will be "remarks") */
+    test = sum_and_count(manp->count_try_alt_sh, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of shell scripts (not try.sh nor try.alt.sh) JSON member found (will be "remarks") */
+    test = sum_and_count(manp->count_shell_script, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    /* count of extra JSON members found */
+    test = sum_and_count(manp->count_extra_file, file_count, &count, &manifest_sum_check, &manifest_count_check);
+    if (test == false) {
+	errors++;
+    }
+
+    return (errors == 0); /* success is zero errors */
+}
+
 
 /*
  * test_UUID_format	    - validate UUID string format and UUID variant
@@ -4003,7 +4107,8 @@ test_location_code(char const *str)
  * test_extra_filename().
  *
  * If any file in the manifest does not exist in the submission directory, it is
- * an error.
+ * an error. Similarly, if any file in the submission directory is not in the
+ * manifest, it is an error.
  *
  * given:
  *	manp		    pointer struct manifest
@@ -4017,6 +4122,8 @@ test_location_code(char const *str)
 bool
 test_manifest(struct manifest *manp, char *submission_dir)
 {
+    intmax_t count_manifest_files = -1;	/* number of files in manifest */
+    intmax_t count_subdir_files = -1;	/* number of files in submission_dir */
     intmax_t count_extra_file = -1;	/* number of extra files */
     intmax_t count_shell_script = -1;	/* number of shell scripts */
     char *extra_filename = NULL;	/* filename of an extra file */
@@ -4028,6 +4135,7 @@ test_manifest(struct manifest *manp, char *submission_dir)
     struct walk_set *wset_p = NULL;	/* pointer to a walk set */
     char const *context = NULL;		/* string describing context (tool & options) for debugging purposes */
     bool walk_ok = true;		/* true ==> no walk errors found, false ==> some walk errors found */
+    bool count_ok = true;		/* true ==> no counting errors found, false ==> some count errors found */
     struct item *i_p = NULL;		/* pointer to an element in the dynamic array */
     intmax_t i;
     intmax_t j;
@@ -4095,6 +4203,33 @@ test_manifest(struct manifest *manp, char *submission_dir)
      * also get shell script count
      */
     count_shell_script = manp->count_shell_script;
+
+    /*
+     * Check for stray files in submission_dir that don't appear in manifest.
+     *
+     * The manifest checks already test that each and every file listed in the
+     * manifest exists in the submission_dir. If the submission_dir has the
+     * same number of files as the manifest, then there are no files in the
+     * submission dir without a manifest entry.
+     */
+
+    /* count files in submission directory */
+    count_subdir_files = item_count(&wstat, file);
+
+    /* count files in manifest */
+    count_ok = manifest_file_count(manp, &count_manifest_files);
+    if (!count_ok) {
+	warn(__func__, "could not count files in manifest");
+	free_walk_stat(&wstat);
+	return false;
+    }
+
+    if (count_subdir_files != count_manifest_files) {
+	warn(__func__, "submission directory file count [%jd] does not match manifest file count [%jd]",
+								count_subdir_files, count_manifest_files);
+	free_walk_stat(&wstat);
+	return false;
+    }
 
     /*
      * verify .info.json
