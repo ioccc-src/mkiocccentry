@@ -136,6 +136,7 @@ main(int argc, char *argv[])
     bool safe = true;		/* assume path is sane */
     enum path_sanity sanity = PATH_ERR_UNSET;	/* canon_path error or PATH_OK */
     int i;
+    size_t j;
 
     /* IOCCC requires use of C locale */
     set_ioccc_locale();
@@ -334,14 +335,21 @@ main(int argc, char *argv[])
 	err(68, __func__, "nothing found after second '.' separated token of submit number: %s", filepath);
 	not_reached();
     }
+    /* timestamp_str must contain only digits. detect timestamps with extra tokens that sscanf accepts "+1797785240" */
+    for (j = 0; j < strlen(timestamp_str); j++) {
+       if (!isdigit((unsigned char)timestamp_str[j])) {
+           err(69, __func__, "timestamp: must contain only digits, found '%c'\n", timestamp_str[j]);
+           not_reached();
+       }
+    }
     if (!ignore_timestamp) {
         ret = sscanf(timestamp_str, "%jd%c", &timestamp, &guard);
         if (ret != 1) {
-            err(69, __func__, "timestamp not found after \"submit_slot.\": %s is not a timestamp: %s", timestamp_str, filepath);
+            err(70, __func__, "timestamp not found after \"submit_slot.\": %s is not a timestamp: %s", timestamp_str, filepath);
             not_reached();
         }
         if (timestamp < MIN_TIMESTAMP) {
-            err(70, __func__, "timestamp: %jd is < %jd: %s", timestamp, (intmax_t)MIN_TIMESTAMP, filepath);
+            err(71, __func__, "timestamp: %jd is < %jd: %s", timestamp, (intmax_t)MIN_TIMESTAMP, filepath);
             not_reached();
         }
         dbg(DBG_LOW, "timestamp is valid: %jd", timestamp);
@@ -352,11 +360,11 @@ main(int argc, char *argv[])
      */
     extension = strtok_r(NULL, ".", &saveptr);
     if (extension == NULL) {
-	err(71, __func__, "nothing found after third '.' separated token of timestamp: %s", filepath);
+	err(72, __func__, "nothing found after third '.' separated token of timestamp: %s", filepath);
 	not_reached();
     }
     if (strcmp(extension, ext) != 0) {
-	err(72, __func__, "extension %s != %s: %s", extension, ext, filepath);
+	err(73, __func__, "extension %s != %s: %s", extension, ext, filepath);
 	not_reached();
     }
     dbg(DBG_LOW, "filename extension is valid: %s", extension);
@@ -365,7 +373,7 @@ main(int argc, char *argv[])
      * reject any 5th (later) .-separated token or trailing '.'
      */
     if (extension + strlen(extension) < filename + orig_len) {
-	err(73, __func__, "additional filename characters found beyond .%s extension: .%s",
+	err(74, __func__, "additional filename characters found beyond .%s extension: .%s",
 			  extension, (saveptr != NULL) ? saveptr : "");
 	not_reached();
     }
@@ -375,7 +383,7 @@ main(int argc, char *argv[])
      */
     safe = safe_str(filepath, true, true); /* ^[/0-9A-Za-z._+-]+$ */
     if (safe == false) {
-	err(74, __func__, "filepath: safe_str(%s, true, true) is false", filepath);
+	err(75, __func__, "filepath: safe_str(%s, true, true) is false", filepath);
 	not_reached();
     }
 
@@ -384,7 +392,7 @@ main(int argc, char *argv[])
      */
     safe = safe_path_str(filename, false, false); /* ^[0-9a-z._][0-9a-z._+-]*$ */
     if (safe == false) {
-	err(75, __func__, "basename: safe_path_str(%s, false, false) is false", filename);
+	err(76, __func__, "basename: safe_path_str(%s, false, false) is false", filename);
 	not_reached();
     }
 
@@ -395,7 +403,7 @@ main(int argc, char *argv[])
     errno = 0;		/* pre-clear errno for errp() */
     ret = printf("%s\n", uuid);
     if (ret <= 0) {
-	errp(76, __func__, "printf of submit directory basename failed");
+	errp(77, __func__, "printf of submit directory basename failed");
 	not_reached();
     }
 
