@@ -722,6 +722,30 @@ main(int argc, char **argv)
 EOF
 test_size hello-jp3.c "313 398 7"
 
+#######################################################################
+
+cat <<EOF >"${WORKDIR}/missingnl0.c"
+#if 1
+int main(void) { return 0; }
+#endif
+EOF
+# Discard last newline.
+dd  bs=1 count=41 if="${WORKDIR}/missingnl0.c" of="${WORKDIR}/missingnl1.c" 2>/dev/null
+test_size missingnl1.c "13 41 5"
+
+#######################################################################
+
+cat <<EOF >"${WORKDIR}/missingnl2.c"
+#if 1
+int main(void)
+{
+	return 0;
+}
+#endif
+EOF
+# Discard last newline.
+dd  bs=1 count=42 if="${WORKDIR}/missingnl2.c" of="${WORKDIR}/missingnl3.c" 2>/dev/null
+test_size missingnl3.c "13 42 5"
 
 # All Done!!! All Done!!! -- Jessica Noll, Age 2
 #
