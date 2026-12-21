@@ -584,6 +584,14 @@ test_size include1.c "26 46 2"
 
 #######################################################################
 
+# No space between #include and <.
+cat <<EOF >"${WORKDIR}/include2.c"
+#include<stdio.h>
+EOF
+test_size include2.c "10 18 1"
+
+#######################################################################
+
 cat <<EOF >"$WORKDIR/curly0.c"
 char str = "{ curly } ";
 EOF
@@ -628,6 +636,24 @@ Word list[] = {
 } ;
 EOF
 test_size curly2.c "113 196 6"
+
+#######################################################################
+
+# Had a question from tcort about something like this.  Needed to double
+# check that the `enum` keyboard was matched AND the behaviour of curlys.
+cat <<EOF >"${WORKDIR}/curly3.c"
+enum{A};
+EOF
+test_size curly3.c "4 9 1"
+
+#######################################################################
+
+# Had a question from tcort about something like this.  Needed to double
+# check that the `enum` keyboard was matched AND the behaviour of curlys.
+cat <<EOF >"${WORKDIR}/curly4.c"
+enum{ A} ;
+EOF
+test_size curly4.c "2 11 1"
 
 #######################################################################
 
@@ -722,6 +748,39 @@ main(int argc, char **argv)
 EOF
 test_size hello-jp3.c "313 398 7"
 
+#######################################################################
+
+# End of comment block followed by space and asterisk.
+cat <<EOF >"${WORKDIR}/comment8.c"
+#include <stdio.h>
+
+int
+main(int argc, char *argv[])
+{
+	int n = 8 /* */ *1;
+	char *p = "*/ if not true return nullptr auto register";
+	return 0;
+}
+EOF
+test_size comment8.c "85 147 7"
+
+#######################################################################
+
+# End of comment block followed by asterisk.
+cat <<EOF >"${WORKDIR}/comment9.c"
+#include <stdio.h>
+
+int
+main(int argc, char *argv[])
+{
+	int n = 8 /* */* 1;
+	char *p = "*/ if not true return nullptr auto register";
+	return 0;
+}
+EOF
+test_size comment9.c "85 147 7"
+
+#######################################################################
 
 # All Done!!! All Done!!! -- Jessica Noll, Age 2
 #
