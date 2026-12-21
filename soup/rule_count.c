@@ -247,7 +247,12 @@ rule_count(FILE *fp_in)
 	/* Paranoia and to keep valgrind happy. */
 	(void) memset(word, 0, sizeof (word));
 
-	while ((ch = fgetc(fp_in)) != EOF) {
+	do {
+		/* Do not exit on EOF just yet.  On EOF need one more pass
+		 * in case of missing newline at EOF.
+		 */
+		ch = fgetc(fp_in);
+
 		if (ch == '\r') {
 			/* Discard bare CR and those part of CRLF. */
 			counts.rule_2a_size++;
@@ -390,7 +395,7 @@ rule_count(FILE *fp_in)
 		}
 #endif
 		/* Sanity check against file size and wc(1) byte count. */
-		counts.rule_2a_size++;
+		counts.rule_2a_size += ch != EOF;
 
 		/*
 		 * End of possible keyword?  Care with #word as there can
@@ -436,8 +441,8 @@ rule_count(FILE *fp_in)
 			word[wordi] = '\0';
 		}
 
-		counts.rule_2b_size++;
-	}
+		counts.rule_2b_size += ch != EOF;
+	} while (ch != EOF);
 
 	return counts;
 }
