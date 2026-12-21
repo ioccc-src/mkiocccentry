@@ -118,7 +118,7 @@
 /*
  * official location version
  */
-#define LOCATION_VERSION "2.0.1 2026-12-09"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define LOCATION_VERSION "2.0.2 2026-12-21"	/* format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * Version of info for JSON the .info.json file.
