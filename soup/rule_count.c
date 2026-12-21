@@ -401,6 +401,9 @@ rule_count(FILE *fp_in)
 				/* Count keyword as 1. */
 				counts.rule_2b_size = counts.rule_2b_size - wordi + 1;
 				counts.keywords++;
+				if (word[0] == '#') {
+					is_comment = COMMENT_EOL;
+				}
 				iocccsize_dbg(1, "~~keyword %zu \"%s\"", counts.keywords, word);
 			}
 			word[wordi = 0] = '\0';

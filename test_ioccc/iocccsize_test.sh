@@ -722,6 +722,38 @@ main(int argc, char **argv)
 EOF
 test_size hello-jp3.c "313 398 7"
 
+#######################################################################
+
+cat <<EOF >"${WORKDIR}/singlequote0.c"
+#warning don't panic
+int main(void) { return 0; }
+EOF
+test_size singlequote0.c "21 50 4"
+
+#######################################################################
+
+cat <<EOF >"${WORKDIR}/singlequote1.c"
+#warning don_t panic
+int main(void) { return 0; }
+EOF
+test_size singlequote1.c "21 50 4"
+
+#######################################################################
+
+cat <<EOF >"${WORKDIR}/singlequote2.c"
+char ch = '\009';
+int main(void) { return 0; }
+EOF
+test_size singlequote2.c "20 47 4"
+
+#######################################################################
+
+cat <<EOF >"${WORKDIR}/singlequote3.c"
+#warning don't panic
+char tab = '\t';
+int main(void) { return 0; }
+EOF
+test_size singlequote3.c "30 67 5"
 
 # All Done!!! All Done!!! -- Jessica Noll, Age 2
 #
