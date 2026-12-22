@@ -1,7 +1,7 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
-## Release 2.12.20 2026-12-20
+## Release 2.12.20 2026-12-21
 
 Fixed issue #1490 - Enforce POSIX safe `workdir` and `topdir` paths for
 `mkiocccentry(1)`.
@@ -22,11 +22,14 @@ submission directory is included in the manifest.
 
 Fixed issue #1495 - additional validation for timestamp in `fnamchk`
 
-Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-19"`.
+Fixed safe filename check in `fnamchk`.
+
+Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-21"`.
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.6 2026-12-18"`.
 Changed `MKIOCCCENTRY_TEST_VERSION` to `"2.1.4 2026-12-20"`.
 Changed `SOUP_VERSION` to `"2.4.15 2026-12-20"`.
-Changed `FNAMCHK_VERSION` to `"2.3.2 2026-12-20"`.
+Changed `FNAMCHK_VERSION` to `"2.3.2 2026-12-21"`.
+Changed `IOCCC_TEST_VERSION` to `"2.1.4 2026-12-21"`
 
 
 ## Release 2.12.19 2026-12-17

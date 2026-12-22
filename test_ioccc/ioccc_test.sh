@@ -38,7 +38,7 @@
 
 # setup
 #
-export IOCCC_TEST_VERSION="2.1.3 2026-12-17"
+export IOCCC_TEST_VERSION="2.1.4 2026-12-21"
 
 
 # IOCCC requires use of C locale
@@ -618,9 +618,9 @@ check_fnamchk_error() {
 echo | tee -a -- "$LOGFILE"
 echo "RUNNING: direct fnamchk UUID diagnostic tests" | tee -a -- "$LOGFILE"
 FNAMCHK_TEST_FAILURE=0
-check_fnamchk_error "submit.0x4007E1-+14D-4EF7-8225-BF960F3BFC18-0.1234567890.txz" "contest ID in filename is invalid: 0x4007E1-+14D-4EF7-8225-BF960F3BFC18"
-check_fnamchk_error "submit.12345678-1234-5ABC-8DEF-1234567890AB-0.1234567890.txz" "contest ID in filename is invalid: 12345678-1234-5ABC-8DEF-1234567890AB"
-check_fnamchk_error "submit.12345678-1234-4ABC-CDEF-1234567890AB-0.1234567890.txz" "contest ID in filename is invalid: 12345678-1234-4ABC-CDEF-1234567890AB"
+check_fnamchk_error "submit.0x4007e1-+14d-4ef7-8225-bf960f3bfc18-0.1234567890.txz" "contest ID in filename is invalid: 0x4007e1-+14d-4ef7-8225-bf960f3bfc18"
+check_fnamchk_error "submit.12345678-1234-5abc-8def-1234567890ab-0.1234567890.txz" "contest ID in filename is invalid: 12345678-1234-5abc-8def-1234567890ab"
+check_fnamchk_error "submit.12345678-1234-4abc-cdef-1234567890ab-0.1234567890.txz" "contest ID in filename is invalid: 12345678-1234-4abc-cdef-1234567890ab"
 check_fnamchk_error "submit.12345678-1234-4321-abcd-1234567890ab-3.1797432459.txz." "additional filename characters found beyond .txz extension: ."
 check_fnamchk_error "submit.12345678-1234-4321-abcd-1234567890ab-3.1797432459.txz.my.name.is.growing.all.the.time" "additional filename characters found beyond .txz extension: .my.name.is.growing.all.the.time"
 if [[ $FNAMCHK_TEST_FAILURE -ne 0 ]]; then
@@ -644,6 +644,19 @@ if [[ $FNAMCHK_TEST_FAILURE -ne 0 ]]; then
     echo "$0: FAILED: direct fnamchk timestamp diagnostic tests" | tee -a -- "$LOGFILE"
 else
     echo "$0: PASSED: direct fnamchk timestamp diagnostic tests" | tee -a -- "$LOGFILE"
+fi
+
+echo | tee -a -- "$LOGFILE"
+echo "RUNNING: direct fnamchk unsafe path diagnostic tests" | tee -a -- "$LOGFILE"
+FNAMCHK_TEST_FAILURE=0
+check_fnamchk_error "submit.12345678-1234-4321-ABCD-1234567890AB-0.1797785240.txz" "unsafe filename submit.12345678-1234-4321-ABCD-1234567890AB-0.1797785240.txz"
+if [[ $FNAMCHK_TEST_FAILURE -ne 0 ]]; then
+    FAILURE_SUMMARY="$FAILURE_SUMMARY
+    direct fnamchk unsafe path diagnostic tests failed"
+    EXIT_CODE="31"
+    echo "$0: FAILED: direct fnamchk unsafe path diagnostic tests" | tee -a -- "$LOGFILE"
+else
+    echo "$0: PASSED: direct fnamchk unsafe path diagnostic tests" | tee -a -- "$LOGFILE"
 fi
 
 # chksubmit_test.sh
