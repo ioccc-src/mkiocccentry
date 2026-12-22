@@ -4254,7 +4254,7 @@ test_manifest(struct manifest *manp, char *submission_dir)
 	    return false;
 	} else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0444) {
 	    warn(__func__, "permission: %04o != %04o file: %s",
-				   i_p->st_mode, ITEM_PERM_0444, pathname);
+				   ITEM_PERM(i_p->st_mode), ITEM_PERM_0444, pathname);
 	    free_walk_stat(&wstat);
 	    return false;
 	}
@@ -4283,7 +4283,7 @@ test_manifest(struct manifest *manp, char *submission_dir)
 	    return false;
 	} else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0444) {
 	    warn(__func__, "permission: %04o != %04o file: %s",
-				   i_p->st_mode, ITEM_PERM_0444, pathname);
+				   ITEM_PERM(i_p->st_mode), ITEM_PERM_0444, pathname);
 	    free_walk_stat(&wstat);
 	    return false;
 	}
@@ -4312,7 +4312,7 @@ test_manifest(struct manifest *manp, char *submission_dir)
 	    return false;
 	} else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0444) {
 	    warn(__func__, "permission: %04o != %04o file: %s",
-				   i_p->st_mode, ITEM_PERM_0444, pathname);
+				   ITEM_PERM(i_p->st_mode), ITEM_PERM_0444, pathname);
 	    free_walk_stat(&wstat);
 	    return false;
 	}
@@ -4341,7 +4341,7 @@ test_manifest(struct manifest *manp, char *submission_dir)
 	    return false;
 	} else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0444) {
 	    warn(__func__, "permission: %04o != %04o file: %s",
-				   i_p->st_mode, ITEM_PERM_0444, pathname);
+				   ITEM_PERM(i_p->st_mode), ITEM_PERM_0444, pathname);
 	    free_walk_stat(&wstat);
 	    return false;
 	}
@@ -4370,7 +4370,7 @@ test_manifest(struct manifest *manp, char *submission_dir)
 	    return false;
 	} else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0444) {
 	    warn(__func__, "permission: %04o != %04o file: %s",
-				   i_p->st_mode, ITEM_PERM_0444, pathname);
+				   ITEM_PERM(i_p->st_mode), ITEM_PERM_0444, pathname);
 	    free_walk_stat(&wstat);
 	    return false;
 	}
@@ -4425,7 +4425,7 @@ test_manifest(struct manifest *manp, char *submission_dir)
                 return false;
 	    } else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0444) {
                 warn(__func__, "permission: %04o != %04o file: %s",
-                                       i_p->st_mode, ITEM_PERM_0444, extra_filename);
+                                       ITEM_PERM(i_p->st_mode), ITEM_PERM_0444, extra_filename);
                 free_walk_stat(&wstat);
                 return false;
             }
@@ -4468,13 +4468,13 @@ test_manifest(struct manifest *manp, char *submission_dir)
 	    } else if (!is_executable_filename(shell_filename)) {
 		if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0555) {
 		    warn(__func__, "permission: %04o != %04o file: %s",
-					   i_p->st_mode, ITEM_PERM_0555, shell_filename);
+					   ITEM_PERM(i_p->st_mode), ITEM_PERM_0555, shell_filename);
 		    free_walk_stat(&wstat);
 		    return false;
 		}
 	    } else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0555) {
                 warn(__func__, "permission: %04o != %04o file: %s",
-                                       i_p->st_mode, ITEM_PERM_0555, shell_filename);
+                                       ITEM_PERM(i_p->st_mode), ITEM_PERM_0555, shell_filename);
                 free_walk_stat(&wstat);
                 return false;
             }
