@@ -1,7 +1,7 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
-## Release 2.12.20 2026-12-21
+## Release 2.12.20 2026-12-22
 
 Fixed issue #1490 - Enforce POSIX safe `workdir` and `topdir` paths for
 `mkiocccentry(1)`.
@@ -26,8 +26,8 @@ Apply PR #1496 - Fixed safe filename check in `fnamchk`.
 
 Apply PR #1500 - Fixed exit code for `location(1)` when some location args are found.
 
-Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-21"`.
-Changed `MKIOCCCENTRY_VERSION` to `"2.5.6 2026-12-18"`.
+Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-22"`.
+Changed `MKIOCCCENTRY_VERSION` to `"2.5.7 2026-12-22"`.
 Changed `MKIOCCCENTRY_TEST_VERSION` to `"2.1.4 2026-12-20"`.
 Changed `SOUP_VERSION` to `"2.4.15 2026-12-20"`.
 Changed `FNAMCHK_VERSION` to `"2.3.2 2026-12-21"`.
