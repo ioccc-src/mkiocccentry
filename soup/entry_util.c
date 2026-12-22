@@ -2469,6 +2469,7 @@ test_version(char const *str, char const *min)
     char *dup2 = NULL;
     char *ver1 = NULL;
     char *ver2 = NULL;
+    bool ver_ge_min = false;
 
     if (str == NULL || *str == '\0') {
         err(164, __func__, "str is NULL or empty string");
@@ -2501,11 +2502,19 @@ test_version(char const *str, char const *min)
         *ver2 = '\0';
     }
 
-    if (vercmp(dup1, dup2) == 0) {
-        return true;
+    ver_ge_min = (vercmp(dup1, dup2) == 0);
+
+    if (dup1 != NULL) {
+	free(dup1);
+	dup1 = NULL;
     }
 
-    return false;
+    if (dup2 != NULL) {
+	free(dup2);
+	dup2 = NULL;
+    }
+
+    return ver_ge_min;
 }
 
 
