@@ -49,6 +49,7 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <sys/wait.h>		/* for WEXITSTATUS() */
 #include <stdint.h>
 #include <limits.h>
 #include <errno.h>
@@ -468,7 +469,7 @@ shell_cmd(char const *name, bool flush_stdin, bool abort_on_error, char const *f
     /*
      * case: exit code 127 usually means the fork/exec was unable to invoke the shell
      */
-    } else if (exit_code == 127) {
+    } else if (WEXITSTATUS(exit_code) == 127) {
         /* exit or error return depending on abort_on_error */
         if (abort_on_error) {
             errp(154, __func__, "execution of the shell failed for system(\"%s\")", cmd);

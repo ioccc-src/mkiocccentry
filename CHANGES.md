@@ -26,6 +26,8 @@ Apply PR #1496 - Fixed safe filename check in `fnamchk`.
 
 Apply PR #1500 - Fixed exit code for `location(1)` when some location args are found.
 
+Use `WEXITSTATUS()` to get `exit_code` in `shell_cmd()`.
+
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-21"`.
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.6 2026-12-18"`.
 Changed `MKIOCCCENTRY_TEST_VERSION` to `"2.1.4 2026-12-20"`.
