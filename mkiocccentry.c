@@ -158,7 +158,7 @@ static const char * const usage_msg3 =
     "\t\t\t    NOTE: if an invalid UUID is in the file, it will try the usual way\n"
     "\t\t\t    NOTE: this option may not be used with -u uuidfile, -d, -s seed or -i answers\n"
     "\t-s seed\t\tGenerate and use pseudo-random answers, seeding with\n"
-    "\t\t\t    seed & 0x%08u (def: do not)\n"
+    "\t\t\t    seed & %#08x (def: do not)\n"
     "\t-d\t\tAlias for -s %u\n"
     "\t\t\t    NOTE: implies -y -E -A random_answers.seed and -i random_answers.seed\n"
     "\t\t\t    NOTE: one cannot use -a/-A or -i with -s seed/-d.\n"
