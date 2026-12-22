@@ -93,7 +93,7 @@ TAR="$(type -P tar 2>/dev/null)"
 # but due to the reasons cited above we must rely on the more complicated form:
 [[ -z "$TAR" ]] && TAR="/usr/bin/tar"
 
-export TXZCHK_TEST_VERSION="2.0.3 2026-08-22"
+export TXZCHK_TEST_VERSION="2.0.4 2026-12-22"
 export FNAMCHK="./test_ioccc/fnamchk"
 export TXZCHK="./txzchk"
 export TXZCHK_TREE="./test_ioccc/test_txzchk"
@@ -129,6 +129,7 @@ txzchk_test.sh version: $TXZCHK_TEST_VERSION"
 export EXIT_CODE=0
 export LOGFILE="./test_ioccc/txzchk_test.log"
 export TOPDIR=
+export REAL_TOPDIR=
 
 # parse args
 #
@@ -143,21 +144,21 @@ while getopts :hVv:t:d:T:F:Z:kB flag; do
     V)	echo "$TXZCHK_TEST_VERSION"
 	exit 2
 	;;
-    v)	V_FLAG="$OPTARG";
+    v)	V_FLAG="$OPTARG"
 	;;
-    t)	TAR="$OPTARG";
+    t)	TAR="$OPTARG"
 	;;
-    d)	TXZCHK_TREE="$OPTARG";
+    d)	TXZCHK_TREE="$OPTARG"
 	;;
-    F)	FNAMCHK="$OPTARG";
+    F)	FNAMCHK="$OPTARG"
 	;;
-    T)	TXZCHK="$OPTARG";
+    T)	TXZCHK="$OPTARG"
 	;;
-    Z)  TOPDIR="$OPTARG";
+    Z)  TOPDIR="$OPTARG"
         ;;
-    k)  K_FLAG="true";
+    k)  K_FLAG="true"
         ;;
-    B)	B_FLAG="true";
+    B)	B_FLAG="true"
 	;;
     \?) echo "$0: ERROR: invalid option: -$OPTARG" 1>&2
 	echo 1>&2
@@ -169,14 +170,14 @@ while getopts :hVv:t:d:T:F:Z:kB flag; do
 	echo "$USAGE" 1>&2
 	exit 3
 	;;
-   *)
+    *)
 	;;
     esac
 done
 
 # check args
 #
-shift $(( OPTIND - 1 ));
+shift $(( OPTIND - 1 ))
 if [[ $# -gt 1 ]]; then
     echo "$0: ERROR: expected no more than 1 argument, found $#" 1>&2
     echo 1>&2
@@ -214,6 +215,9 @@ elif [[ -f mkiocccentry.c ]]; then
 	echo "$0: debug[3]: assume TOPDIR is .: $TOPDIR" 1>&2
     fi
 elif [[ -f ../mkiocccentry.c ]]; then
+    # SC2164 (warning): Use 'cd ... || exit' or 'cd ... || return' in case cd fails.
+    # https://www.shellcheck.net/wiki/SC2164
+    # shellcheck disable=SC2164
     cd ..
     status="$?"
     if [[ $status -ne 0 ]]; then
@@ -228,9 +232,26 @@ else
     echo "$0: ERROR: cannot determine TOPDIR, use -Z topdir" 1>&2
     exit 3
 fi
+# Capture the physical path so it matches realpath(3) output from txzchk
+REAL_TOPDIR="$(pwd -P)"
 if [[ $V_FLAG -ge 3 ]]; then
     echo "$0: debug[3]: TOPDIR is the current directory: $TOPDIR" 1>&2
+    echo "$0: debug[3]: REAL_TOPDIR is: $REAL_TOPDIR" 1>&2
 fi
+
+# normalize_paths - rewrite physical TOPDIR paths back to relative "./" paths
+#
+# usage:
+#	cmd 2>&1 >/dev/null | normalize_paths > output_file
+#
+normalize_paths()
+{
+    local line
+
+    while IFS= read -r line || [[ -n "$line" ]]; do
+	printf '%s\n' "${line//"$REAL_TOPDIR/"/./}"
+    done
+}
 
 # check that txzchk_tree is a readable directory
 #
@@ -348,13 +369,13 @@ if [[ -n "$B_FLAG" ]]; then
     fi
 
     while read -r file; do
-        if [[ "$file" =~ submit.test* ]]; then
-            echo "$TXZCHK -v 0 -x -w -T -E txt -F $FNAMCHK $file 2>$file.err"; \
-            "$TXZCHK" -v 0 -x -w -T -E txt -F "$FNAMCHK" "$file" 2>"$file.err"; \
-        else
-            echo "$TXZCHK -v 0 -w -T -E txt -F $FNAMCHK $file 2>$file.err"; \
-            "$TXZCHK" -v 0 -w -T -E txt -F "$FNAMCHK" "$file" 2>"$file.err"; \
-        fi
+	if [[ "$file" == *submit.test* ]]; then
+	    echo "$TXZCHK -v 0 -x -w -T -E txt -F $FNAMCHK $file 2>&1 >/dev/null | normalize_paths >$file.err"
+	    "$TXZCHK" -v 0 -x -w -T -E txt -F "$FNAMCHK" "$file" 2>&1 >/dev/null | normalize_paths >"$file.err"
+	else
+	    echo "$TXZCHK -v 0 -w -T -E txt -F $FNAMCHK $file 2>&1 >/dev/null | normalize_paths >$file.err"
+	    "$TXZCHK" -v 0 -w -T -E txt -F "$FNAMCHK" "$file" 2>&1 >/dev/null | normalize_paths >"$file.err"
+	fi
     done < <(find "$TXZCHK_BAD_TREE" -type f -name '*.txt' -print)
 
     if [[ $V_FLAG -ge 1 ]]; then
@@ -369,7 +390,7 @@ if [[ -n "$B_FLAG" ]]; then
     echo "to verify that everything is in order. If it is and there are any file changes," 1>&2
     echo "you will need to then run:" 1>&2
     echo 1>&2
-    echo "    git add test_ioccc/slot/bad/answers/* test_ioccc/slot/good/answers/*" 1>&2
+    echo "    git add test_ioccc/test_txzchk/bad/*.err" 1>&2
     echo 1>&2
     echo "and then commit (and if necessary open a pull request)." 1>&2
     echo "Otherwise, if there is a problem you will have to fix any other issues first." 1>&2
@@ -410,7 +431,7 @@ fi
 TARBALL=$(mktemp .txzchk_test.tarball.txz.XXXXXXXXXX)
 status="$?"
 if [[ $status -ne 0 ]]; then
-    echo "$0: ERROR: mktemp .txzchk_test.tarball.txz.XXXXXXXXXX  exit code: $status" 0>&2
+    echo "$0: ERROR: mktemp .txzchk_test.tarball.txz.XXXXXXXXXX exit code: $status" 1>&2
     EXIT_CODE=34
     RUN_TAR_TEST=
 fi
@@ -426,11 +447,11 @@ rm -f "$TMP_STDERR_FILE"
 #
 touch "$TMP_STDERR_FILE"
 if [[ ! -e "$TMP_STDERR_FILE" ]]; then
-    echo "$0: could not create output file: $TMP_STDERR_FILE"
+    echo "$0: could not create output file: $TMP_STDERR_FILE" 1>&2
     exit 35
 fi
 if [[ ! -w "$TMP_STDERR_FILE" ]]; then
-    echo "$0: output file not writable: $TMP_STDERR_FILE"
+    echo "$0: output file not writable: $TMP_STDERR_FILE" 1>&2
     exit 36
 fi
 
@@ -504,52 +525,53 @@ run_test()
     declare pass_fail="$1"
     declare txzchk_test_file="$2"
     declare txzchk_err_file="$txzchk_test_file.err"
+    declare test_mode=""
 
     if [[ ! -e $txzchk_test_file ]]; then
-	echo "$0: in run_test: txzchk_test_file not found: $txzchk_test_file"
+	echo "$0: in run_test: txzchk_test_file not found: $txzchk_test_file" 1>&2
 	exit 38
     fi
     if [[ ! -f $txzchk_test_file ]]; then
-	echo "$0: in run_test: txzchk_test_file not a regular file: $txzchk_test_file"
+	echo "$0: in run_test: txzchk_test_file not a regular file: $txzchk_test_file" 1>&2
 	exit 39
     fi
     if [[ ! -r $txzchk_test_file ]]; then
-	echo "$0: in run_test: txzchk_test_file not readable: $txzchk_test_file"
+	echo "$0: in run_test: txzchk_test_file not readable: $txzchk_test_file" 1>&2
 	exit 40
     fi
 
-   test_mode=""
-   if [[ "$txzchk_test_file" =~ submit.test* ]]; then
-       test_mode="-x"
-   fi
+    if [[ "$txzchk_test_file" == *submit.test* ]]; then
+	test_mode="-x"
+    fi
 
     # if pass_fail is fail then there has to be an error file
     if [[ $pass_fail = fail ]]; then
 	if [[ ! -e $txzchk_err_file ]]; then
-	    echo "$0: in run_test: txzchk_err_file not found for test that must fail: $txzchk_err_file"
+	    echo "$0: in run_test: txzchk_err_file not found for test that must fail: $txzchk_err_file" 1>&2
 	    exit 42
 	fi
 	if [[ ! -f $txzchk_err_file ]]; then
-	    echo "$0: in run_test: txzchk_err_file not a regular file for test that must fail: $txzchk_err_file"
+	    echo "$0: in run_test: txzchk_err_file not a regular file for test that must fail: $txzchk_err_file" 1>&2
 	    exit 42
 	fi
 	if [[ ! -r $txzchk_err_file ]]; then
-	    echo "$0: in run_test: txzchk_err_file not readable for test that must fail: $txzchk_err_file"
+	    echo "$0: in run_test: txzchk_err_file not readable for test that must fail: $txzchk_err_file" 1>&2
 	    exit 42
 	fi
     elif [[ $pass_fail = pass ]]; then
 	if [[ -e $txzchk_err_file ]]; then
-	    echo "$0: in run_test: txzchk_err_file exists for test that must not fail: $txzchk_err_file"
+	    echo "$0: in run_test: txzchk_err_file exists for test that must not fail: $txzchk_err_file" 1>&2
 	    exit 42
 	fi
     else
-	echo "$0: pass_fail neither 'pass' nor 'fail': $pass_fail"
+	echo "$0: pass_fail neither 'pass' nor 'fail': $pass_fail" 1>&2
 	exit 42
     fi
+
     # debugging
     #
     if [[ $V_FLAG -ge 9 ]]; then
-	echo "$0: debug[9]: in run_test: test must $pass_fail"
+	echo "$0: debug[9]: in run_test: test must $pass_fail" 1>&2
 	echo "$0: debug[9]: in run_test: txzchk: $TXZCHK" 1>&2
 	echo "$0: debug[9]: in run_test: tar: $TAR" 1>&2
 	echo "$0: debug[9]: in run_test: fnamchk: $FNAMCHK" 1>&2
@@ -561,19 +583,20 @@ run_test()
     fi
 
     if [[ $V_FLAG -ge 5 ]]; then
-        if [[ -n "$test_mode" ]]; then
-    	    echo "$0: debug[5]: in run_test: about to run: $TXZCHK -x -w -v 0 -t $TAR -F $FNAMCHK -T -E txt -- $txzchk_test_file 2>$TMP_STDERR_FILE"
-        else
-    	    echo "$0: debug[5]: in run_test: about to run: $TXZCHK -w -v 0 -t $TAR -F $FNAMCHK -T -E txt -- $txzchk_test_file 2>$TMP_STDERR_FILE"
-        fi
+	if [[ -n "$test_mode" ]]; then
+	    echo "$0: debug[5]: in run_test: about to run: $TXZCHK -x -w -v 0 -t $TAR -F $FNAMCHK -T -E txt -- $txzchk_test_file 2>&1 >/dev/null | normalize_paths >$TMP_STDERR_FILE" 1>&2
+	else
+	    echo "$0: debug[5]: in run_test: about to run: $TXZCHK -w -v 0 -t $TAR -F $FNAMCHK -T -E txt -- $txzchk_test_file 2>&1 >/dev/null | normalize_paths >$TMP_STDERR_FILE" 1>&2
+	fi
     fi
 
     if [[ -n "$test_mode" ]]; then
-        "$TXZCHK" "-x" -w -v 0 -F "$FNAMCHK" -t "$TAR" -T -E txt -- "$txzchk_test_file" 2>"$TMP_STDERR_FILE"
+	"$TXZCHK" "-x" -w -v 0 -F "$FNAMCHK" -t "$TAR" -T -E txt -- "$txzchk_test_file" 2>&1 >/dev/null | normalize_paths >"$TMP_STDERR_FILE"
+	status="${PIPESTATUS[0]}"
     else
-        "$TXZCHK" -w -v 0 -F "$FNAMCHK" -t "$TAR" -T -E txt -- "$txzchk_test_file" 2>"$TMP_STDERR_FILE"
+	"$TXZCHK" -w -v 0 -F "$FNAMCHK" -t "$TAR" -T -E txt -- "$txzchk_test_file" 2>&1 >/dev/null | normalize_paths >"$TMP_STDERR_FILE"
+	status="${PIPESTATUS[0]}"
     fi
-    status="$?"
 
     if [[ $V_FLAG -ge 7 ]]; then
 	echo "$0: debug[7]: in run_test: txzchk exit code: $status" 1>&2
@@ -621,14 +644,12 @@ run_test()
     elif [[ -s "$TMP_STDERR_FILE" ]]; then
 	echo "$0: Warning: in run_test: FAIL: $TXZCHK $test_mode -w -v 0 -t $TAR -F $FNAMCHK -T -E txt $txzchk_test_file" | tee -a -- "$LOGFILE" 1>&2
 	echo "$0: Warning: in run_test: unexpected errors found for file that should have passed:" | tee -a "$LOGFILE" 1>&2
-	echo cat "$TMP_STDERR_FILE"
-	# tee -a -- "$LOGFILE < "$TMP_STDERR_FILE"
-	< "$TMP_STDERR_FILE" tee -a -- "$LOGFILE"
+	tee -a -- "$LOGFILE" < "$TMP_STDERR_FILE" 1>&2
 	echo | tee -a -- "${LOGFILE}" 1>&2
 	EXIT_CODE=1
     # all is okay if we get here
     elif [[ $V_FLAG -ge 5 ]]; then
-	    echo "$0: debug[5]: in run_test: PASS: $TXZCHK $test_mode -w -v 0 -t $TAR -F $FNAMCHK -T -E txt $txzchk_test_file" 1>&2
+	echo "$0: debug[5]: in run_test: PASS: $TXZCHK $test_mode -w -v 0 -t $TAR -F $FNAMCHK -T -E txt $txzchk_test_file" 1>&2
     fi
 
     # return
