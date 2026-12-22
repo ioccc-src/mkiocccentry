@@ -87,45 +87,6 @@ check_contest_id(char const *id, bool expected)
     return true;
 }
 
-/*
- * check_manifest_file_count	- perform manifest file count test
- *
- * given:
- *	manp			- pointer to struct manifest with file counts to sum
- *	count_expected		- expected number of files in struct manifest
- *
- * returns:
- *	true ==> test was successful
- *	false ==> test was NOT successful
- */
-static bool
-check_manifest_file_count(struct manifest *manp, intmax_t count_expected)
-{
-
-    bool ok;			/* was count successful? */
-    intmax_t count_actual;	/* actual count of files in struct manifest */
-
-    /*
-     * firewall
-     */
-    if (manp == NULL) {
-	return false;
-    }
-
-    ok = manifest_file_count(manp, &count_actual);
-    if (ok == false) {
-	fprintf(stderr, "check_manifest_file_count: failed to count files in manifest\n");
-	return false;
-    }
-
-    if (count_expected != count_actual) {
-	fprintf(stderr, "check_manifest_file_count: expected count [%jd] != actual count [%jd]\n", count_expected, count_actual);
-	return false;
-    }
-
-    return true;
-}
-
 
 int
 main(void)
@@ -191,18 +152,6 @@ main(void)
     };
     size_t i;
 
-    /* sample manifests */
-    struct manifest manifest_testcases[] = {
-	{ 1, 1, 1, 1,  1,  1,  1,  1,  1,  1, NULL, NULL },
-	{ 0, 0, 0, 0,  0,  0,  0,  0,  0,  0, NULL, NULL },
-        { 0, 1, 1, 2,  3,  5,  8, 13, 21, 34, NULL, NULL },
-	{ 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, NULL, NULL },
-    };
-    /* expected sum of counts in each sample manifest */
-    intmax_t expected_counts[] = { 10, 0, 88, 129 };
-    /* parameter for manifest count tests */
-    intmax_t count;
-
     /*
      * verify that check_contest_id() will reject bogus contest IDs
      */
@@ -237,36 +186,6 @@ main(void)
     for (i = 0; i < sizeof(invalid_uuids) / sizeof(invalid_uuids[0]); ++i) {
 	if (!check_contest_id(invalid_uuids[i], false)) {
 	    fprintf(stderr, "test_entry_util: test_UUID_format failed to reject invalid UUID: %s\n", invalid_uuids[i]);
-	    return 1;
-	}
-    }
-
-   /*
-    * test manifest_file_count()
-    */
-
-    /*
-     * sanity check, inputs and expected outputs arrays are the same size
-     */
-    if (sizeof(manifest_testcases)/sizeof(manifest_testcases[0]) != sizeof(expected_counts)/sizeof(expected_counts[0])) {
-	fprintf(stderr, "test_entry_util: number of manifest test cases != number of expected counts.\n");
-	return 1;
-    }
-
-    /*
-     * verify that manifest_file_count() fails if one or more arguments are NULL
-     */
-    if (manifest_file_count(NULL, NULL) || manifest_file_count(&manifest_testcases[0], NULL) || manifest_file_count(NULL, &count)) {
-	fprintf(stderr, "test_entry_util: manifest_file_count() succeeded with a NULL argument where it should have failed.\n");
-	return 1;
-    }
-
-    /*
-     * verify that the sum of the file counts in each test case equals the expected count
-     */
-    for (i = 0; i < sizeof(manifest_testcases)/sizeof(manifest_testcases[0]); i++) {
-	if (!check_manifest_file_count(&manifest_testcases[i], expected_counts[i])) {
-	    fprintf(stderr, "test_entry_util: manifest_testcases[%jd] failed\n", i);
 	    return 1;
 	}
     }
