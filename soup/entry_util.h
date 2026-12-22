@@ -318,7 +318,6 @@ extern void free_auth(struct auth *authp);
 extern void free_info(struct info *infop);
 extern void free_author_array(struct author *authorp, int author_count);
 extern void free_manifest(struct manifest *manp);
-extern bool manifest_file_count(struct manifest *manp, intmax_t *file_count);
 extern bool valid_contest_id(char *str);
 extern bool object2author(struct json *node, unsigned int depth, struct json_sem *sem,
 			  char const *name, struct json_sem_val_err **val_err,
