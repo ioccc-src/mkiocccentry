@@ -81,7 +81,7 @@ static const char * const usage_msg =
     "\n"
     "Exit codes:\n"
     "    0\tlocation arg(s) found in table\n"
-    "    1\tone or more location arg(s) not found\n"
+    "    1\tat least one location argument could not be found\n"
     "    2\t-h and help string printed or -V and version string printed\n"
     "    3\tcommand line error\n"
     "    >=4\tinternal error\n"
@@ -111,7 +111,7 @@ main(int argc, char **argv)
     struct location *l = NULL;	/* location table entry */
     struct location *location = NULL; /* for saving location in table if -a */
     size_t idx = 0;		/* location to start searching table at */
-    bool found = false;		/* true if nothing found */
+    int found = 0;		/* number of locations found */
     bool use_common = false;	/* true ==> use common name, false ==> use official name */
     bool opt_error = false;	/* fchk_inval_opt() return */
     int i;
@@ -236,7 +236,7 @@ main(int argc, char **argv)
 		    ret = lookup_location_code_r(argv[i], &idx, &location, substrings, use_common);
 		    do {
 			if (ret != NULL) {
-			    found = true;
+			    found++;
 			    /* print what was found */
 			    if (use_common) {
 				if (verbosity_level > 0 && location != NULL && location->common_name) {
@@ -262,7 +262,7 @@ main(int argc, char **argv)
 			err(1, __func__, "location name not found for: %s", argv[i]); /*ooo*/
 			not_reached();
 		    }
-		    found = true;
+		    found++;
 		    /* print what was found */
 		    (void) printf("%s\n", ret);
 		}
@@ -276,7 +276,7 @@ main(int argc, char **argv)
 		    ret = lookup_location_name_r(argv[i], &idx, &location, substrings, use_common);
 		    do {
 			if (ret != NULL) {
-			    found = true;
+			    found++;
 			    /* print what was found */
 			    if (verbosity_level > 0 && location != NULL && location->code != NULL) {
 				(void) printf("%s ==> ", location->code);
@@ -297,7 +297,7 @@ main(int argc, char **argv)
 		     * print location code if found
 		     */
 		    if (ret != NULL) {
-			found = true;
+			found++;
 
 			/* print what was found */
 			if (verbosity_level > 0 && location != NULL && location->code != NULL) {
@@ -313,7 +313,7 @@ main(int argc, char **argv)
     /*
      * All Done!!! All Done!!! -- Jessica Noll, Age 2
      */
-    exit(found?0:1); /*ooo*/
+    exit(found == arg_count ?0:1); /*ooo*/
 }
 
 /*
