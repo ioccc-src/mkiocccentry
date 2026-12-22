@@ -139,7 +139,7 @@ static const char * const usage_msg0 =
 static const char * const usage_msg1 =
     "\t-t tar\t\tpath to tar(1) that supports the -J (xz) option (def: %s)\n"
     "\t-l ls\t\tpath to ls(1) (def: %s)\n"
-    "\t-T txzchk\tpath to txzchk(1) (def: %s)\n"
+    "\t-T txzchk\t\tpath to txzchk(1) (def: %s)\n"
     "\t-e\t\tentertainment mode (for txzchk)\n"
     "\t-f feathers\tdefine how many feathers is feathery (for -e)\n"
     "\t-F fnamchk\tpath to fnamchk(1) (used by txzchk) (def: %s)";
