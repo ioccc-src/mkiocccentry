@@ -222,15 +222,24 @@ main(int argc, char *argv[])
     dbg(DBG_LOW, "filename: %s", filename);
 
     /*
+     * filename must use only lower case POSIX portable filename and + chars
+     */
+    safe = safe_path_str(filename, false, false); /* ^[0-9a-z._][0-9a-z._+-]*$ */
+    if (safe == false) {
+	err(56, __func__, "unsafe filename %s must use only lower case POSIX portable filename and + chars", filename);
+	not_reached();
+    }
+
+    /*
      * 1st '.' separated token must be submit
      */
     submit = strtok_r(filename, ".", &saveptr);
     if (submit == NULL) {
-	err(56, __func__, "first strtok_r() returned NULL");
+	err(57, __func__, "first strtok_r() returned NULL");
 	not_reached();
     }
     if (strcmp(submit, "submit") != 0) {
-	err(57, __func__, "filename does not start with \"submit.\": %s", filepath);
+	err(58, __func__, "filename does not start with \"submit.\": %s", filepath);
 	not_reached();
     }
     dbg(DBG_LOW, "filename starts with \"submit.\": %s", filename);
@@ -240,7 +249,7 @@ main(int argc, char *argv[])
      */
     uuid = strtok_r(NULL, ".", &saveptr);
     if (uuid == NULL) {
-	err(58, __func__, "nothing found after \"submit.\"");
+	err(59, __func__, "nothing found after \"submit.\"");
 	not_reached();
     }
     len = strlen(uuid);
@@ -251,7 +260,7 @@ main(int argc, char *argv[])
     if (strncmp(uuid, "test-", LITLEN("test-")) == 0) {
 	/* if it starts as "test-" and -u was specified it's an error */
 	if (!test_mode) {
-	    err(59, __func__, "%s -t was used, but filename starts with \"submit.test-\": %s", program, filepath);
+	    err(60, __func__, "%s -t was used, but filename starts with \"submit.test-\": %s", program, filepath);
             not_reached();
         }
 
@@ -266,16 +275,16 @@ main(int argc, char *argv[])
 	}
 	ret = sscanf(uuid, "test-%d%c", &submit_slot, &guard);
 	if (ret != 1) {
-	    err(60, __func__, "submit_slot not found after \"test-\": %s", filepath);
+	    err(61, __func__, "submit_slot not found after \"test-\": %s", filepath);
 	    not_reached();
 	}
 	dbg(DBG_LOW, "submit ID is test: %s", uuid);
 	if (submit_slot < 0) {
-	    err(61, __func__, "submit_slot %d is < 0: %s", submit_slot, filepath);
+	    err(62, __func__, "submit_slot %d is < 0: %s", submit_slot, filepath);
 	    not_reached();
 	}
 	if (submit_slot > MAX_SUBMIT_SLOT) {
-	    err(62, __func__, "submit_slot %d is > %d: %s", submit_slot, MAX_SUBMIT_SLOT, filepath);
+	    err(63, __func__, "submit_slot %d is > %d: %s", submit_slot, MAX_SUBMIT_SLOT, filepath);
 	    not_reached();
 	}
 	dbg(DBG_LOW, "submit_slot %d is valid: %s", submit_slot, filepath);
@@ -289,7 +298,7 @@ main(int argc, char *argv[])
 	 * "submit.test-") then it's an error.
 	 */
 	if (test_mode) {
-	    err(63, __func__, "%s -t was used, but filename does not start with \"submit.test-\": %s", program, filepath);
+	    err(64, __func__, "%s -t was used, but filename does not start with \"submit.test-\": %s", program, filepath);
 	    not_reached();
         }
 
@@ -304,23 +313,23 @@ main(int argc, char *argv[])
 	}
 	ret = sscanf(uuid + UUID_LEN, "-%d%c", &submit_slot, &guard);
 	if (ret != 1) {
-	    err(64, __func__, "submit slot number not found after UUID: %s", filepath);
+	    err(65, __func__, "submit slot number not found after UUID: %s", filepath);
 	    not_reached();
 	}
 	memcpy(contest_id, uuid, UUID_LEN);
 	contest_id[UUID_LEN] = '\0';
 	if (!test_UUID_format(contest_id)) {
-	    err(65, __func__, "contest ID in filename is invalid: %s", contest_id);
+	    err(66, __func__, "contest ID in filename is invalid: %s", contest_id);
 	    not_reached();
 	}
 	dbg(DBG_LOW, "submit ID is a valid UUID: %s", uuid);
 
 	if (submit_slot < 0) {
-	    err(66, __func__, "submit_slot %d is < 0: %s", submit_slot, filepath);
+	    err(67, __func__, "submit_slot %d is < 0: %s", submit_slot, filepath);
 	    not_reached();
 	}
 	if (submit_slot > MAX_SUBMIT_SLOT) {
-	    err(67, __func__, "submit_slot %d is > %d: %s", submit_slot, MAX_SUBMIT_SLOT, filepath);
+	    err(68, __func__, "submit_slot %d is > %d: %s", submit_slot, MAX_SUBMIT_SLOT, filepath);
 	    not_reached();
 	}
 	dbg(DBG_LOW, "submit number is valid: %d", submit_slot);
@@ -332,24 +341,24 @@ main(int argc, char *argv[])
      */
     timestamp_str = strtok_r(NULL, ".", &saveptr);
     if (timestamp_str == NULL) {
-	err(68, __func__, "nothing found after second '.' separated token of submit number: %s", filepath);
+	err(69, __func__, "nothing found after second '.' separated token of submit number: %s", filepath);
 	not_reached();
     }
     /* timestamp_str must contain only digits. detect timestamps with extra tokens that sscanf accepts "+1797785240" */
     for (j = 0; j < strlen(timestamp_str); j++) {
        if (!isdigit((unsigned char)timestamp_str[j])) {
-           err(69, __func__, "timestamp: must contain only digits, found '%c'\n", timestamp_str[j]);
+           err(70, __func__, "timestamp: must contain only digits, found '%c'\n", timestamp_str[j]);
            not_reached();
        }
     }
     if (!ignore_timestamp) {
         ret = sscanf(timestamp_str, "%jd%c", &timestamp, &guard);
         if (ret != 1) {
-            err(70, __func__, "timestamp not found after \"submit_slot.\": %s is not a timestamp: %s", timestamp_str, filepath);
+            err(71, __func__, "timestamp not found after \"submit_slot.\": %s is not a timestamp: %s", timestamp_str, filepath);
             not_reached();
         }
         if (timestamp < MIN_TIMESTAMP) {
-            err(71, __func__, "timestamp: %jd is < %jd: %s", timestamp, (intmax_t)MIN_TIMESTAMP, filepath);
+            err(72, __func__, "timestamp: %jd is < %jd: %s", timestamp, (intmax_t)MIN_TIMESTAMP, filepath);
             not_reached();
         }
         dbg(DBG_LOW, "timestamp is valid: %jd", timestamp);
@@ -360,11 +369,11 @@ main(int argc, char *argv[])
      */
     extension = strtok_r(NULL, ".", &saveptr);
     if (extension == NULL) {
-	err(72, __func__, "nothing found after third '.' separated token of timestamp: %s", filepath);
+	err(73, __func__, "nothing found after third '.' separated token of timestamp: %s", filepath);
 	not_reached();
     }
     if (strcmp(extension, ext) != 0) {
-	err(73, __func__, "extension %s != %s: %s", extension, ext, filepath);
+	err(74, __func__, "extension %s != %s: %s", extension, ext, filepath);
 	not_reached();
     }
     dbg(DBG_LOW, "filename extension is valid: %s", extension);
@@ -373,7 +382,7 @@ main(int argc, char *argv[])
      * reject any 5th (later) .-separated token or trailing '.'
      */
     if (extension + strlen(extension) < filename + orig_len) {
-	err(74, __func__, "additional filename characters found beyond .%s extension: .%s",
+	err(75, __func__, "additional filename characters found beyond .%s extension: .%s",
 			  extension, (saveptr != NULL) ? saveptr : "");
 	not_reached();
     }
@@ -383,16 +392,7 @@ main(int argc, char *argv[])
      */
     safe = safe_str(filepath, true, true); /* ^[/0-9A-Za-z._+-]+$ */
     if (safe == false) {
-	err(75, __func__, "filepath: safe_str(%s, true, true) is false", filepath);
-	not_reached();
-    }
-
-    /*
-     * filename must use only lower case POSIX portable filename and + chars
-     */
-    safe = safe_path_str(filename, false, false); /* ^[0-9a-z._][0-9a-z._+-]*$ */
-    if (safe == false) {
-	err(76, __func__, "basename: safe_path_str(%s, false, false) is false", filename);
+	err(76, __func__, "filepath: safe_str(%s, true, true) is false", filepath);
 	not_reached();
     }
 

@@ -86,7 +86,7 @@
  *
  * NOTE: This should match the latest Release string in CHANGES.md
  */
-#define MKIOCCCENTRY_REPO_VERSION "2.12.20 2026-12-20"	/* special release format: major.minor[.patch] YYYY-MM-DD */
+#define MKIOCCCENTRY_REPO_VERSION "2.12.20 2026-12-21"	/* special release format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official soup version (aka recipe :-) )
@@ -143,7 +143,7 @@
 /*
  * official fnamchk version
  */
-#define FNAMCHK_VERSION "2.3.2 2026-12-20"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define FNAMCHK_VERSION "2.3.2 2026-12-21"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_FNAMCHK_VERSION FNAMCHK_VERSION
 #else
