@@ -14,8 +14,7 @@ for slot number and number of authors.
 Updated `jparse/jparse.lex.ref.h` as per `flex(1)` v2.7.24.
 Updated `jparse/jparse.ref.c` as per `flex(1)` v2.7.24.
 
-Fixed issue #1492 - minor man page fixes for `bug_report(1)`, and
-`iocccsize(1)`.
+Fixed issue #1492 - minor man page fixes for `bug_report(1)`, and `iocccsize(1)`.
 
 Fixed issue #1494 - add validation to ensure that every file in the
 submission directory is included in the manifest.
@@ -26,22 +25,20 @@ Apply PR #1496 - Fixed safe filename check in `fnamchk`.
 
 Apply PR #1500 - Fixed exit code for `location(1)` when some location args are found.
 
-Fix issue #1488 - use `realpath(3)` in `find_utils()`. An issue was noticed such
-that in macOS if one did `cp /bin/ls .. ; ../ls` it would be killed, so that
-should be kept in mind, but other tools seemed fine and even changing the path
-to ls to something else via `-l foo` worked (i.e. changing it to /bin/true
-failed as it should: due to EOF being detected and no valid output). This change
-seems to call for a change in the test suite that allows for passing different
-paths but that can happen apart from this commit as I (Cody) do not have the
-time or patience at this moment.
+Fix issue #1488 - use `realpath(3)` in `find_utils()`.
+
+The fix for issue #1488 is an issue was noticed such that in macOS if
+one did `cp /bin/ls .. ; ../ls` it would be killed, so that should be
+kept in mind, but other tools seemed fine and even changing the path to
+ls to something else via `-l foo` worked (i.e.m changing it to /bin/true
+failed as it should: due to EOF being detected and no valid output).
 
 Fixed help format issue - a tab was needed after the `-T txzchk` part.
 
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-22"`.
-Changed `MKIOCCCENTRY_VERSION` to `"2.5.7 2026-12-22"` (more than one update
-this release).
+Changed `MKIOCCCENTRY_VERSION` to `"2.5.7 2026-12-22"`
 Changed `MKIOCCCENTRY_TEST_VERSION` to `"2.1.4 2026-12-20"`.
-Changed `SOUP_VERSION` to `"2.4.15 2026-12-20"`.
+Changed `SOUP_VERSION` to `"2.4.16 2026-12-22"`.
 Changed `FNAMCHK_VERSION` to `"2.3.2 2026-12-21"`.
 Changed `IOCCC_TEST_VERSION` to `"2.1.4 2026-12-21"`.
 Changed `LOCATION_VERSION` to `"2.0.2 2026-12-21"`.
