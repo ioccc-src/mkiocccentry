@@ -81,7 +81,7 @@ static const char * const usage_msg =
     "\n"
     "Exit codes:\n"
     "    0\tlocation arg(s) found in table\n"
-    "    1\tone or more location arg(s) not found\n"
+    "    1\tat least one location argument could not be found\n"
     "    2\t-h and help string printed or -V and version string printed\n"
     "    3\tcommand line error\n"
     "    >=4\tinternal error\n"
