@@ -2353,21 +2353,25 @@ form_tar_filename(char const *IOCCC_contest_id, unsigned int submit_slot, bool t
  *
  * given:
  *
- *  str     - version to check
+ *  ver     - version to check
  *  min     - min version to check against
  *
  * Returns true if version >= min, false otherwise.
  */
 bool
-test_version(char const *str, char const *min)
+test_version(char const *ver, char const *min)
 {
-    char *dup1 = NULL;
-    char *dup2 = NULL;
-    char *ver1 = NULL;
-    char *ver2 = NULL;
+    char *dup_ver;		/* duplicate of ver string */
+    char *dup_min;		/* duplicate of min string */
+    char *ver_space;		/* location of space, if found, in duplicate of ver string */
+    char *min_space;		/* location of space, if found, in duplicate of min string */
+    bool ver_ge_min = false;	/* true ==> ver version >= min version */
 
-    if (str == NULL || *str == '\0') {
-        err(164, __func__, "str is NULL or empty string");
+    /*
+     * firewall - check for NULL or empty strings
+     */
+    if (ver == NULL || *ver == '\0') {
+        err(164, __func__, "ver is NULL or empty string");
         not_reached();
     }
     if (min == NULL || *min == '\0') {
@@ -2375,33 +2379,58 @@ test_version(char const *str, char const *min)
         not_reached();
     }
 
+    /*
+     * duplicate version to check string, and min version string
+     */
     errno = 0; /* pre-clear errno for errp() */
-    dup1 = strdup(str);
-    if (dup1 == NULL) {
-        err(166, __func__, "strdup(str) returned NULL");
+    dup_ver = strdup(ver);
+    if (dup_ver == NULL) {
+        errp(166, __func__, "strdup(ver) returned NULL");
         not_reached();
     }
     errno = 0; /* pre-clear errno for errp() */
-    dup2 = strdup(min);
-    if (dup2 == NULL) {
-        err(167, __func__, "strdup(min) returned NULL");
+    dup_min = strdup(min);
+    if (dup_min == NULL) {
+        errp(167, __func__, "strdup(min) returned NULL");
         not_reached();
     }
 
-    ver1 = strchr(dup1, ' ');
-    if (ver1 != NULL) {
-        *ver1 = '\0';
+    /*
+     * remove any duplicated date string (that follows an ASCII space)
+     * after the version string
+     */
+    ver_space = strchr(dup_ver, ' ');
+    if (ver_space != NULL) {
+        *ver_space = '\0';
     }
-    ver2 = strchr(dup2, ' ');
-    if (ver2 != NULL) {
-        *ver2 = '\0';
+    min_space = strchr(dup_min, ' ');
+    if (min_space != NULL) {
+        *min_space = '\0';
     }
 
-    if (vercmp(dup1, dup2) == 0) {
-        return true;
+    /*
+     * check if ver version is >= min version
+     */
+    if (vercmp(dup_ver, dup_min) == 0) {
+	ver_ge_min = true;
     }
 
-    return false;
+    /*
+     * free storage
+     */
+    if (dup_ver != NULL) {
+	free(dup_ver);
+	dup_ver = NULL;
+    }
+    if (dup_min != NULL) {
+	free(dup_min);
+	dup_min = NULL;
+    }
+
+    /*
+     * return test if ver version is >= min version
+     */
+    return ver_ge_min;
 }
 
 
