@@ -231,12 +231,12 @@ find_utils(bool *found_tar, char **tar,
     if (found_tar != NULL) {
         if (tar != NULL && *tar != NULL && is_file(*tar) && is_exec(*tar)) {
             /*
-             * we have to strdup() it
+             * we have to realpath() it
              */
             errno = 0; /* pre-clear errno for errp */
-            *tar = strdup(*tar);
+            *tar = realpath(*tar, NULL);
             if (*tar == NULL) {
-                errp(55, __func__, "strdup(tar) failed");
+                errp(55, __func__, "realpath(*tar, NULL) failed");
                 not_reached();
             }
             *found_tar = true;
@@ -268,12 +268,12 @@ find_utils(bool *found_tar, char **tar,
     if (found_ls != NULL) {
         if (ls != NULL && *ls != NULL && is_file(*ls) && is_exec(*ls)) {
             /*
-             * we have to strdup() it
+             * we have to realpath() it
              */
             errno = 0; /* pre-clear errno for errp */
-            *ls = strdup(*ls);
+            *ls = realpath(*ls, NULL);
             if (*ls == NULL) {
-                errp(56, __func__, "strdup(ls) failed");
+                errp(56, __func__, "realpath(*ls, NULL) failed");
                 not_reached();
             }
             *found_ls = true;
@@ -297,12 +297,12 @@ find_utils(bool *found_tar, char **tar,
     if (found_txzchk != NULL) {
         if (txzchk != NULL && *txzchk != NULL && is_file(*txzchk) && is_exec(*txzchk)) {
             /*
-             * we have to strdup() it
+             * we have to realpath() it
              */
             errno = 0; /* pre-clear errno for errp */
-            *txzchk = strdup(*txzchk);
+            *txzchk = realpath(*txzchk, NULL);
             if (*txzchk == NULL) {
-                errp(57, __func__, "strdup(txzchk) failed");
+                errp(57, __func__, "realpath(*txzchk, NULL) failed");
                 not_reached();
             }
             *found_txzchk = true;
@@ -330,12 +330,12 @@ find_utils(bool *found_tar, char **tar,
     if (found_fnamchk != NULL) {
         if (fnamchk != NULL && *fnamchk != NULL && is_file(*fnamchk) && is_exec(*fnamchk)) {
             /*
-             * we have to strdup() it
+             * we have to realpath() it
              */
             errno = 0; /* pre-clear errno for errp */
-            *fnamchk = strdup(*fnamchk);
+            *fnamchk = realpath(*fnamchk, NULL);
             if (*fnamchk == NULL) {
-                errp(58, __func__, "strdup(fnamchk)");
+                errp(58, __func__, "realpath(*fnamchk, NULL)");
                 not_reached();
             }
             *found_fnamchk = true;
@@ -360,12 +360,12 @@ find_utils(bool *found_tar, char **tar,
     if (found_chkentry != NULL) {
         if (chkentry != NULL && *chkentry != NULL && is_file(*chkentry) && is_exec(*chkentry)) {
             /*
-             * we have to strdup() it
+             * we have to realpath() it
              */
             errno = 0; /* pre-clear errno for errp */
-            *chkentry = strdup(*chkentry);
+            *chkentry = realpath(*chkentry, NULL);
             if (*chkentry == NULL) {
-                errp(59, __func__, "strdup(chkentry) failed");
+                errp(59, __func__, "realpath(*chkentry, NULL) failed");
                 not_reached();
             }
             *found_chkentry = true;
@@ -393,12 +393,12 @@ find_utils(bool *found_tar, char **tar,
     if (found_chksubmit != NULL) {
         if (chksubmit != NULL && *chksubmit != NULL && is_file(*chksubmit) && is_exec(*chksubmit)) {
             /*
-             * we have to strdup() it
+             * we have to realpath() it
              */
             errno = 0; /* pre-clear errno for errp */
-            *chksubmit = strdup(*chksubmit);
+            *chksubmit = realpath(*chksubmit, NULL);
             if (*chksubmit == NULL) {
-                errp(60, __func__, "strdup(chksubmit) failed");
+                errp(60, __func__, "realpath(*chksubmit, NULL) failed");
                 not_reached();
             }
             *found_chksubmit = true;
@@ -427,12 +427,12 @@ find_utils(bool *found_tar, char **tar,
     if (found_make != NULL) {
         if (make != NULL && *make != NULL && is_file(*make) && is_exec(*make)) {
             /*
-             * we have to strdup() it
+             * we have to realpath() it
              */
             errno = 0; /* pre-clear errno for errp */
-            *make = strdup(*make);
+            *make = realpath(*make, NULL);
             if (*make == NULL) {
-                errp(61, __func__, "strdup(make) failed");
+                errp(61, __func__, "realpath(*make, NULL) failed");
                 not_reached();
             }
             *found_make = true;
@@ -457,12 +457,12 @@ find_utils(bool *found_tar, char **tar,
     if (found_rm != NULL) {
         if (rm != NULL && *rm != NULL && is_file(*rm) && is_exec(*rm)) {
             /*
-             * we have to strdup() it
+             * we have to realpath() it
              */
             errno = 0; /* pre-clear errno for errp */
-            *rm = strdup(*rm);
+            *rm = realpath(*rm, NULL);
             if (*rm == NULL) {
-                errp(62, __func__, "strdup(rm) failed");
+                errp(62, __func__, "realpath(*rm, NULL) failed");
                 not_reached();
             }
             *found_rm = true;
