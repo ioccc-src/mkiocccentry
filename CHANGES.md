@@ -1,7 +1,13 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
-## Release 2.12.20 2026-12-23
+## Release 2.13.0 2026-12-23
+
+**IMPORTANT NOTE**:
+
+While you are **NOT** required to use this release in order to submit to
+**IOCCC30**, we do **RECOMMEND** that you use and install this release of the
+mkiocccentry toolkit.
 
 Fixed issue #1490 - Enforce POSIX safe `workdir` and `topdir` paths for
 `mkiocccentry(1)`.
@@ -69,14 +75,30 @@ Apply PR #1507 - Fixed formatting of seed mask in `mkiocccentry -h`.
 
 Apply PR #1508 - Fix dangling pointer return in `record_step()`.
 
-Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-23"`.
-Changed `MKIOCCCENTRY_VERSION` to `"2.5.7 2026-12-23"`
-Changed `MKIOCCCENTRY_TEST_VERSION` to `"2.1.4 2026-12-20"`.
-Changed `SOUP_VERSION` to `"2.4.16 2026-12-23"`.
-Changed `FNAMCHK_VERSION` to `"2.3.2 2026-12-21"`.
-Changed `IOCCC_TEST_VERSION` to `"2.1.4 2026-12-21"`.
-Changed `LOCATION_VERSION` to `"2.0.2 2026-12-21"`.
-Changed `TXZCHK_TEST_VERSION` to `"2.0.4 2026-12-22"`.
+Due to the number of changes of underlying code in the
+`MKIOCCCENTRY_REPO_VERSION` of `"2.13.0 2026-12-23"`,
+as well as since **IOCCC30** opened for submissions,
+the 2nd level version of the following versions have
+been incremented.
+
+Changed versions for the auxiliary test tools:
+
+Changed `MKIOCCCENTRY_TEST_VERSION` to `"2.2.0 2026-12-23"`.
+Changed `IOCCC_TEST_VERSION` to `"2.2.0 2026-12-23".
+Changed `TXZCHK_TEST_VERSION` to `"2.1.0 2026-12-23"`.
+
+Changed toolkit repo version:
+
+Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.13.0 2026-12-23"`.
+
+Changed toolkit component versions:
+
+Changed `SOUP_VERSION` to `"2.5.0 2026-12-23"`.
+Changed `MKIOCCCENTRY_VERSION` to `"2.6.0 2026-12-23"`
+Changed `LOCATION_VERSION` to `"2.1.0 2026-12-23"`.
+Changed `FNAMCHK_VERSION` to `"2.4.0 2026-12-23"`.
+Changed `CHKENTRY_VERSION` to "2.5.0 2026-12-23"
+Changed `CHKSUBMIT_VERSION` to "2.3.0 2026-12-23"
 
 
 ## Release 2.12.19 2026-12-17

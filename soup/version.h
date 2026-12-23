@@ -86,12 +86,12 @@
  *
  * NOTE: This should match the latest Release string in CHANGES.md
  */
-#define MKIOCCCENTRY_REPO_VERSION "2.12.20 2026-12-23"	/* special release format: major.minor[.patch] YYYY-MM-DD */
+#define MKIOCCCENTRY_REPO_VERSION "2.13.0 2026-12-23"	/* special release format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official soup version (aka recipe :-) )
  */
-#define SOUP_VERSION "2.4.16 2026-12-23"		/* format: major.minor[.patch] YYYY-MM-DD */
+#define SOUP_VERSION "2.5.0 2026-12-23"		/* format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * official iocccsize version
@@ -106,7 +106,7 @@
 /*
  * official mkiocccentry versions (mkiocccentry itself and answers)
  */
-#define MKIOCCCENTRY_VERSION "2.5.7 2026-12-23"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define MKIOCCCENTRY_VERSION "2.6.0 2026-12-23"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_MKIOCCCENTRY_VERSION MKIOCCCENTRY_VERSION
 #else
@@ -118,7 +118,7 @@
 /*
  * official location version
  */
-#define LOCATION_VERSION "2.0.2 2026-12-21"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define LOCATION_VERSION "2.1.0 2026-12-23"	/* format: major.minor[.patch] YYYY-MM-DD */
 
 /*
  * Version of info for JSON the .info.json file.
@@ -143,7 +143,7 @@
 /*
  * official fnamchk version
  */
-#define FNAMCHK_VERSION "2.3.2 2026-12-21"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define FNAMCHK_VERSION "2.4.0 2026-12-23"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_FNAMCHK_VERSION FNAMCHK_VERSION
 #else
@@ -153,7 +153,7 @@
 /*
  * official txzchk version
  */
-#define TXZCHK_VERSION "2.2.3 2026-12-16"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define TXZCHK_VERSION "2.3.0 2026-12-23"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_TXZCHK_VERSION TXZCHK_VERSION
 #else
@@ -163,7 +163,7 @@
 /*
  * official chkentry version
  */
-#define CHKENTRY_VERSION "2.4.5 2026-12-16"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define CHKENTRY_VERSION "2.5.0 2026-12-23"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_CHKENTRY_VERSION CHKENTRY_VERSION
 #else
@@ -173,7 +173,7 @@
 /*
  * official chksubmit version
  */
-#define CHKSUBMIT_VERSION "2.2.1 2026-11-18"	/* format: major.minor[.patch] YYYY-MM-DD */
+#define CHKSUBMIT_VERSION "2.3.0 2026-12-23"	/* format: major.minor[.patch] YYYY-MM-DD */
 #if 0 /* change for IOCCC31 */
 #define MIN_CHKSUBMIT_VERSION CHKSUBMIT_VERSION
 #else

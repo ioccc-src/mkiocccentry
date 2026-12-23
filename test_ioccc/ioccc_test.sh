@@ -38,7 +38,7 @@
 
 # setup
 #
-export IOCCC_TEST_VERSION="2.1.4 2026-12-21"
+export IOCCC_TEST_VERSION="2.2.0 2026-12-23"
 
 
 # IOCCC requires use of C locale

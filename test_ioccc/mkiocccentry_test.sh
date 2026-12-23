@@ -2,7 +2,7 @@
 #
 # mkiocccentry_test.sh - a test suite for the mkiocccentry tool (not repo)
 #
-# Copyright (c) 2022-2025 by Landon Curt Noll and Cody Boone Ferguson.
+# Copyright (c) 2022-2026 by Landon Curt Noll and Cody Boone Ferguson.
 # All Rights Reserved.
 #
 # Permission to use, copy, modify, and distribute this software and
@@ -126,7 +126,7 @@ MAKE="$(type -P make 2>/dev/null)"
 export TXZCHK="./txzchk"
 export FNAMCHK="./test_ioccc/fnamchk"
 
-export MKIOCCCENTRY_TEST_VERSION="2.1.3 2026-03-14"
+export MKIOCCCENTRY_TEST_VERSION="2.2.0 2026-12-23"
 export USAGE="usage: $0 [-h] [-V] [-v level] [-J level] [-t tar] [-T txzchk] [-l ls] [-F fnamchk] [-m make] [-Z topdir]
 
     -h              print help and exit
