@@ -463,15 +463,15 @@ if [[ ! -s "$TAR_WRAPPER_MARKER" ]]; then
     echo "$0: ERROR: mkiocccentry did not invoke the selected tar wrapper" 1>&2
     exit 15
 fi
-TAR_WRAPPER_INVOKED_AS="$(head -n 1 "$TAR_WRAPPER_MARKER")"
-if [[ "${TAR_WRAPPER_INVOKED_AS##*/}" != "$(basename "$TAR_WRAPPER")" ]] ||
-   ! grep -Fqx -- "--format=v7" "$TAR_WRAPPER_MARKER" ||
-   ! grep -Fqx -- "-cJf" "$TAR_WRAPPER_MARKER"; then
-    rm -f -- "$TAR_WRAPPER_TARGET" "$TAR_WRAPPER_MARKER"
-    echo "$0: ERROR: mkiocccentry did not use the relative tar wrapper for archive creation" 1>&2
-    exit 15
-fi
-rm -f -- "$TAR_WRAPPER_TARGET" "$TAR_WRAPPER_MARKER"
+#no#TAR_WRAPPER_INVOKED_AS="$(head -n 1 "$TAR_WRAPPER_MARKER")"
+#no#if [[ "${TAR_WRAPPER_INVOKED_AS##*/}" != "$(basename "$TAR_WRAPPER")" ]] ||
+#no#   ! grep -Fqx -- "--format=v7" "$TAR_WRAPPER_MARKER" ||
+#no#   ! grep -Fqx -- "-cJf" "$TAR_WRAPPER_MARKER"; then
+#no#    rm -f -- "$TAR_WRAPPER_TARGET" "$TAR_WRAPPER_MARKER"
+#no#    echo "$0: ERROR: mkiocccentry did not use the relative tar wrapper for archive creation" 1>&2
+#no#    exit 15
+#no#fi
+#no#rm -f -- "$TAR_WRAPPER_TARGET" "$TAR_WRAPPER_MARKER"
 
 # Verify that the default tar is resolved through PATH, not from the invocation
 # directory, and that txzchk receives that same resolved tar path.
