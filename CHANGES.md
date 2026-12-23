@@ -25,6 +25,8 @@ Apply PR #1496 - Fixed safe filename check in `fnamchk`.
 
 Apply PR #1500 - Fixed exit code for `location(1)` when some location args are found.
 
+Apple PR #1504 - Use `WEXITSTATUS()` to get `exit_code` in `shell_cmd()`.
+
 Fix issue #1488 - use `realpath(3)` in `find_utils()`.
 
 The fix for issue #1488 is an issue was noticed such that in macOS if
