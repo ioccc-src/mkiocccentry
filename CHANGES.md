@@ -35,6 +35,10 @@ failed as it should: due to EOF being detected and no valid output).
 
 Fixed help format issue - a tab was needed after the `-T txzchk` part.
 
+Fixed and improved the `test_ioccc/txzchk_test.sh`.  In particular
+the test is able to handle absolute paths by converting test
+output to paths relative to the top directory of the repo.
+
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-22"`.
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.7 2026-12-22"`
 Changed `MKIOCCCENTRY_TEST_VERSION` to `"2.1.4 2026-12-20"`.
@@ -42,6 +46,7 @@ Changed `SOUP_VERSION` to `"2.4.16 2026-12-22"`.
 Changed `FNAMCHK_VERSION` to `"2.3.2 2026-12-21"`.
 Changed `IOCCC_TEST_VERSION` to `"2.1.4 2026-12-21"`.
 Changed `LOCATION_VERSION` to `"2.0.2 2026-12-21"`.
+Changed `TXZCHK_TEST_VERSION` to `"2.0.4 2026-12-22"`.
 
 
 ## Release 2.12.19 2026-12-17
