@@ -139,7 +139,7 @@ static const char * const usage_msg0 =
 static const char * const usage_msg1 =
     "\t-t tar\t\tpath to tar(1) that supports the -J (xz) option (def: %s)\n"
     "\t-l ls\t\tpath to ls(1) (def: %s)\n"
-    "\t-T txzchk\tpath to txzchk(1) (def: %s)\n"
+    "\t-T txzchk\t\tpath to txzchk(1) (def: %s)\n"
     "\t-e\t\tentertainment mode (for txzchk)\n"
     "\t-f feathers\tdefine how many feathers is feathery (for -e)\n"
     "\t-F fnamchk\tpath to fnamchk(1) (used by txzchk) (def: %s)";
@@ -158,7 +158,7 @@ static const char * const usage_msg3 =
     "\t\t\t    NOTE: if an invalid UUID is in the file, it will try the usual way\n"
     "\t\t\t    NOTE: this option may not be used with -u uuidfile, -d, -s seed or -i answers\n"
     "\t-s seed\t\tGenerate and use pseudo-random answers, seeding with\n"
-    "\t\t\t    seed & 0x%08u (def: do not)\n"
+    "\t\t\t    seed & 0x%08X (def: do not)\n"
     "\t-d\t\tAlias for -s %u\n"
     "\t\t\t    NOTE: implies -y -E -A random_answers.seed and -i random_answers.seed\n"
     "\t\t\t    NOTE: one cannot use -a/-A or -i with -s seed/-d.\n"
@@ -3623,7 +3623,7 @@ get_submit_slot(struct info *infop)
 	 * check the submit slot number
 	 */
 	errno = 0;		/* pre-clear errno for errp() */
-	ret = sscanf(submission_str, "%10u%c", &submit_slot, &guard);
+	ret = sscanf(submission_str, "%9u%c", &submit_slot, &guard);
 	if (ret != 1 || submit_slot > MAX_SUBMIT_SLOT) {
 	    errno = 0;		/* pre-clear errno for errp() */
 	    ret = fprintf(stderr, "\nThe submit slot number must be a number from 0 through %u; please re-enter.\n",
@@ -5400,7 +5400,7 @@ get_author_info(struct author **author_set_p)
 	/*
 	 * convert author_count_str to number
 	 */
-	ret = sscanf(author_count_str, "%10d%c", &author_count, &guard);
+	ret = sscanf(author_count_str, "%9d%c", &author_count, &guard);
 	if (ret != 1 || test_author_count(author_count) == false) {
 	    errno = 0;		/* pre-clear errno for errp() */
 	    ret = fprintf(stderr, "\nThe number of authors must be a number from 1 through %d;\nplease re-enter.\n", MAX_AUTHORS);

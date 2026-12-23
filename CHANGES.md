@@ -1,7 +1,7 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
-## Release 2.12.20 2026-12-21
+## Release 2.12.20 2026-12-23
 
 Fixed issue #1490 - Enforce POSIX safe `workdir` and `topdir` paths for
 `mkiocccentry(1)`.
@@ -14,8 +14,7 @@ for slot number and number of authors.
 Updated `jparse/jparse.lex.ref.h` as per `flex(1)` v2.7.24.
 Updated `jparse/jparse.ref.c` as per `flex(1)` v2.7.24.
 
-Fixed issue #1492 - minor man page fixes for `bug_report(1)`, and
-`iocccsize(1)`.
+Fixed issue #1492 - minor man page fixes for `bug_report(1)`, and `iocccsize(1)`.
 
 Fixed issue #1494 - add validation to ensure that every file in the
 submission directory is included in the manifest.
@@ -26,15 +25,58 @@ Apply PR #1496 - Fixed safe filename check in `fnamchk`.
 
 Apply PR #1500 - Fixed exit code for `location(1)` when some location args are found.
 
-Fix dangling pointer return in `record_step()`.
+Fix issue #1488 - use `realpath(3)` in `find_utils()`.
 
-Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-21"`.
-Changed `MKIOCCCENTRY_VERSION` to `"2.5.6 2026-12-18"`.
+The fix for issue #1488 is an issue was noticed such that in macOS if
+one did `cp /bin/ls .. ; ../ls` it would be killed, so that should be
+kept in mind, but other tools seemed fine and even changing the path to
+ls to something else via `-l foo` worked (i.e.m changing it to /bin/true
+failed as it should: due to EOF being detected and no valid output).
+
+Fixed help format issue - a tab was needed after the `-T txzchk` part.
+
+Fixed and improved the `test_ioccc/txzchk_test.sh`.  In particular
+the test is able to handle absolute paths by converting test
+output to paths relative to the top directory of the repo.
+
+Apply PR #1503 - add missing return statements in `match_walk_rule()`.
+
+Apple PR #1504 - Use `WEXITSTATUS()` to get `exit_code` in `shell_cmd()`.
+
+Fixed issue #1505 - Fix memory leak in `test_version()`.
+
+Apply PR #1506 - fix `test_manifest()` filename printing in warning messages.
+
+Fix issue #1488 - use `realpath(3)` in `find_utils()`.
+
+The fix for issue #1488 is an issue was noticed such that in macOS if
+one did `cp /bin/ls .. ; ../ls` it would be killed, so that should be
+kept in mind, but other tools seemed fine and even changing the path to
+ls to something else via `-l foo` worked (i.e.m changing it to /bin/true
+failed as it should: due to EOF being detected and no valid output).
+
+Fixed help format issue - a tab was needed after the `-T txzchk` part.
+
+Fixed and improved the `test_ioccc/txzchk_test.sh`.  In particular
+the test is able to handle absolute paths by converting test
+output to paths relative to the top directory of the repo.
+
+Apply PR #1503 - add missing return statements in `match_walk_rule()`.
+
+Apply PR #1504 - Use `WEXITSTATUS()` to get `exit_code` in `shell_cmd()`.
+
+Apply PR #1507 - Fixed formatting of seed mask in `mkiocccentry -h`.
+
+Apply PR #1508 - Fix dangling pointer return in `record_step()`.
+
+Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-23"`.
+Changed `MKIOCCCENTRY_VERSION` to `"2.5.7 2026-12-23"`
 Changed `MKIOCCCENTRY_TEST_VERSION` to `"2.1.4 2026-12-20"`.
-Changed `SOUP_VERSION` to `"2.4.15 2026-12-20"`.
+Changed `SOUP_VERSION` to `"2.4.16 2026-12-22"`.
 Changed `FNAMCHK_VERSION` to `"2.3.2 2026-12-21"`.
 Changed `IOCCC_TEST_VERSION` to `"2.1.4 2026-12-21"`.
 Changed `LOCATION_VERSION` to `"2.0.2 2026-12-21"`.
+Changed `TXZCHK_TEST_VERSION` to `"2.0.4 2026-12-22"`.
 
 
 ## Release 2.12.19 2026-12-17

@@ -444,110 +444,6 @@ free_manifest(struct manifest *manp)
     return;
 }
 
-/*
- * manifest_file_count - sum all file counts in struct manifest
- *
- * given:
- *	manp	- pointer to the manifest structure
- *	count	- pointer to the result
- *
- * Returns true if successful.
- *
- * Returns false if an error occurred.
- */
-static intmax_t manifest_sum_check;	/* check needed for sum_and_count() */
-static intmax_t manifest_count_check;	/* check needed for sum_and_count() */
-bool
-manifest_file_count(struct manifest *manp, intmax_t *file_count)
-{
-
-    intmax_t count = 0;		/* how many values were summed */
-    bool test = false;		/* result of sum_and_count() */
-    uintmax_t errors = 0;	/* how many sum/count errors occurred (if any) */
-
-    /*
-     * firewall
-     */
-    if (manp == NULL) {
-	warn(__func__, "manp is NULL");
-	return false;
-    }
-    if (file_count == NULL) {
-	warn(__func__, "file_count is NULL");
-	return false;
-    }
-
-    /* cleanse the palate */
-    *file_count = 0;
-    manifest_sum_check = 0;
-    manifest_count_check = 0;
-
-    /* count of info_JSON JSON member found (will be ".info.json") */
-    test = sum_and_count(manp->count_info_JSON, file_count, &count, &manifest_sum_check, &manifest_count_check);
-    if (test == false) {
-	/*
-	 * sum_and_count() will have reported the issue so we don't report anything specially. just count the errors.
-	 */
-	errors++;
-    }
-
-    /* count of auth_JSON JSON member found (will be ".auth.json") */
-    test = sum_and_count(manp->count_auth_JSON, file_count, &count, &manifest_sum_check, &manifest_count_check);
-    if (test == false) {
-	errors++;
-    }
-
-    /* count of c_src JSON member found (will be "prog.c") */
-    test = sum_and_count(manp->count_c_src, file_count, &count, &manifest_sum_check, &manifest_count_check);
-    if (test == false) {
-	errors++;
-    }
-
-    /* count of Makefile JSON member found (will be "Makefile") */
-    test = sum_and_count(manp->count_Makefile, file_count, &count, &manifest_sum_check, &manifest_count_check);
-    if (test == false) {
-	errors++;
-    }
-
-    /* count of remarks JSON member found (will be "remarks") */
-    test = sum_and_count(manp->count_remarks, file_count, &count, &manifest_sum_check, &manifest_count_check);
-    if (test == false) {
-	errors++;
-    }
-
-    /* count of c_alt_src JSON member found (will be "c_alt_src") */
-    test = sum_and_count(manp->count_c_alt_src, file_count, &count, &manifest_sum_check, &manifest_count_check);
-    if (test == false) {
-	errors++;
-    }
-
-    /* count of try_sh JSON member found (will be "try_sh") */
-    test = sum_and_count(manp->count_try_sh, file_count, &count, &manifest_sum_check, &manifest_count_check);
-    if (test == false) {
-	errors++;
-    }
-
-    /* count of try_alt_sh JSON member found (will be "remarks") */
-    test = sum_and_count(manp->count_try_alt_sh, file_count, &count, &manifest_sum_check, &manifest_count_check);
-    if (test == false) {
-	errors++;
-    }
-
-    /* count of shell scripts (not try.sh nor try.alt.sh) JSON member found (will be "remarks") */
-    test = sum_and_count(manp->count_shell_script, file_count, &count, &manifest_sum_check, &manifest_count_check);
-    if (test == false) {
-	errors++;
-    }
-
-    /* count of extra JSON members found */
-    test = sum_and_count(manp->count_extra_file, file_count, &count, &manifest_sum_check, &manifest_count_check);
-    if (test == false) {
-	errors++;
-    }
-
-    return (errors == 0); /* success is zero errors */
-}
-
 
 /*
  * test_UUID_format	    - validate UUID string format and UUID variant
@@ -2457,21 +2353,25 @@ form_tar_filename(char const *IOCCC_contest_id, unsigned int submit_slot, bool t
  *
  * given:
  *
- *  str     - version to check
+ *  ver     - version to check
  *  min     - min version to check against
  *
  * Returns true if version >= min, false otherwise.
  */
 bool
-test_version(char const *str, char const *min)
+test_version(char const *ver, char const *min)
 {
-    char *dup1 = NULL;
-    char *dup2 = NULL;
-    char *ver1 = NULL;
-    char *ver2 = NULL;
+    char *dup_ver;		/* duplicate of ver string */
+    char *dup_min;		/* duplicate of min string */
+    char *ver_space;		/* location of space, if found, in duplicate of ver string */
+    char *min_space;		/* location of space, if found, in duplicate of min string */
+    bool ver_ge_min = false;	/* true ==> ver version >= min version */
 
-    if (str == NULL || *str == '\0') {
-        err(164, __func__, "str is NULL or empty string");
+    /*
+     * firewall - check for NULL or empty strings
+     */
+    if (ver == NULL || *ver == '\0') {
+        err(164, __func__, "ver is NULL or empty string");
         not_reached();
     }
     if (min == NULL || *min == '\0') {
@@ -2479,33 +2379,58 @@ test_version(char const *str, char const *min)
         not_reached();
     }
 
+    /*
+     * duplicate version to check string, and min version string
+     */
     errno = 0; /* pre-clear errno for errp() */
-    dup1 = strdup(str);
-    if (dup1 == NULL) {
-        err(166, __func__, "strdup(str) returned NULL");
+    dup_ver = strdup(ver);
+    if (dup_ver == NULL) {
+        errp(166, __func__, "strdup(ver) returned NULL");
         not_reached();
     }
     errno = 0; /* pre-clear errno for errp() */
-    dup2 = strdup(min);
-    if (dup2 == NULL) {
-        err(167, __func__, "strdup(min) returned NULL");
+    dup_min = strdup(min);
+    if (dup_min == NULL) {
+        errp(167, __func__, "strdup(min) returned NULL");
         not_reached();
     }
 
-    ver1 = strchr(dup1, ' ');
-    if (ver1 != NULL) {
-        *ver1 = '\0';
+    /*
+     * remove any duplicated date string (that follows an ASCII space)
+     * after the version string
+     */
+    ver_space = strchr(dup_ver, ' ');
+    if (ver_space != NULL) {
+        *ver_space = '\0';
     }
-    ver2 = strchr(dup2, ' ');
-    if (ver2 != NULL) {
-        *ver2 = '\0';
+    min_space = strchr(dup_min, ' ');
+    if (min_space != NULL) {
+        *min_space = '\0';
     }
 
-    if (vercmp(dup1, dup2) == 0) {
-        return true;
+    /*
+     * check if ver version is >= min version
+     */
+    if (vercmp(dup_ver, dup_min) == 0) {
+	ver_ge_min = true;
     }
 
-    return false;
+    /*
+     * free storage
+     */
+    if (dup_ver != NULL) {
+	free(dup_ver);
+	dup_ver = NULL;
+    }
+    if (dup_min != NULL) {
+	free(dup_min);
+	dup_min = NULL;
+    }
+
+    /*
+     * return test if ver version is >= min version
+     */
+    return ver_ge_min;
 }
 
 
@@ -4107,8 +4032,7 @@ test_location_code(char const *str)
  * test_extra_filename().
  *
  * If any file in the manifest does not exist in the submission directory, it is
- * an error. Similarly, if any file in the submission directory is not in the
- * manifest, it is an error.
+ * an error.
  *
  * given:
  *	manp		    pointer struct manifest
@@ -4122,8 +4046,6 @@ test_location_code(char const *str)
 bool
 test_manifest(struct manifest *manp, char *submission_dir)
 {
-    intmax_t count_manifest_files = -1;	/* number of files in manifest */
-    intmax_t count_subdir_files = -1;	/* number of files in submission_dir */
     intmax_t count_extra_file = -1;	/* number of extra files */
     intmax_t count_shell_script = -1;	/* number of shell scripts */
     char *extra_filename = NULL;	/* filename of an extra file */
@@ -4135,7 +4057,6 @@ test_manifest(struct manifest *manp, char *submission_dir)
     struct walk_set *wset_p = NULL;	/* pointer to a walk set */
     char const *context = NULL;		/* string describing context (tool & options) for debugging purposes */
     bool walk_ok = true;		/* true ==> no walk errors found, false ==> some walk errors found */
-    bool count_ok = true;		/* true ==> no counting errors found, false ==> some count errors found */
     struct item *i_p = NULL;		/* pointer to an element in the dynamic array */
     intmax_t i;
     intmax_t j;
@@ -4205,33 +4126,6 @@ test_manifest(struct manifest *manp, char *submission_dir)
     count_shell_script = manp->count_shell_script;
 
     /*
-     * Check for stray files in submission_dir that don't appear in manifest.
-     *
-     * The manifest checks already test that each and every file listed in the
-     * manifest exists in the submission_dir. If the submission_dir has the
-     * same number of files as the manifest, then there are no files in the
-     * submission dir without a manifest entry.
-     */
-
-    /* count files in submission directory */
-    count_subdir_files = item_count(&wstat, file);
-
-    /* count files in manifest */
-    count_ok = manifest_file_count(manp, &count_manifest_files);
-    if (!count_ok) {
-	warn(__func__, "could not count files in manifest");
-	free_walk_stat(&wstat);
-	return false;
-    }
-
-    if (count_subdir_files != count_manifest_files) {
-	warn(__func__, "submission directory file count [%jd] does not match manifest file count [%jd]",
-								count_subdir_files, count_manifest_files);
-	free_walk_stat(&wstat);
-	return false;
-    }
-
-    /*
      * verify .info.json
      */
     pathname = INFO_JSON_FILENAME;
@@ -4254,7 +4148,7 @@ test_manifest(struct manifest *manp, char *submission_dir)
 	    return false;
 	} else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0444) {
 	    warn(__func__, "permission: %04o != %04o file: %s",
-				   i_p->st_mode, ITEM_PERM_0444, pathname);
+				   ITEM_PERM(i_p->st_mode), ITEM_PERM_0444, pathname);
 	    free_walk_stat(&wstat);
 	    return false;
 	}
@@ -4283,7 +4177,7 @@ test_manifest(struct manifest *manp, char *submission_dir)
 	    return false;
 	} else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0444) {
 	    warn(__func__, "permission: %04o != %04o file: %s",
-				   i_p->st_mode, ITEM_PERM_0444, pathname);
+				   ITEM_PERM(i_p->st_mode), ITEM_PERM_0444, pathname);
 	    free_walk_stat(&wstat);
 	    return false;
 	}
@@ -4312,7 +4206,7 @@ test_manifest(struct manifest *manp, char *submission_dir)
 	    return false;
 	} else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0444) {
 	    warn(__func__, "permission: %04o != %04o file: %s",
-				   i_p->st_mode, ITEM_PERM_0444, pathname);
+				   ITEM_PERM(i_p->st_mode), ITEM_PERM_0444, pathname);
 	    free_walk_stat(&wstat);
 	    return false;
 	}
@@ -4341,7 +4235,7 @@ test_manifest(struct manifest *manp, char *submission_dir)
 	    return false;
 	} else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0444) {
 	    warn(__func__, "permission: %04o != %04o file: %s",
-				   i_p->st_mode, ITEM_PERM_0444, pathname);
+				   ITEM_PERM(i_p->st_mode), ITEM_PERM_0444, pathname);
 	    free_walk_stat(&wstat);
 	    return false;
 	}
@@ -4370,7 +4264,7 @@ test_manifest(struct manifest *manp, char *submission_dir)
 	    return false;
 	} else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0444) {
 	    warn(__func__, "permission: %04o != %04o file: %s",
-				   i_p->st_mode, ITEM_PERM_0444, pathname);
+				   ITEM_PERM(i_p->st_mode), ITEM_PERM_0444, pathname);
 	    free_walk_stat(&wstat);
 	    return false;
 	}
@@ -4416,16 +4310,16 @@ test_manifest(struct manifest *manp, char *submission_dir)
              * MUST HAVE mode 0444
 	     */
 	    if (ITEM_IS_NOT_FILE(i_p->st_mode)) {
-		warn(__func__, "not a file: %s", pathname);
+		warn(__func__, "not a file: %s", extra_filename);
 		free_walk_stat(&wstat);
 		return false;
 	    } else if (is_executable_filename(extra_filename)) {
-                warn(__func__, "extra_file is an executable filename: %s", pathname);
+                warn(__func__, "extra_file is an executable filename: %s", extra_filename);
                 free_walk_stat(&wstat);
                 return false;
 	    } else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0444) {
                 warn(__func__, "permission: %04o != %04o file: %s",
-                                       i_p->st_mode, ITEM_PERM_0444, pathname);
+                                       ITEM_PERM(i_p->st_mode), ITEM_PERM_0444, extra_filename);
                 free_walk_stat(&wstat);
                 return false;
             }
@@ -4462,19 +4356,19 @@ test_manifest(struct manifest *manp, char *submission_dir)
 	     * must be a file with mode 0555
 	     */
 	    if (ITEM_IS_NOT_FILE(i_p->st_mode)) {
-		warn(__func__, "not a file: %s", pathname);
+		warn(__func__, "not a file: %s", shell_filename);
 		free_walk_stat(&wstat);
 		return false;
 	    } else if (!is_executable_filename(shell_filename)) {
 		if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0555) {
 		    warn(__func__, "permission: %04o != %04o file: %s",
-					   i_p->st_mode, ITEM_PERM_0555, pathname);
+					   ITEM_PERM(i_p->st_mode), ITEM_PERM_0555, shell_filename);
 		    free_walk_stat(&wstat);
 		    return false;
 		}
 	    } else if (ITEM_PERM(i_p->st_mode) != ITEM_PERM_0555) {
                 warn(__func__, "permission: %04o != %04o file: %s",
-                                       i_p->st_mode, ITEM_PERM_0555, pathname);
+                                       ITEM_PERM(i_p->st_mode), ITEM_PERM_0555, shell_filename);
                 free_walk_stat(&wstat);
                 return false;
             }

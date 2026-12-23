@@ -1650,6 +1650,7 @@ match_walk_rule(struct walk_rule *rule_p, struct item *i_p, int indx)
 	    strncmp(rule_p->pattern, i_p->fts_name + i_p->fts_namelen - patternlen, patternlen) != 0) {
 	    dbg(DBG_V3_HIGH, "%s: rule[%d]: match MATCH_SUFFIX: pattern: %s doesn't match fts_name: %s",
 			     __func__, indx, rule_p->pattern, i_p->fts_name);
+	    return false;
 	}
 	break;
 
@@ -1659,6 +1660,7 @@ match_walk_rule(struct walk_rule *rule_p, struct item *i_p, int indx)
 	    strncasecmp(rule_p->pattern, i_p->fts_name + i_p->fts_namelen - patternlen, patternlen) != 0) {
 	    dbg(DBG_V3_HIGH, "%s: rule[%d]: match MATCH_SUFFIX_ANYCASE: pattern: %s doesn't match fts_name: %s",
 			     __func__, indx, rule_p->pattern, i_p->fts_name);
+	    return false;
 	}
 	break;
 
