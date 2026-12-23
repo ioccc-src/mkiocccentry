@@ -25,7 +25,27 @@ Apply PR #1496 - Fixed safe filename check in `fnamchk`.
 
 Apply PR #1500 - Fixed exit code for `location(1)` when some location args are found.
 
+Fix issue #1488 - use `realpath(3)` in `find_utils()`.
+
+The fix for issue #1488 is an issue was noticed such that in macOS if
+one did `cp /bin/ls .. ; ../ls` it would be killed, so that should be
+kept in mind, but other tools seemed fine and even changing the path to
+ls to something else via `-l foo` worked (i.e.m changing it to /bin/true
+failed as it should: due to EOF being detected and no valid output).
+
+Fixed help format issue - a tab was needed after the `-T txzchk` part.
+
+Fixed and improved the `test_ioccc/txzchk_test.sh`.  In particular
+the test is able to handle absolute paths by converting test
+output to paths relative to the top directory of the repo.
+
+Apply PR #1503 - add missing return statements in `match_walk_rule()`.
+
 Apple PR #1504 - Use `WEXITSTATUS()` to get `exit_code` in `shell_cmd()`.
+
+Fixed issue #1505 - Fix memory leak in `test_version()`.
+
+Apply PR #1506 - fix `test_manifest()` filename printing in warning messages.
 
 Fix issue #1488 - use `realpath(3)` in `find_utils()`.
 
@@ -42,6 +62,8 @@ the test is able to handle absolute paths by converting test
 output to paths relative to the top directory of the repo.
 
 Apply PR #1503 - add missing return statements in `match_walk_rule()`.
+
+Apple PR #1504 - Use `WEXITSTATUS()` to get `exit_code` in `shell_cmd()`.
 
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-22"`.
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.7 2026-12-22"`
