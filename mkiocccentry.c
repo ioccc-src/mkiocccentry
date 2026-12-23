@@ -212,7 +212,7 @@ static bool seed_used = false;		/* true ==> -d or -s seed given */
 static bool copying_topdir = false;	/* true ==> copying topdir and checking submission dir */
 static bool saved_answer_yes = false;   /* set to answer_yes before modifying it for scanning/copying topdir */
 static bool saved_silence_prompt = false;	/* set to silence_prompt before modifying it for scanning/copying topdir */
-static bool force_yes = false;          /* force -y even when scanning/copying/verifying in -i answers mode */
+static bool force_yes = false; /* force -y even when scanning/copying/verifying in -i answers mode (use with *EXTREME* care!) */
 static struct stat topdir_st;           /* fstat(2) information of topdir */
 static struct stat workdir_st;          /* fstat(2) information of workdir */
 static int topdirfd = -1;               /* topdir FD */
@@ -382,11 +382,11 @@ main(int argc, char *argv[])
     program = argv[0];
     while ((i = getopt(argc, argv, ":hv:J:qVt:l:a:i:A:WET:ef:F:C:yYds:m:I:u:U:xr:M:X:")) != -1) {
 	switch (i) {
-	case 'h':		/* -h - print help to stderr and exit 2 */
+	case 'h': /* -h - print help to stderr and exit 2 */
 	    usage(2, program, ""); /*ooo*/
 	    not_reached();
 	    break;
-	case 'v':		/* -v verbosity */
+	case 'v': /* -v verbosity */
 	    /*
 	     * parse verbosity
 	     */
@@ -406,11 +406,11 @@ main(int argc, char *argv[])
 		not_reached();
 	    }
 	    break;
-	case 'q':
+        case 'q': /**/ /* (okay, quiet mode :-) ) */
 	    quiet = true;
 	    msg_warn_silent = true;
 	    break;
-	case 'V':		/* -V - print version and exit 2 */
+	case 'V': /* -V - print version and exit 2 */
 	    print("%s version: %s\n", MKIOCCCENTRY_BASENAME, MKIOCCCENTRY_VERSION);
 	    print("mkiocccentry repo release: %s\n", MKIOCCCENTRY_REPO_VERSION);
 	    print("soup library version: %s\n", SOUP_VERSION);
@@ -420,22 +420,22 @@ main(int argc, char *argv[])
 	    exit(2); /*ooo*/
 	    not_reached();
 	    break;
-	case 't':		/* -t /path/to/tar */
+	case 't': /* -t /path/to/tar */
 	    tar = optarg;
 	    break;
-	case 'l':		/* -l /path/to/ls */
+	case 'l': /* -l /path/to/ls */
 	    ls = optarg;
 	    break;
-	case 'A':		/* -A answers overwrite answers file */
+	case 'A': /* -A answers overwrite answers file */
 	    answers = optarg;
 	    overwrite_answers_flag_used = true;
 	    answers_flag_used = true;
 	    break;
-	case 'a':		/* -a record_answers */
+	case 'a': /* -a record_answers */
 	    answers = optarg;
 	    answers_flag_used = true;
 	    break;
-	case 'i':		/* -i input_recorded_answers */
+	case 'i': /* -i input_recorded_answers (from -a) */
             read_answers_flag_used = true;
              /*
               * set need_confirm to false to prevent problem where a user might
@@ -450,32 +450,32 @@ main(int argc, char *argv[])
             silence_prompt = true;
 	    answers = optarg;
 	    break;
-	case 'W':		/* -W ignores all warnings (this does NOT mean the judges will! :) ) */
+	case 'W': /* -W ignores all warnings (this does NOT mean the judges will! :) ) */
 	    ignore_warnings = true;
 	    break;
-	case 'E':		/* -E exit non-zero after first warning */
+	case 'E': /* -E exit non-zero after first warning */
 	    abort_on_warning = true;
 	    break;
-	case 'T':
+	case 'T': /* -T /path/to/txzchk */
 	    txzchk = optarg;
 	    break;
-        case 'e':
+        case 'e': /* entertainment mode (for txzchk) */
             entertain = true;
             break;
-        case 'f': /* how many feathers is feathery? :-) */
+        case 'f': /* how many feathers is feathery? :-) (for -e for txzchk) */
 	    if (!string_to_uintmax(optarg, &feathery)) {
 		usage(3, program, "invalid -f feathers"); /*ooo*/
 		not_reached();
 	    }
 	    feathery_str = optarg;
             break;
-	case 'F':
+	case 'F': /* -F /path/to/fnamchk */
 	    fnamchk = optarg;
 	    break;
-	case 'C':
+	case 'C': /* -C /path/to/chksubmit */
 	    chksubmit = optarg;
 	    break;
-	case 'y':
+	case 'y': /* answer SOME questions with 'yes' (automatically) */
 	    answer_yes = true;
 	    need_confirm = false;
 	    break;
@@ -484,7 +484,7 @@ main(int argc, char *argv[])
             answer_yes = true;
             need_confirm = false;
             break;
-	case 'd':		/* alias for -s DEFAULT_SEED */
+	case 'd': /* alias for -s DEFAULT_SEED (for users to test topdir w/o answering questions */
 	    answer_seed = DEFAULT_SEED;
 	    seed_used = true;
 	    /* set -y */
@@ -498,7 +498,7 @@ main(int argc, char *argv[])
             /* set -Y */
             force_yes = true;
 	    break;
-	case 's':		/* set seed as seed & SEED_MASK */
+	case 's': /* set seed as seed & SEED_MASK (for users to test topdir w/o answering questions) */
 	    /*
 	     * parse seed
 	     */
@@ -524,27 +524,31 @@ main(int argc, char *argv[])
                 force_yes = true;
 	    }
 	    break;
-        case 'm': /* set path to make(1) */
+        case 'm': /* -m /path/to/make */
             make = optarg;
             break;
         case 'I': /* ignore a path */
+            /*
+             * NOTE: this is NOT a bug; it will be processed in the next pass of
+             * getopt() (see further down).
+             */
             cap_I = true;
             break;
-        case 'u':
+        case 'u': /* read uuid from file */
             uuidfile = optarg;
             read_uuid_flag_used = true;
             break;
-        case 'U':
+        case 'U': /* set uuid to arg to option */
             uuidstr = optarg;
             uuid_flag_used = true;
             break;
-        case 'x':
+        case 'x': /* force delete submission directory if it already exists */
             force_delete = true;
             break;
-        case 'r':
+        case 'r': /* -r /path/to/rm */
             rm = optarg;
             break;
-        case 'M':
+        case 'M': /* -M manifest_file - list of files to be added to tarball */
             errno = 0; /* pre-clear errno for errp() */
             manifest = fopen(optarg, "r");
             if (manifest == NULL) {
@@ -552,12 +556,16 @@ main(int argc, char *argv[])
                 not_reached();
             }
             break;
-        case 'X':
+        case 'X': /* -X ignore_file (path to file with list of files to ignore) */
+            /*
+             * NOTE: this is NOT a bug; the filename is read in the *next* pass
+             * of getopt() (see further down).
+             */
             cap_X = true;
             break;
-	case ':':   /* option requires an argument */
-	case '?':   /* illegal option */
-	default:    /* anything else but should not actually happen */
+	case ':': /* option requires an argument */
+	case '?': /* illegal option */
+	default:  /* anything else but should not actually happen */
 	    opt_error = fchk_inval_opt(stderr, program, i, optopt);
 	    if (opt_error) {
 		usage(3, program, ""); /*ooo*/
@@ -723,8 +731,8 @@ main(int argc, char *argv[])
      * of workdir and topdir.
      *
      * To simplify the checks we will use calloc_path() (see soup/file_util.c)
-     * so that we don't have to go chdir(3) to both and then back to the
-     * starting point.
+     * so that we don't have to chdir(3) to both and then back to the starting
+     * point.
      *
      * Because we check for one file at a time we only need two pointers: one
      * for workdir and one for topdir. We will use exists() (see
@@ -889,7 +897,7 @@ main(int argc, char *argv[])
         optind = 1;
         while ((i = getopt(argc, argv, ":hv:J:qVt:l:a:i:A:WT:ef:F:C:yYds:m:I:u:U:xr:M:X:")) != -1) {
             switch (i) {
-            case 'I': /* ignore a path */
+            case 'I': /* ignore a path (glob, not filename to read a list of files) */
                 skip_add_ret = skip_add(&wstat, optarg);
                 if (skip_add_ret) {
                     dbg(DBG_LOW, "context will ignore, when canonicalized: %s", optarg);
@@ -897,39 +905,39 @@ main(int argc, char *argv[])
                     dbg(DBG_MED, "path: %s is already marked for skipping", optarg);
                 }
                 break;
-            case 'X':
+            case 'X': /* ignore file */
                 read_ignore(optarg, &wstat);
                 break;
-            case 'h':		/* -h - print help to stderr and exit 2 */
-            case 'v':		/* -v verbosity */
+            case 'h': /* -h - print help to stderr and exit 2 */
+            case 'v': /* -v verbosity */
             case 'J': /* -J json_verbosity */
-            case 'q':
-            case 'V':		/* -V - print version and exit 2 */
-            case 't':		/* -t /path/to/tar */
-            case 'l':		/* -l /path/to/ls */
-            case 'A':		/* -A answers overwrite answers file */
-            case 'a':		/* -a record_answers */
-            case 'i':		/* -i input_recorded_answers */
-            case 'W':		/* -W ignores all warnings (this does NOT the judges will! :) ) */
-            case 'E':		/* -E exit non-zero after first warning */
-            case 'T':
-            case 'e':
-            case 'f': /* how many feathers is feathery? */
-            case 'F':
-            case 'C':
-            case 'y':
+            case 'q': /* -q (quiet mode) */
+            case 'V': /* -V - print version and exit 2 */
+            case 't': /* -t /path/to/tar */
+            case 'l': /* -l /path/to/ls */
+            case 'A': /* -A answers overwrite answers file */
+            case 'a': /* -a record_answers */
+            case 'i': /* -i input_recorded_answers */
+            case 'W': /* -W ignores all warnings (this does NOT the judges will! :) ) */
+            case 'E': /* -E exit non-zero after first warning */
+            case 'T': /* -T /path/to/txzchk */
+            case 'e': /* -e (entertainment mode for txzchk) */
+            case 'f': /* how many feathers is feathery (for -e)? */
+            case 'F': /* -F /path/to/fnamchk */
+            case 'C': /* -C /path/to/chksubmit */
+            case 'y': /* answer yes to SOME questions */
             case 'Y': /* force yes even when we would normally temporarily undo it */
-            case 'd':		/* alias for -s DEFAULT_SEED */
-            case 's':		/* set seed as seed & SEED_MASK */
-            case 'm': /* set path to make(1) */
-            case 'u':
-            case 'U':
-            case 'x':
-            case 'r':
-            case 'M':
-            case ':':   /* option requires an argument */
-            case '?':   /* illegal option */
-            default:    /* anything else but should not actually happen */
+            case 'd': /* alias for -s DEFAULT_SEED (for user testing a submission w/o answering questions)  */
+            case 's': /* set seed as seed & SEED_MASK (for user testing w/o answering questions) */
+            case 'm': /* -m /path/to/make */
+            case 'u': /* -u uuidfile (to read uuid from) */
+            case 'U': /* -U uuidstr (uuid as arg to option) */
+            case 'x': /* -x - force delete submission directory */
+            case 'r': /* -r /path/to/rm */
+            case 'M': /* -M manifest_file (list of files to include in tarball) */
+            case ':': /* option requires an argument */
+            case '?': /* illegal option */
+            default:  /* anything else but should not actually happen */
                 break;
             }
         }
