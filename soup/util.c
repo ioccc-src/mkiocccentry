@@ -264,6 +264,7 @@ vcmdprintf(char const *fmt, va_list ap)
     /*
      * return safer command line string
      */
+    dbg(DBG_VHIGH, "from %s: command formed %s\n", __func__, cmd);
     return cmd;
 }
 
