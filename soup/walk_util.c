@@ -2220,13 +2220,6 @@ record_step(struct walk_stat *wstat_p, char const *fts_path, off_t st_size, mode
     }
 
     /*
-     * update *cpath_ret with the canonicalized path if cpath_ret is non-NULL
-     */
-    if (cpath_ret != NULL) {
-	*cpath_ret = cpath;
-    }
-
-    /*
      * check for a match with the skip_set
      */
     i_p = path_in_item_array(wstat_p->skip_set, cpath);
@@ -2239,6 +2232,13 @@ record_step(struct walk_stat *wstat_p, char const *fts_path, off_t st_size, mode
 	    cpath = NULL;
 	}
 	return false;
+    }
+
+    /*
+     * update *cpath_ret with the canonicalized path if cpath_ret is non-NULL
+     */
+    if (cpath_ret != NULL) {
+	*cpath_ret = cpath;
     }
 
     /*
