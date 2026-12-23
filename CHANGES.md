@@ -39,6 +39,8 @@ Fixed and improved the `test_ioccc/txzchk_test.sh`.  In particular
 the test is able to handle absolute paths by converting test
 output to paths relative to the top directory of the repo.
 
+Apply PR #1503 - add missing return statements in `match_walk_rule()`.
+
 Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-22"`.
 Changed `MKIOCCCENTRY_VERSION` to `"2.5.7 2026-12-22"`
 Changed `MKIOCCCENTRY_TEST_VERSION` to `"2.1.4 2026-12-20"`.
