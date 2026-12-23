@@ -1,7 +1,7 @@
 # Major changes to the IOCCC mkiocccentry toolkit
 
 
-## Release 2.12.20 2026-12-22
+## Release 2.12.20 2026-12-23
 
 Fixed issue #1490 - Enforce POSIX safe `workdir` and `topdir` paths for
 `mkiocccentry(1)`.
@@ -63,10 +63,12 @@ output to paths relative to the top directory of the repo.
 
 Apply PR #1503 - add missing return statements in `match_walk_rule()`.
 
-Apple PR #1504 - Use `WEXITSTATUS()` to get `exit_code` in `shell_cmd()`.
+Apply PR #1504 - Use `WEXITSTATUS()` to get `exit_code` in `shell_cmd()`.
 
-Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-22"`.
-Changed `MKIOCCCENTRY_VERSION` to `"2.5.7 2026-12-22"`
+Apply PR #1507 - Fixed formatting of seed mask in `mkiocccentry -h`.
+
+Changed `MKIOCCCENTRY_REPO_VERSION` to `"2.12.20 2026-12-23"`.
+Changed `MKIOCCCENTRY_VERSION` to `"2.5.7 2026-12-23"`
 Changed `MKIOCCCENTRY_TEST_VERSION` to `"2.1.4 2026-12-20"`.
 Changed `SOUP_VERSION` to `"2.4.16 2026-12-22"`.
 Changed `FNAMCHK_VERSION` to `"2.3.2 2026-12-21"`.
