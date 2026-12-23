@@ -212,7 +212,7 @@ static bool seed_used = false;		/* true ==> -d or -s seed given */
 static bool copying_topdir = false;	/* true ==> copying topdir and checking submission dir */
 static bool saved_answer_yes = false;   /* set to answer_yes before modifying it for scanning/copying topdir */
 static bool saved_silence_prompt = false;	/* set to silence_prompt before modifying it for scanning/copying topdir */
-static bool force_yes = false;          /* force -y even when scanning/copying/verifying in -i answers mode (use with even more caution than -y!) */
+static bool force_yes = false; /* force -y even when scanning/copying/verifying in -i answers mode (use with *EXTREME* care!) */
 static struct stat topdir_st;           /* fstat(2) information of topdir */
 static struct stat workdir_st;          /* fstat(2) information of workdir */
 static int topdirfd = -1;               /* topdir FD */
